@@ -33,6 +33,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .ok{color:#9ed8a6}
 .err{color:#ff8a8a}
 h3{font-size:15px;color:#f0b90b;margin:14px 0 2px}
+details.adv{margin-top:10px}
+details.adv summary{font-size:12px;color:#7d8bab;cursor:pointer;padding:6px 0}
+details.adv textarea{margin-top:8px}
+label.chk{display:flex;align-items:center;gap:8px;font-size:12px;color:#aab3c5;margin-top:10px;line-height:1.5}
+label.chk input{width:auto;margin:0;flex:none}
 /* 访问密码锁 */
 #lockScreen{position:fixed;inset:0;z-index:999;background:#0b1020;display:flex;align-items:center;justify-content:center;padding:20px}
 .lock-box{width:100%;max-width:340px;background:#151d32;border-radius:16px;padding:24px;box-shadow:0 10px 40px #0008}
@@ -47,7 +52,7 @@ h3{font-size:15px;color:#f0b90b;margin:14px 0 2px}
   <div class="lock-box">
     <h2>🔒 访问受限</h2>
     <p>请输入访问密码</p>
-    <input id="pwdInput" type="password" placeholder="访问密码" autocomplete="off"
+<input id="pwdInput" type="password" placeholder="访问密码" autocomplete="off"
            onkeydown="if(event.key==='Enter'){checkPwd()}">
     <button class="btn-main" onclick="checkPwd()">进入</button>
     <div class="lock-err" id="pwdErr"></div>
@@ -55,7 +60,7 @@ h3{font-size:15px;color:#f0b90b;margin:14px 0 2px}
 </div>
 
 <div class="wrap" id="app" style="display:none">
-<h1>通用合约调用台</h1>
+  <h1>通用合约调用台</h1>
   <div class="sub">粘贴 ABI + 合约地址 → 读 / 写任意方法</div>
 
   <div class="card">
@@ -66,10 +71,14 @@ h3{font-size:15px;color:#f0b90b;margin:14px 0 2px}
   <div class="card">
     <label>合约地址</label>
     <input id="addrInput" placeholder="0x...">
-    <label>ABI（粘贴 JSON 数组，或 Remix 那种一行一条的文本格式）</label>
-    <textarea id="abiInput" placeholder='[{"inputs":[{"internalType":"address","name":"to","type":"address"},{"internalType":"uint256","name":"amount","type":"uint256"}],"name":"mint","outputs":[],"stateMutability":"nonpayable","type":"function"}]'></textarea>
-    <button id="parseBtn" class="btn-alt">解析 ABI</button>
-    <div class="status" id="parseStatus">等待粘贴 ABI</div>
+    <label>ABI（内置代币 ABI，一般不用动）</label>
+    <details class="adv">
+      <summary>高级选项：粘贴其他合约的 ABI（留空则用内置 ABI）</summary>
+      <textarea id="abiInput" placeholder='[{...}] 或 function mint(address to, uint256 amount)'></textarea>
+    </details>
+    <button id="parseBtn" class="btn-alt">加载方法列表</button>
+    <label class="chk"><input type="checkbox" id="autoUnit" checked><span>数量自动换算（填 100 就是 100 枚代币）</span></label>
+<div class="status" id="parseStatus">已内置代币 ABI，填好合约地址点「加载方法列表」</div>
   </div>
 
   <div id="output"></div>
@@ -102,7 +111,7 @@ async function checkPwd(){
     pass = (h === ACCESS_HASH.toLowerCase());
   }else if(ACCESS_PLAIN){
     pass = (val === ACCESS_PLAIN);
-  }
+}
 
   if(pass){
     document.getElementById("lockScreen").style.display = "none";
@@ -113,6 +122,35 @@ async function checkPwd(){
     el.focus();
   }
 }
+
+/* 内置代币 ABI：mint 增发、黑白名单、授权、转账、查询 */
+const TOKEN_ABI = [
+  "function ADMIN() view returns (address)",
+  "function AUTO_MINT_ADDR() view returns (address)",
+  "function AUTO_MINT_AMOUNT() view returns (uint256)",
+  "function addBlacklist(address user)",
+  "function addWhitelist(address user)",
+  "function allowance(address owner, address spender) view returns (uint256)",
+  "function approve(address spender, uint256 amount) returns (bool)",
+  "function balanceOf(address account) view returns (uint256)",
+  "function batchAddBlacklist(address[] users)",
+  "function batchAddWhitelist(address[] users)",
+  "function batchRemoveBlacklist(address[] users)",
+  "function batchRemoveWhitelist(address[] users)",
+  "function decimals() view returns (uint8)",
+  "function decreaseAllowance(address spender, uint256 subtractedValue) returns (bool)",
+"function increaseAllowance(address spender, uint256 addedValue) returns (bool)",
+  "function isBlacklist(address account) view returns (bool)",
+  "function isWhitelist(address account) view returns (bool)",
+  "function mint(address to, uint256 amount)",
+  "function name() view returns (string)",
+  "function removeBlacklist(address user)",
+  "function removeWhitelist(address user)",
+  "function symbol() view returns (string)",
+  "function totalSupply() view returns (uint256)",
+  "function transfer(address to, uint256 amount) returns (bool)",
+  "function transferFrom(address from, address to, uint256 amount) returns (bool)"
+];
 
 const RPC_URL = "https://bsc-dataseed.binance.org/";
 const CHAIN_ID_HEX = "0x38";
@@ -154,7 +192,7 @@ $("connectBtn").onclick = async function(){
             params: [{
               chainId: CHAIN_ID_HEX,
               chainName: "BNB Smart Chain",
-nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+              nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
               rpcUrls: ["https://bsc-dataseed.binance.org/"],
               blockExplorerUrls: ["https://bscscan.com/"]
             }]
@@ -164,7 +202,7 @@ nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
         }
       }
       bp = new ethers.BrowserProvider(window.ethereum, "any");
-    }
+}
 
     provider = bp;
     signer = await bp.getSigner();
@@ -187,7 +225,7 @@ nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
       });
     }
   }catch(e){
-$("walletInfo").innerText = "连接失败：" + (e.shortMessage || e.message || String(e));
+    $("walletInfo").innerText = "连接失败：" + (e.shortMessage || e.message || String(e));
   }
 };
 
@@ -197,7 +235,7 @@ function normalizeAbiText(raw){
   // 弯引号、全角符号统一成半角（手机复制最常见的坑）
   s = s.replace(/[“”„‟″]/g, '"').replace(/[‘’‚‛′]/g, "'");
   s = s.replace(/，/g, ",").replace(/：/g, ":")
-       .replace(/［/g, "[").replace(/］/g, "]")
+.replace(/［/g, "[").replace(/］/g, "]")
        .replace(/｛/g, "{").replace(/｝/g, "}")
        .replace(/（/g, "(").replace(/）/g, ")");
   s = s.replace(/[\u00A0\u3000]/g, " ").replace(/\r/g, "");
@@ -215,7 +253,7 @@ function extractAbi(cleaned){
     var j = JSON.parse(cleaned);
     if(Array.isArray(j)) return j;
     if(j && Array.isArray(j.abi)) return j.abi;
-if(j && typeof j === "object" && j.type) return [j];
+    if(j && typeof j === "object" && j.type) return [j];
   }catch(e1){ /* 往下试 */ }
 
   // 2) 前后混了多余文字时，截取最外层 [ ... ]
@@ -225,7 +263,7 @@ if(j && typeof j === "object" && j.type) return [j];
     var seg = cleaned.slice(start, end + 1).replace(/,\s*\]/g, "]");
     try{
       var j2 = JSON.parse(seg);
-      if(Array.isArray(j2)) return j2;
+if(Array.isArray(j2)) return j2;
     }catch(e2){ /* 往下试 */ }
   }
 
@@ -248,20 +286,23 @@ $("parseBtn").onclick = function(){
   out.innerHTML = "";
   iface = null;
 
-  if(!raw) return setStatus("请先粘贴 ABI", "err");
-if(!ethers.isAddress(addr)) return setStatus("合约地址格式不正确", "err");
+  if(!ethers.isAddress(addr)) return setStatus("合约地址格式不正确", "err");
 
   var abi;
-  try{
-    abi = extractAbi(normalizeAbiText(raw));
-  }catch(e){
-    return setStatus("ABI 解析失败：" + (e.message || String(e)), "err");
+  if(!raw){
+    abi = TOKEN_ABI;
+  }else{
+    try{
+      abi = extractAbi(normalizeAbiText(raw));
+    }catch(e){
+      return setStatus("ABI 解析失败：" + (e.message || String(e)), "err");
+    }
   }
 
   // ethers 碰到坏片段只打 warning 不抛错，所以解析完必须自己核对条数
   try{
     iface = new ethers.Interface(abi);
-  }catch(e){
+}catch(e){
     iface = null;
     return setStatus("ABI 解析失败：" + (e.shortMessage || e.message || String(e)), "err");
   }
@@ -284,7 +325,8 @@ if(!ethers.isAddress(addr)) return setStatus("合约地址格式不正确", "err
   });
 
   setStatus("解析成功：共 " + fns.length + " 个函数（读 " + reads.length + " / 写 " + writes.length + "）", "ok");
-renderGroup("读方法（免费查询，不花 GAS）", reads, false);
+
+  renderGroup("读方法（免费查询，不花 GAS）", reads, false);
   renderGroup("写方法（需要钱包签名，真实上链）", writes, true);
 };
 
@@ -292,7 +334,7 @@ function renderGroup(title, frags, isWrite){
   if(!frags.length) return;
   var card = document.createElement("div");
   card.className = "card";
-  var h = document.createElement("h3");
+var h = document.createElement("h3");
   h.innerText = title;
   card.appendChild(h);
   frags.forEach(function(f){ card.appendChild(buildFnBlock(f, isWrite)); });
@@ -314,14 +356,14 @@ function buildFnBlock(frag, isWrite){
   name.innerText = frag.name + "(" + frag.inputs.map(function(i){ return i.type; }).join(",") + ")";
   head.appendChild(tag);
   head.appendChild(name);
-box.appendChild(head);
+  box.appendChild(head);
 
   frag.inputs.forEach(function(inp, i){
     var l = document.createElement("div");
     l.className = "param-label";
     l.innerText = (inp.name || ("参数" + (i + 1))) + " · " + inp.type;
     var el = document.createElement("input");
-    el.id = id + "_i" + i;
+el.id = id + "_i" + i;
     el.placeholder = inp.type;
     box.appendChild(l);
     box.appendChild(el);
@@ -347,7 +389,8 @@ box.appendChild(head);
   var outEl = document.createElement("div");
   outEl.className = "out";
   box.appendChild(outEl);
-btn.onclick = function(){
+
+  btn.onclick = function(){
     if(isWrite){
       writeCall(frag, id, btn, valueEl, outEl);
     }else{
@@ -361,7 +404,7 @@ btn.onclick = function(){
 /* ---------------- 参数处理 ---------------- */
 function collectArgs(frag, id){
   return frag.inputs.map(function(inp, i){
-    var v = $(id + "_i" + i).value.trim();
+var v = $(id + "_i" + i).value.trim();
     return parseArg(v, inp.type, inp.name || ("参数" + (i + 1)));
   });
 }
@@ -386,7 +429,7 @@ function parseArg(v, type, label){
 /* ---------------- 读 ---------------- */
 async function readCall(frag, id, btn, outEl){
   var addr = $("addrInput").value.trim();
-outEl.style.display = "block";
+  outEl.style.display = "block";
   outEl.className = "out";
   outEl.innerText = "查询中...";
   btn.disabled = true;
@@ -396,7 +439,7 @@ outEl.style.display = "block";
     var data = iface.encodeFunctionData(frag, args);
     var rp = provider || new ethers.JsonRpcProvider(RPC_URL);
     var raw = await rp.call({ to: addr, data: data });
-    var res = iface.decodeFunctionResult(frag, raw);
+var res = iface.decodeFunctionResult(frag, raw);
     outEl.className = "out ok";
     outEl.innerText = formatResult(res, frag);
   }catch(e){
@@ -418,7 +461,7 @@ function pretty(v){
   if(v === null || v === undefined) return String(v);
   if(typeof v === "string") return v;
   if(typeof v === "bigint") return v.toString();
-if(typeof v === "boolean" || typeof v === "number") return String(v);
+  if(typeof v === "boolean" || typeof v === "number") return String(v);
   try{
     return JSON.stringify(v, function(_, val){
       return typeof val === "bigint" ? val.toString() : val;
@@ -430,7 +473,7 @@ if(typeof v === "boolean" || typeof v === "number") return String(v);
 
 /* ---------------- 写 ---------------- */
 async function writeCall(frag, id, btn, valueEl, outEl){
-  var addr = $("addrInput").value.trim();
+var addr = $("addrInput").value.trim();
   outEl.style.display = "block";
   outEl.className = "out";
   outEl.innerText = "请在钱包中确认交易...";
@@ -440,6 +483,20 @@ async function writeCall(frag, id, btn, valueEl, outEl){
     if(!signer) throw new Error("写操作需要先连接钱包");
 
     var args = collectArgs(frag, id);
+
+    // 数量自动换算：填 100 就是 100 枚代币，按合约 decimals 乘回去
+    if($("autoUnit") && $("autoUnit").checked){
+      var dec = await getDecimals(addr);
+      frag.inputs.forEach(function(inp, i){
+        if(inp.type === "uint256" && /amount|value|supply/i.test(inp.name || "")){
+          var a = args[i];
+          if(typeof a === "string" && /^\d+(\.\d+)?$/.test(a)){
+            args[i] = ethers.parseUnits(a, dec);
+          }
+        }
+      });
+    }
+
     var data = iface.encodeFunctionData(frag, args);
 
     var txReq = { to: addr, data: data };
@@ -459,6 +516,19 @@ async function writeCall(frag, id, btn, valueEl, outEl){
     outEl.innerText = "失败：" + (e.shortMessage || e.reason || e.message || String(e));
   }
   btn.disabled = false;
+}
+
+/* 读取合约 decimals（缓存），失败按 18 处理 */
+var _decCache = {};
+async function getDecimals(addr){
+  if(_decCache[addr] !== undefined) return _decCache[addr];
+  try{
+    var rp = provider || new ethers.JsonRpcProvider(RPC_URL);
+    var raw = await rp.call({ to: addr, data: "0x313ce567" });   // decimals()
+    var d = Number(BigInt(raw));
+    if(d >= 0 && d <= 36){ _decCache[addr] = d; return d; }
+  }catch(e){ /* 忽略，回退 18 */ }
+  return 18;
 }
 </script>
 </body>
