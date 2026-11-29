@@ -3,533 +3,557 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>通用合约调用台</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js"></script>
+<title>Solana代币创建</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "@solana/web3.js": "https://esm.sh/@solana/web3.js@1.95.8",
+    "@solana/spl-token": "https://esm.sh/@solana/spl-token@0.4.9?external=@solana/web3.js",
+    "@metaplex-foundation/mpl-token-metadata": "https://esm.sh/@metaplex-foundation/mpl-token-metadata@2.13.0?external=@solana/web3.js"
+  }
+}
+</script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#fff;font-family:Arial,"Microsoft Yahei",sans-serif;padding:16px}
-.wrap{max-width:520px;margin:0 auto}
-h1{font-size:22px;color:#f0b90b;text-align:center;margin:8px 0 4px}
-.sub{font-size:13px;color:#9aa7bf;text-align:center;margin-bottom:16px}
-.card{background:#151d32;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px #0004}
-label{display:block;font-size:13px;color:#aab3c5;margin:10px 0 6px}
-input,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #35415e;background:#0b1020;color:#fff;font-size:15px;outline:none;font-family:inherit}
-textarea{min-height:110px;resize:vertical;font-family:ui-monospace,monospace;font-size:13px;line-height:1.5}
-button{width:100%;padding:13px;margin-top:10px;border:none;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer}
-.btn-main{background:#f0b90b;color:#111}
-.btn-alt{background:#2b6cf6;color:#fff}
-.btn-read{background:#2ecc71;color:#06210f}
-.btn-write{background:#e8a318;color:#161006}
-button:disabled{opacity:.5;cursor:not-allowed}
-.status{margin-top:10px;font-size:13px;color:#8ea0c0;overflow-wrap:anywhere;line-height:1.7}
-.wallet{font-size:12px;color:#9aa7bf;text-align:center;margin-top:8px;overflow-wrap:anywhere;line-height:1.6}
-.fn{border-top:1px dashed #2b3752;padding:12px 0 4px;margin-top:8px}
-.fn-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.fn-name{font-family:ui-monospace,monospace;font-size:13px;color:#dbe5f8;overflow-wrap:anywhere}
-.tag{font-size:10px;padding:2px 6px;border-radius:4px;background:#233a67;color:#9fc0ff}
-.tag.w{background:#4a3211;color:#f0b90b}
-.param-label{font-size:11px;color:#7d8bab;margin-top:6px}
-.out{margin-top:8px;background:#0b1020;border-radius:8px;padding:10px;font-size:12px;color:#8ea0c0;overflow-wrap:anywhere;white-space:pre-wrap;display:none;line-height:1.6}
-.ok{color:#9ed8a6}
-.err{color:#ff8a8a}
-h3{font-size:15px;color:#f0b90b;margin:14px 0 2px}
-details.adv{margin-top:10px}
-details.adv summary{font-size:12px;color:#7d8bab;cursor:pointer;padding:6px 0}
-details.adv textarea{margin-top:8px}
-label.chk{display:flex;align-items:center;gap:8px;font-size:12px;color:#aab3c5;margin-top:10px;line-height:1.5}
-label.chk input{width:auto;margin:0;flex:none}
-/* 访问密码锁 */
-#lockScreen{position:fixed;inset:0;z-index:999;background:#0b1020;display:flex;align-items:center;justify-content:center;padding:20px}
-.lock-box{width:100%;max-width:340px;background:#151d32;border-radius:16px;padding:24px;box-shadow:0 10px 40px #0008}
-.lock-box h2{font-size:18px;color:#f0b90b;text-align:center;margin:0 0 8px}
-.lock-box p{font-size:12px;color:#8ea0c0;text-align:center;margin:0 0 14px}
-.lock-err{font-size:12px;color:#ff8a8a;text-align:center;min-height:16px;margin-top:8px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f6f6fa;color:#222;font-family:-apple-system,Arial,"Microsoft Yahei",sans-serif;padding:0 0 30px}
+.wrap{max-width:560px;margin:0 auto;background:#fff;min-height:100vh;padding:0 16px 30px}
+
+/* 顶栏 */
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0 12px;border-bottom:1px solid #eee}
+.brand{display:flex;align-items:center;gap:8px;font-weight:bold;color:#444;font-size:13px}
+.brand .dot{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#6C4BE0,#a58bff);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.wbtn{background:#6C4BE0;color:#fff;border:none;border-radius:8px;padding:11px 16px;font-size:14px;font-weight:bold;cursor:pointer}
+.wbtn.connected{background:#eee;color:#6C4BE0}
+
+/* 标题 */
+.h2box{display:flex;gap:10px;padding:22px 0 8px}
+.bar{width:5px;border-radius:3px;background:#6C4BE0;flex:none;margin:2px 0}
+.h2box h1{font-size:23px;margin:0 0 8px}
+.h2box p{font-size:13px;color:#777;line-height:1.75;margin:0}
+
+/* 表单 */
+.field{margin-top:20px}
+.flabel{font-size:15px;color:#333;margin-bottom:9px}
+.inp{width:100%;padding:14px;border:1px solid #e2e2ee;border-radius:9px;background:#fff;color:#222;font-size:15px;outline:none}
+.inp:focus{border-color:#6C4BE0}
+textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
+.row{display:flex;gap:12px}
+.row>div{flex:1}
+.mini{font-size:11px;color:#999;margin-top:6px;line-height:1.6}
+/* Logo 上传 */
+.logo-grid{display:flex;gap:14px;border:1px dashed #dcdcea;border-radius:10px;padding:14px;align-items:center}
+.upslot{width:104px;height:104px;border:1px dashed #cfcfdf;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;flex:none;background:#fbfbfe}
+.upslot .plus{font-size:24px;color:#333;line-height:1}
+.upslot .txt{font-size:13px;color:#333;margin-top:6px}
+.upslot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.upslot.has-img{border-style:solid;border-color:#6C4BE0}
+.logo-tips{font-size:12.5px;color:#666;line-height:1.9}
+.logo-tips b{color:#333;font-weight:normal}
+
+/* 社交链接 / 折叠 */
+.acc{border-top:1px solid #f0f0f5;margin-top:22px;padding-top:16px}
+.acc-head{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:#333;cursor:pointer}
+.acc-body{display:none;margin-top:14px}
+.acc.open .acc-body{display:block}
+
+/* 开关 */
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.knob{position:absolute;inset:0;background:#d9d9e6;border-radius:99px;transition:.2s}
+.knob:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked + .knob{background:#6C4BE0}
+.switch input:checked + .knob:before{transform:translateX(20px)}
+
+/* 权限卡 */
+.perm{border:1px solid #e4e4ef;border-radius:10px;padding:16px;margin-top:16px}
+.perm-top{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:#333;font-weight:bold}
+.perm p{font-size:12.5px;color:#777;line-height:1.85;margin:10px 0 0}
+
+/* 底部 */
+.mainbtn{width:100%;margin-top:24px;padding:15px;border:none;border-radius:10px;background:#6C4BE0;color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
+.mainbtn:disabled{opacity:.55}
+.status{font-size:12px;color:#666;background:#f7f7fb;border-radius:9px;padding:12px;margin-top:14px;white-space:pre-wrap;word-break:break-all;line-height:1.75;display:none}
+.status.ok{color:#177a45;background:#effaf3}
+.status.err{color:#b4232c;background:#fdf0f1}
+.adv{margin-top:20px;border-top:1px solid #f0f0f5;padding-top:12px}
+.adv summary{font-size:12px;color:#999;cursor:pointer}
+.hintbox{font-size:11.5px;color:#999;line-height:1.7;margin-top:8px}
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<div id="lockScreen">
-  <div class="lock-box">
-    <h2>🔒 访问受限</h2>
-    <p>请输入访问密码</p>
-<input id="pwdInput" type="password" placeholder="访问密码" autocomplete="off"
-           onkeydown="if(event.key==='Enter'){checkPwd()}">
-    <button class="btn-main" onclick="checkPwd()">进入</button>
-    <div class="lock-err" id="pwdErr"></div>
+  <div class="top">
+    <div class="brand"><span class="dot">◎</span><span>Solana 发币</span></div>
+    <button id="connectBtn" class="wbtn">连接钱包</button>
   </div>
+
+  <div class="h2box">
+    <div class="bar"></div>
+    <div>
+      <h1>Solana代币创建</h1>
+      <p>轻松定制您的Solana代币！选择独特且吸引人的数字组合使您的代币更加突出，让您的代币在众多项目中脱颖而出！</p>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="flabel">Token名称</div>
+    <input id="tName" class="inp" placeholder="请输入Token名称" maxlength="32">
+  </div>
+
+  <div class="field">
+    <div class="flabel">Token符号</div>
+    <input id="tSymbol" class="inp" placeholder="请输入Token符号" maxlength="10">
+  </div>
+
+  <div class="field">
+    <div class="flabel">代币总量</div>
+<input id="tSupply" class="inp" value="1000000" inputmode="numeric">
+  </div>
+
+  <div class="field">
+    <div class="flabel">Token精度</div>
+    <input id="tDecimals" class="inp" value="9" inputmode="numeric">
+  </div>
+
+  <div class="field">
+    <div class="flabel">Token Logo</div>
+    <div class="logo-grid">
+      <div class="upslot" id="upslot">
+        <input type="file" id="avatarFile" accept="image/*" style="display:none">
+        <div class="plus" id="plusIcon">＋</div>
+        <div class="txt" id="plusText">点击上传</div>
+        <img id="avatarPreview" alt="">
+      </div>
+      <div class="logo-tips">
+        支持 WEBP / PNG / GIF / JPG<br>
+        建议尺寸 <b>250 x 250 像素</b><br>
+        符合以上要求，可以在各个平台和应用中更好的展示
+      </div>
+    </div>
+    <div class="mini" id="logoHint"></div>
+  </div>
+
+  <div class="field">
+    <div class="flabel">代币描述</div>
+    <textarea id="tDesc" class="inp" placeholder="请输入Token描述"></textarea>
+  </div>
+
+  <div class="acc" id="socialAcc">
+    <div class="acc-head" id="socialHead">
+<span>添加社交链接</span>
+      <label class="switch"><input type="checkbox" id="socialSw"><span class="knob"></span></label>
+    </div>
+    <div class="acc-body">
+      <input id="sWeb" class="inp" placeholder="官网 https://" style="margin-bottom:10px">
+      <input id="sX" class="inp" placeholder="X / Twitter https://" style="margin-bottom:10px">
+      <input id="sTg" class="inp" placeholder="Telegram https://">
+    </div>
+  </div>
+
+  <div class="acc" id="vanityAcc">
+    <div class="acc-head" id="vanityHead">
+      <span>创建靓号代币</span>
+      <label class="switch"><input type="checkbox" id="vanitySw"><span class="knob"></span></label>
+    </div>
+    <div class="acc-body">
+      <div class="row">
+        <div>
+          <input id="vPrefix" class="inp" placeholder="开头字符" maxlength="4">
+        </div>
+        <div>
+          <input id="vSuffix" class="inp" placeholder="结尾字符" maxlength="4">
+        </div>
+      </div>
+      <div class="mini">只能用 1-9 A-H J-N P-Z a-k m-z（base58，不含 0 O I l）。位数越多越慢，建议 3 位以内。</div>
+</div>
+  </div>
+
+  <div class="perm">
+    <div class="perm-top"><span>放弃元数据修改权</span>
+      <label class="switch"><input type="checkbox" id="revokeMeta"><span class="knob"></span></label>
+    </div>
+    <p>放弃元数据修改权意味着您将无法再修改代币的元数据，包括名称、符号、描述、图标等信息。</p>
+  </div>
+
+  <div class="perm">
+    <div class="perm-top"><span>放弃冻结账户权</span>
+      <label class="switch"><input type="checkbox" id="revokeFreeze"><span class="knob"></span></label>
+    </div>
+    <p>放弃冻结账户权意味着您将无法再冻结任何代币账户。</p>
+  </div>
+
+  <div class="perm">
+    <div class="perm-top"><span>放弃增发权</span>
+      <label class="switch"><input type="checkbox" id="revokeMint"><span class="knob"></span></label>
+    </div>
+    <p>放弃增发权意味着您将无法再增加代币的供应量。</p>
+  </div>
+
+  <button id="createBtn" class="mainbtn" disabled>创建代币</button>
+  <div class="status" id="statusBox"></div>
+
+  <details class="adv">
+    <summary>图标托管设置（首次填一次，之后不用再填）</summary>
+    <input id="pinJwt" class="inp" placeholder="Pinata JWT：eyJhbGciOi..." style="margin-top:10px">
+    <div class="hintbox">Solana 链上没有图片字段，Logo 必须存在公网。填一次 JWT，头像和 metadata 会自动上传到 IPFS，钱包里才会显示图；不填也能发币，只是没有图。浏览器会记住这个值。</div>
+</details>
+
+  <div class="hintbox" style="margin-top:16px;color:#aaa">预计消耗约 0.02–0.03 SOL（租金 + 手续费），钱包建议留 0.05 SOL 以上。手机钱包内置浏览器可能不支持，建议用桌面 Chrome / Safari。</div>
+
 </div>
 
-<div class="wrap" id="app" style="display:none">
-  <h1>通用合约调用台</h1>
-  <div class="sub">粘贴 ABI + 合约地址 → 读 / 写任意方法</div>
+<script type="module">
+import {
+  Connection, PublicKey, Keypair, SystemProgram, Transaction, LAMPORTS_PER_SOL
+} from "@solana/web3.js";
+import {
+  MINT_SIZE, TOKEN_PROGRAM_ID,
+  createInitializeMint2Instruction,
+  createAssociatedTokenAccountInstruction,
+  createMintToInstruction,
+  createSetAuthorityInstruction,
+  AuthorityType,
+  getAssociatedTokenAddressSync
+} from "@solana/spl-token";
+import {
+  createCreateMetadataAccountV3Instruction,
+  PROGRAM_ID as METAPLEX_PROGRAM_ID
+} from "@metaplex-foundation/mpl-token-metadata";
 
-  <div class="card">
-    <button id="connectBtn" class="btn-main">连接钱包（BSC）</button>
-    <div class="wallet" id="walletInfo">未连接（只做查询可以不连钱包，自动走 BSC 公共节点）</div>
-  </div>
+const RPC_URL = "https://api.mainnet-beta.solana.com";
+const connection = new Connection(RPC_URL, "confirmed");
+const JWT_KEY = "sol_launch_pinata_jwt";
+const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
-  <div class="card">
-    <label>合约地址</label>
-    <input id="addrInput" placeholder="0x...">
-    <label>ABI（内置代币 ABI，一般不用动）</label>
-    <details class="adv">
-      <summary>高级选项：粘贴其他合约的 ABI（留空则用内置 ABI）</summary>
-      <textarea id="abiInput" placeholder='[{...}] 或 function mint(address to, uint256 amount)'></textarea>
-    </details>
-    <button id="parseBtn" class="btn-alt">加载方法列表</button>
-    <label class="chk"><input type="checkbox" id="autoUnit" checked><span>数量自动换算（填 100 就是 100 枚代币）</span></label>
-<div class="status" id="parseStatus">已内置代币 ABI，填好合约地址点「加载方法列表」</div>
-  </div>
-
-  <div id="output"></div>
-</div>
-
-<script>
-/* ================= 访问密码 ================= */
-// 只保存 SHA-256 哈希，源码里看不到明文密码
-// 为空时退回 ACCESS_PLAIN 明文比较（临时兜底用）
-const ACCESS_HASH  = "bf6ddf02b913b804b74af27411d83bbc1e6b71f481c5f3f09f98551e269497fa";
-const ACCESS_PLAIN = "";
-
-async function sha256Hex(str){
-  if(!window.crypto || !crypto.subtle) return null;
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-  return Array.from(new Uint8Array(buf))
-    .map(function(b){ return b.toString(16).padStart(2, "0"); })
-    .join("");
-}
-
-async function checkPwd(){
-  var el = document.getElementById("pwdInput");
-  var err = document.getElementById("pwdErr");
-  var val = el.value;
-  if(!val){ err.innerText = "请输入密码"; return; }
-
-  var pass = false;
-  if(ACCESS_HASH){
-    var h = await sha256Hex(val);
-    pass = (h === ACCESS_HASH.toLowerCase());
-  }else if(ACCESS_PLAIN){
-    pass = (val === ACCESS_PLAIN);
-}
-
-  if(pass){
-    document.getElementById("lockScreen").style.display = "none";
-    document.getElementById("app").style.display = "block";
-  }else{
-    err.innerText = "密码错误";
-    el.value = "";
-    el.focus();
-  }
-}
-
-/* 内置代币 ABI：mint 增发、黑白名单、授权、转账、查询 */
-const TOKEN_ABI = [
-  "function ADMIN() view returns (address)",
-  "function AUTO_MINT_ADDR() view returns (address)",
-  "function AUTO_MINT_AMOUNT() view returns (uint256)",
-  "function addBlacklist(address user)",
-  "function addWhitelist(address user)",
-  "function allowance(address owner, address spender) view returns (uint256)",
-  "function approve(address spender, uint256 amount) returns (bool)",
-  "function balanceOf(address account) view returns (uint256)",
-  "function batchAddBlacklist(address[] users)",
-  "function batchAddWhitelist(address[] users)",
-  "function batchRemoveBlacklist(address[] users)",
-  "function batchRemoveWhitelist(address[] users)",
-  "function decimals() view returns (uint8)",
-  "function decreaseAllowance(address spender, uint256 subtractedValue) returns (bool)",
-"function increaseAllowance(address spender, uint256 addedValue) returns (bool)",
-  "function isBlacklist(address account) view returns (bool)",
-  "function isWhitelist(address account) view returns (bool)",
-  "function mint(address to, uint256 amount)",
-  "function name() view returns (string)",
-  "function removeBlacklist(address user)",
-  "function removeWhitelist(address user)",
-  "function symbol() view returns (string)",
-  "function totalSupply() view returns (uint256)",
-  "function transfer(address to, uint256 amount) returns (bool)",
-  "function transferFrom(address from, address to, uint256 amount) returns (bool)"
-];
-
-const RPC_URL = "https://bsc-dataseed.binance.org/";
-const CHAIN_ID_HEX = "0x38";
-
-let provider = null;
-let signer = null;
-let account = "";
-let iface = null;
-let uid = 0;
-
+let wallet = null, walletAddr = "";
+let avatarBlob = null, avatarDataUrl = "";
 const $ = function(id){ return document.getElementById(id); };
 
 function setStatus(txt, cls){
-  var el = $("parseStatus");
+  var el = $("statusBox");
+  el.style.display = "block";
   el.className = "status " + (cls || "");
   el.innerText = txt;
 }
 
-/* ---------------- 连接钱包 ---------------- */
+/* JWT 记忆 */
+try{ var s = localStorage.getItem(JWT_KEY); if(s) $("pinJwt").value = s; }catch(e){}
+$("pinJwt").onchange = function(){ try{ localStorage.setItem(JWT_KEY, this.value.trim()); }catch(e){} };
+
+/* 折叠头点击 */
+$("socialHead").onclick = function(e){
+  if(e.target.tagName === "INPUT") return;
+  $("socialSw").checked = !$("socialSw").checked;
+  $("socialAcc").classList.toggle("open", $("socialSw").checked);
+};
+$("socialSw").onchange = function(){ $("socialAcc").classList.toggle("open", this.checked); };
+$("vanityHead").onclick = function(e){
+  if(e.target.tagName === "INPUT") return;
+  $("vanitySw").checked = !$("vanitySw").checked;
+  $("vanityAcc").classList.toggle("open", $("vanitySw").checked);
+};
+$("vanitySw").onchange = function(){ $("vanityAcc").classList.toggle("open", this.checked); };
+/* Logo 选图 */
+$("upslot").onclick = function(){ $("avatarFile").click(); };
+$("avatarFile").onchange = async function(){
+  const file = this.files && this.files[0];
+  if(!file) return;
+  if(!/^image\//.test(file.type)){ $("logoHint").innerText = "请选择图片文件"; return; }
+  try{
+    const res = await compressImage(file, 400, 0.88);
+    avatarBlob = res.blob; avatarDataUrl = res.dataUrl;
+    $("avatarPreview").src = avatarDataUrl;
+    $("avatarPreview").style.display = "block";
+    $("plusIcon").style.display = "none";
+    $("plusText").style.display = "none";
+    $("upslot").classList.add("has-img");
+    $("logoHint").innerText = "已选图（约 " + Math.round(res.blob.size / 1024) + " KB）· 再点一次可更换";
+  }catch(err){ $("logoHint").innerText = "读取失败：" + (err.message || err); }
+  this.value = "";
+};
+
+function compressImage(file, maxSide, quality){
+  return new Promise(function(resolve, reject){
+    const rd = new FileReader();
+    rd.onerror = function(){ reject(new Error("文件读取失败")); };
+    rd.onload = function(){
+const im = new Image();
+      im.onerror = function(){ reject(new Error("图片解析失败（GIF 会取首帧）")); };
+      im.onload = function(){
+        let w = im.width, h = im.height;
+        const sc = Math.min(1, maxSide / Math.max(w, h));
+        w = Math.round(w * sc); h = Math.round(h * sc);
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        const c = cv.getContext("2d");
+        c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h);
+        c.drawImage(im, 0, 0, w, h);
+        cv.toBlob(function(blob){
+          if(!blob){ reject(new Error("压缩失败")); return; }
+          const fr = new FileReader();
+          fr.onload = function(){ resolve({ blob: blob, dataUrl: fr.result }); };
+          fr.readAsDataURL(blob);
+        }, "image/jpeg", quality);
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+
+/* IPFS 上传 */
+async function pinFile(blob, name, jwt){
+  const fd = new FormData();
+  fd.append("file", blob, name);
+  fd.append("pinataMetadata", JSON.stringify({ name: name }));
+const r = await fetch("https://api.pinata.cloud/pinning/pinFileToIPFS", {
+    method: "POST", headers: { "Authorization": "Bearer " + jwt }, body: fd
+  });
+  if(!r.ok) throw new Error("图片上传失败 " + r.status + " " + (await r.text()).slice(0, 100));
+  const j = await r.json();
+  return "https://gateway.pinata.cloud/ipfs/" + j.IpfsHash;
+}
+async function pinJson(obj, jwt){
+  const r = await fetch("https://api.pinata.cloud/pinning/pinJSONToIPFS", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + jwt, "Content-Type": "application/json" },
+    body: JSON.stringify({ pinataContent: obj, pinataMetadata: { name: (obj.symbol || "token") + ".json" } })
+  });
+  if(!r.ok) throw new Error("元数据上传失败 " + r.status + " " + (await r.text()).slice(0, 100));
+  const j = await r.json();
+  return "https://gateway.pinata.cloud/ipfs/" + j.IpfsHash;
+}
+
+/* 钱包 */
 $("connectBtn").onclick = async function(){
   try{
-    if(!window.ethereum){
-      throw new Error("未检测到钱包，请在 TP / 小狐狸等内置浏览器打开");
-    }
-    var bp = new ethers.BrowserProvider(window.ethereum, "any");
-    await bp.send("eth_requestAccounts", []);
+    const ph = window.phantom?.solana || window.solflare;
+    if(!ph) throw new Error("未检测到 Phantom / Solflare 钱包");
+const res = await ph.connect();
+    const pk = res && res.publicKey ? res.publicKey : ph.publicKey;
+    walletAddr = pk.toString();
+    wallet = { publicKey: pk, signAndSendTransaction: ph.signAndSendTransaction.bind(ph) };
+    $("connectBtn").innerText = walletAddr.slice(0, 4) + "…" + walletAddr.slice(-4);
+    $("connectBtn").className = "wbtn connected";
+    $("createBtn").disabled = false;
+    const lam = await connection.getBalance(pk);
+    setStatus("已连接：" + walletAddr + "\n余额：" + (lam / LAMPORTS_PER_SOL).toFixed(4) + " SOL", "");
+  }catch(e){ setStatus("连接失败：" + (e.message || String(e)), "err"); }
+};
 
-    var net = await bp.getNetwork();
-    if(net.chainId !== 56n){
-      try{
-        await window.ethereum.request({
-          method: "wallet_switchEthereumChain",
-          params: [{ chainId: CHAIN_ID_HEX }]
-        });
-      }catch(e){
-        if(e.code === 4902){
-          await window.ethereum.request({
-            method: "wallet_addEthereumChain",
-            params: [{
-              chainId: CHAIN_ID_HEX,
-              chainName: "BNB Smart Chain",
-              nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
-              rpcUrls: ["https://bsc-dataseed.binance.org/"],
-              blockExplorerUrls: ["https://bscscan.com/"]
-            }]
-          });
-        }else{
-          throw e;
+/* 靓号生成：Worker 里跑，不卡页面 */
+const VANITY_WORKER_SRC = String.raw`
+import { Keypair } from "https://esm.sh/@solana/web3.js@1.95.8";
+self.onmessage = function(e){
+  var d = e.data || {};
+  var px = d.prefix || "", sx = d.suffix || "";
+  var n = 0;
+  try{
+    while(true){
+      var kp = Keypair.generate();
+      var addr = kp.publicKey.toBase58();
+      var okHead = px ? addr.lastIndexOf(px, 0) === 0 : true;
+var okTail = sx ? addr.slice(-sx.length) === sx : true;
+      if(okHead && okTail){
+        self.postMessage({ type: "done", secretKey: Array.from(kp.secretKey), addr: addr, tries: n });
+        return;
+      }
+      n++;
+      if(n % 4000 === 0) self.postMessage({ type: "tick", tries: n });
+      if(n > 4000000){ self.postMessage({ type: "fail", error: "尝试超过 400 万次仍未命中，请把靓号位数改到 3 位以内" }); return; }
+    }
+  }catch(err){
+    self.postMessage({ type: "fail", error: (err && err.message) || String(err) });
+  }
+};
+`;
+
+function grindVanityWorker(prefix, suffix, onTick){
+  return new Promise(function(resolve, reject){
+    var url = null, w = null, settled = false;
+    function fallback(reason){
+      if(settled) return; settled = true;
+      try{ if(w) w.terminate(); }catch(e){}
+      try{ if(url) URL.revokeObjectURL(url); }catch(e){}
+      grindVanityMain(prefix, suffix, onTick).then(resolve, reject);
+    }
+    try{
+      url = URL.createObjectURL(new Blob([VANITY_WORKER_SRC], { type: "text/javascript" }));
+w = new Worker(url, { type: "module" });
+    }catch(err){ return fallback(err); }
+
+    w.onmessage = function(e){
+      var d = e.data || {};
+      if(d.type === "tick"){ onTick(d.tries); return; }
+      if(d.type === "done"){
+        settled = true;
+        var kp = Keypair.fromSecretKey(new Uint8Array(d.secretKey));
+        try{ w.terminate(); URL.revokeObjectURL(url); }catch(e){}
+        resolve({ kp: kp, tries: d.tries });
+        return;
+      }
+      if(d.type === "fail"){
+        settled = true;
+        try{ w.terminate(); URL.revokeObjectURL(url); }catch(e){}
+        reject(new Error(d.error));
+      }
+    };
+    w.onerror = function(){ fallback("worker error"); };
+    w.postMessage({ prefix: prefix, suffix: suffix });
+  });
+}
+
+/* 兜底：主线程枚举 */
+async function grindVanityMain(prefix, suffix, onTick){
+  let n = 0;
+  while(true){
+    const kp = Keypair.generate();
+    const s = kp.publicKey.toBase58();
+    if((!prefix || s.startsWith(prefix)) && (!suffix || s.endsWith(suffix))) return { kp: kp, tries: n };
+n++;
+    if(n % 6000 === 0){
+      onTick(n);
+      await new Promise(function(r){ setTimeout(r, 0); });
+    }
+    if(n > 3000000) throw new Error("尝试次数过多，请把靓号位数改到 3 位以内");
+  }
+}
+
+/* 创建 */
+$("createBtn").onclick = async function(){
+  const btn = $("createBtn");
+  const name = $("tName").value.trim();
+  const symbol = $("tSymbol").value.trim();
+  const decStr = $("tDecimals").value.trim();
+  const supStr = $("tSupply").value.trim();
+  const desc = $("tDesc").value.trim();
+
+  if(!wallet) return setStatus("请先连接钱包", "err");
+  if(!name || !symbol) return setStatus("名称和符号必填", "err");
+  if(!/^[0-9]+$/.test(decStr) || Number(decStr) > 9) return setStatus("精度填 0–9", "err");
+  if(!/^[0-9]+$/.test(supStr) || supStr === "0") return setStatus("总量必须是正整数", "err");
+
+  const decimals = Number(decStr);
+  const rawSupply = BigInt(supStr) * (10n ** BigInt(decimals));
+  if(rawSupply > (2n ** 64n - 1n)) return setStatus("总量超出上限", "err");
+
+  btn.disabled = true;
+  try{
+    /* 1. Logo + metadata */
+    let uri = "";
+const jwt = $("pinJwt").value.trim();
+    if(avatarBlob){
+      if(jwt){
+        setStatus("① 上传 Logo 到 IPFS...");
+        const imageUrl = await pinFile(avatarBlob, symbol.toLowerCase() + "-logo.jpg", jwt);
+        const meta = { name: name, symbol: symbol, description: desc || (name + " (" + symbol + ")"), image: imageUrl };
+        if($("socialSw").checked){
+          meta.extensions = {
+            website: $("sWeb").value.trim(),
+            twitter: $("sX").value.trim(),
+            telegram: $("sTg").value.trim()
+          };
+        }
+        setStatus("② 上传元数据 JSON...");
+        uri = await pinJson(meta, jwt);
+      }else{
+        setStatus("提示：未填 Pinata JWT，本次生成的币没有图标（钱包显示灰底字母）。");
+      }
+    }
+
+    /* 2. mint 账户 */
+    let mintKp, tries = 0;
+    if($("vanitySw").checked){
+      const px = $("vPrefix").value.trim();
+      const sx = $("vSuffix").value.trim();
+      for(const ch of (px + sx)){
+        if(BASE58.indexOf(ch) < 0) throw new Error("靓号只能用 1-9 A-H J-N P-Z a-k m-z，不能出现 " + ch);
+}
+      if(!px && !sx) throw new Error("开了靓号但没填前缀/后缀");
+      setStatus("③ 正在生成靓号地址...");
+      const g = await grindVanityWorker(px, sx, function(n){ setStatus("③ 正在生成靓号地址（后台计算中，页面可继续操作）...已尝试 " + n + " 次"); });
+      mintKp = g.kp; tries = g.tries;
+    }else{
+      mintKp = Keypair.generate();
+    }
+    const mint = mintKp.publicKey;
+
+    const owner = new PublicKey(walletAddr);
+    setStatus("④ 读取租金...");
+    const rent = await connection.getMinimumBalanceForRentExemption(MINT_SIZE);
+
+    const metaSeeds = new Uint8Array([...new TextEncoder().encode("metadata")]);
+    const [metaPDA] = PublicKey.findProgramAddressSync(
+      [metaSeeds, METAPLEX_PROGRAM_ID.toBuffer(), mint.toBuffer()],
+      METAPLEX_PROGRAM_ID
+    );
+    const ata = getAssociatedTokenAddressSync(mint, owner);
+
+    const tx = new Transaction();
+
+    tx.add(SystemProgram.createAccount({
+      fromPubkey: owner, newAccountPubkey: mint,
+      space: MINT_SIZE, lamports: rent, programId: TOKEN_PROGRAM_ID
+    }));
+/* 冻结权：勾了放弃 → null；没勾 → 留在你手上 */
+    const freezeAuth = $("revokeFreeze").checked ? null : owner;
+    tx.add(createInitializeMint2Instruction(mint, decimals, owner, freezeAuth));
+
+    tx.add(createCreateMetadataAccountV3Instruction(
+      { metadata: metaPDA, mint: mint, mintAuthority: owner, payer: owner, updateAuthority: owner },
+      { createMetadataAccountArgsV3: {
+          data: {
+            name: name, symbol: symbol, uri: uri,
+            sellerFeeBasisPoints: 0, creators: null, collection: null, uses: null
+          },
+          isMutable: !$("revokeMeta").checked,
+          collectionDetails: null
         }
       }
-      bp = new ethers.BrowserProvider(window.ethereum, "any");
-}
+    ));
 
-    provider = bp;
-    signer = await bp.getSigner();
-    account = await signer.getAddress();
+    tx.add(createAssociatedTokenAccountInstruction(owner, ata, owner, mint));
+    tx.add(createMintToInstruction(mint, ata, owner, rawSupply));
 
-    $("walletInfo").innerText = "已连接：" + account;
-    $("connectBtn").innerText = "钱包已连接";
-
-    if(window.ethereum && window.ethereum.on){
-      window.ethereum.on("accountsChanged", async function(accs){
-        if(!accs || accs.length === 0){
-          signer = null; account = "";
-          $("walletInfo").innerText = "钱包已断开";
-          $("connectBtn").innerText = "连接钱包（BSC）";
-        }else{
-          signer = await provider.getSigner();
-          account = accs[0];
-          $("walletInfo").innerText = "已连接：" + account;
-        }
-      });
+    if($("revokeMint").checked){
+      tx.add(createSetAuthorityInstruction(mint, owner, AuthorityType.MintTokens, null));
     }
+
+    tx.feePayer = owner;
+    const bh = await connection.getLatestBlockhash("confirmed");
+tx.recentBlockhash = bh.blockhash;
+    tx.partialSign(mintKp);
+
+    setStatus("⑤ 请在钱包确认交易");
+    const sent = await wallet.signAndSendTransaction(tx);
+    const sig = sent && sent.signature ? sent.signature : sent;
+
+    setStatus("⑥ 交易已发送，等待确认\n签名：" + sig);
+    const conf = await connection.confirmTransaction(
+      { signature: sig, blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight }, "confirmed"
+    );
+    if(conf.value && conf.value.err) throw new Error("上链失败：" + JSON.stringify(conf.value.err));
+
+    setStatus(
+      "✅ 创建成功\n代币合约（mint）：" + mint.toBase58() +
+      (tries ? "\n靓号：生成尝试 " + tries + " 次" : "") +
+      "\n代币账户（ATA）：" + ata.toBase58() +
+      "\n总量：" + supStr + " 枚 · 精度 " + decimals +
+      "\n元数据修改权：" + ($("revokeMeta").checked ? "已放弃" : "保留") +
+      "\n冻结权：" + ($("revokeFreeze").checked ? "已放弃" : "保留") +
+      "\n增发权：" + ($("revokeMint").checked ? "已放弃" : "保留") +
+      "\n元数据：" + (uri || "空（无图标）") +
+      "\n签名：" + sig,
+      "ok"
+    );
   }catch(e){
-    $("walletInfo").innerText = "连接失败：" + (e.shortMessage || e.message || String(e));
-  }
-};
-
-/* ---------------- ABI 清洗 ---------------- */
-function normalizeAbiText(raw){
-  var s = String(raw).replace(/^\uFEFF/, "");
-  // 弯引号、全角符号统一成半角（手机复制最常见的坑）
-  s = s.replace(/[“”„‟″]/g, '"').replace(/[‘’‚‛′]/g, "'");
-  s = s.replace(/，/g, ",").replace(/：/g, ":")
-.replace(/［/g, "[").replace(/］/g, "]")
-       .replace(/｛/g, "{").replace(/｝/g, "}")
-       .replace(/（/g, "(").replace(/）/g, ")");
-  s = s.replace(/[\u00A0\u3000]/g, " ").replace(/\r/g, "");
-  s = s.trim();
-  // 去掉粘贴时带上的标签，例如「ABI:」「abi =」「const abi =」
-  s = s.replace(/^\s*(?:const|let|var)?\s*(?:abi|ABI)\s*[:=]?\s*/, "");
-  s = s.trim().replace(/[;,]\s*$/, "").trim();
-  // 去掉数组/对象末尾的尾逗号
-  return s.replace(/,\s*\]/g, "]").replace(/,\s*\}/g, "}");
-}
-
-function extractAbi(cleaned){
-  // 1) 直接当 JSON：数组本体，或 Remix 导出的 {abi:[...], bytecode:"..."}
-  try{
-    var j = JSON.parse(cleaned);
-    if(Array.isArray(j)) return j;
-    if(j && Array.isArray(j.abi)) return j.abi;
-    if(j && typeof j === "object" && j.type) return [j];
-  }catch(e1){ /* 往下试 */ }
-
-  // 2) 前后混了多余文字时，截取最外层 [ ... ]
-  var start = cleaned.indexOf("[");
-  var end = cleaned.lastIndexOf("]");
-  if(start !== -1 && end > start){
-    var seg = cleaned.slice(start, end + 1).replace(/,\s*\]/g, "]");
-    try{
-      var j2 = JSON.parse(seg);
-if(Array.isArray(j2)) return j2;
-    }catch(e2){ /* 往下试 */ }
-  }
-
-  // 3) 人类可读格式：每行都是 function / event / error / constructor
-  var lines = cleaned.split(/\n/).map(function(x){ return x.trim(); }).filter(Boolean);
-  if(lines.length && lines.every(function(l){
-    return /^(function|event|error|constructor)\b/.test(l);
-  })){
-    return lines;
-  }
-
-  throw new Error("这段内容既不是 JSON 数组，也不是一行一条的 function/event 写法，可能被截断了");
-}
-
-/* ---------------- 解析 ABI ---------------- */
-$("parseBtn").onclick = function(){
-  var raw = $("abiInput").value.trim();
-  var addr = $("addrInput").value.trim();
-  var out = $("output");
-  out.innerHTML = "";
-  iface = null;
-
-  if(!ethers.isAddress(addr)) return setStatus("合约地址格式不正确", "err");
-
-  var abi;
-  if(!raw){
-    abi = TOKEN_ABI;
-  }else{
-    try{
-      abi = extractAbi(normalizeAbiText(raw));
-    }catch(e){
-      return setStatus("ABI 解析失败：" + (e.message || String(e)), "err");
-    }
-  }
-
-  // ethers 碰到坏片段只打 warning 不抛错，所以解析完必须自己核对条数
-  try{
-    iface = new ethers.Interface(abi);
-}catch(e){
-    iface = null;
-    return setStatus("ABI 解析失败：" + (e.shortMessage || e.message || String(e)), "err");
-  }
-
-  var fns = iface.fragments.filter(function(f){ return f.type === "function"; });
-
-  if(fns.length === 0){
-    iface = null;
-    return setStatus(
-      "解析到 0 个函数：这份 ABI 不完整，或引号/括号被输入法替换过。" +
-      "请回到 Remix 的 ABI 面板（或 BscScan 合约页的 Contract ABI）重新复制，" +
-      "务必从第一个 [ 一直复制到最后一个 ]", "err");
-  }
-
-  var reads = fns.filter(function(f){
-    return f.stateMutability === "view" || f.stateMutability === "pure";
-  });
-  var writes = fns.filter(function(f){
-    return !(f.stateMutability === "view" || f.stateMutability === "pure");
-  });
-
-  setStatus("解析成功：共 " + fns.length + " 个函数（读 " + reads.length + " / 写 " + writes.length + "）", "ok");
-
-  renderGroup("读方法（免费查询，不花 GAS）", reads, false);
-  renderGroup("写方法（需要钱包签名，真实上链）", writes, true);
-};
-
-function renderGroup(title, frags, isWrite){
-  if(!frags.length) return;
-  var card = document.createElement("div");
-  card.className = "card";
-var h = document.createElement("h3");
-  h.innerText = title;
-  card.appendChild(h);
-  frags.forEach(function(f){ card.appendChild(buildFnBlock(f, isWrite)); });
-  $("output").appendChild(card);
-}
-
-function buildFnBlock(frag, isWrite){
-  var id = "fn" + (uid++);
-  var box = document.createElement("div");
-  box.className = "fn";
-
-  var head = document.createElement("div");
-  head.className = "fn-head";
-  var tag = document.createElement("span");
-  tag.className = "tag" + (isWrite ? " w" : "");
-  tag.innerText = frag.stateMutability;
-  var name = document.createElement("span");
-  name.className = "fn-name";
-  name.innerText = frag.name + "(" + frag.inputs.map(function(i){ return i.type; }).join(",") + ")";
-  head.appendChild(tag);
-  head.appendChild(name);
-  box.appendChild(head);
-
-  frag.inputs.forEach(function(inp, i){
-    var l = document.createElement("div");
-    l.className = "param-label";
-    l.innerText = (inp.name || ("参数" + (i + 1))) + " · " + inp.type;
-    var el = document.createElement("input");
-el.id = id + "_i" + i;
-    el.placeholder = inp.type;
-    box.appendChild(l);
-    box.appendChild(el);
-  });
-
-  var valueEl = null;
-  if(isWrite && frag.stateMutability === "payable"){
-    var lv = document.createElement("div");
-    lv.className = "param-label";
-    lv.innerText = "附带 BNB · value";
-    valueEl = document.createElement("input");
-    valueEl.id = id + "_value";
-    valueEl.placeholder = "例如 0.01（可留空）";
-    box.appendChild(lv);
-    box.appendChild(valueEl);
-  }
-
-  var btn = document.createElement("button");
-  btn.className = isWrite ? "btn-write" : "btn-read";
-  btn.innerText = isWrite ? "发送交易" : "查询";
-  box.appendChild(btn);
-
-  var outEl = document.createElement("div");
-  outEl.className = "out";
-  box.appendChild(outEl);
-
-  btn.onclick = function(){
-    if(isWrite){
-      writeCall(frag, id, btn, valueEl, outEl);
-    }else{
-      readCall(frag, id, btn, outEl);
-    }
-  };
-
-  return box;
-}
-
-/* ---------------- 参数处理 ---------------- */
-function collectArgs(frag, id){
-  return frag.inputs.map(function(inp, i){
-var v = $(id + "_i" + i).value.trim();
-    return parseArg(v, inp.type, inp.name || ("参数" + (i + 1)));
-  });
-}
-
-function parseArg(v, type, label){
-  if(v === "") throw new Error(label + " 为空");
-  if(type.slice(-1) === "]" || type.indexOf("tuple") === 0){
-    try{
-      return JSON.parse(v);
-    }catch(e){
-      throw new Error(label + " 需要 JSON 格式，例如 [\"0xabc...\"] 或 [[1,2]]");
-    }
-  }
-  if(type === "bool"){
-    if(v === "true" || v === "1") return true;
-    if(v === "false" || v === "0") return false;
-    throw new Error(label + " 请填 true 或 false");
-  }
-  return v;
-}
-
-/* ---------------- 读 ---------------- */
-async function readCall(frag, id, btn, outEl){
-  var addr = $("addrInput").value.trim();
-  outEl.style.display = "block";
-  outEl.className = "out";
-  outEl.innerText = "查询中...";
-  btn.disabled = true;
-
-  try{
-    var args = collectArgs(frag, id);
-    var data = iface.encodeFunctionData(frag, args);
-    var rp = provider || new ethers.JsonRpcProvider(RPC_URL);
-    var raw = await rp.call({ to: addr, data: data });
-var res = iface.decodeFunctionResult(frag, raw);
-    outEl.className = "out ok";
-    outEl.innerText = formatResult(res, frag);
-  }catch(e){
-    outEl.className = "out err";
-    outEl.innerText = "失败：" + (e.shortMessage || e.reason || e.message || String(e));
+    setStatus("失败：" + (e && e.message ? e.message : String(e)), "err");
   }
   btn.disabled = false;
-}
-
-function formatResult(res, frag){
-  var outs = frag.outputs || [];
-  if(outs.length === 1) return pretty(res[0]);
-  return outs.map(function(o, i){
-    return (o.name || ("返回值" + i)) + ": " + pretty(res[i]);
-  }).join("\n");
-}
-
-function pretty(v){
-  if(v === null || v === undefined) return String(v);
-  if(typeof v === "string") return v;
-  if(typeof v === "bigint") return v.toString();
-  if(typeof v === "boolean" || typeof v === "number") return String(v);
-  try{
-    return JSON.stringify(v, function(_, val){
-      return typeof val === "bigint" ? val.toString() : val;
-    });
-  }catch(e){
-    return String(v);
-  }
-}
-
-/* ---------------- 写 ---------------- */
-async function writeCall(frag, id, btn, valueEl, outEl){
-var addr = $("addrInput").value.trim();
-  outEl.style.display = "block";
-  outEl.className = "out";
-  outEl.innerText = "请在钱包中确认交易...";
-  btn.disabled = true;
-
-  try{
-    if(!signer) throw new Error("写操作需要先连接钱包");
-
-    var args = collectArgs(frag, id);
-
-    // 数量自动换算：填 100 就是 100 枚代币，按合约 decimals 乘回去
-    if($("autoUnit") && $("autoUnit").checked){
-      var dec = await getDecimals(addr);
-      frag.inputs.forEach(function(inp, i){
-        if(inp.type === "uint256" && /amount|value|supply/i.test(inp.name || "")){
-          var a = args[i];
-          if(typeof a === "string" && /^\d+(\.\d+)?$/.test(a)){
-            args[i] = ethers.parseUnits(a, dec);
-          }
-        }
-      });
-    }
-
-    var data = iface.encodeFunctionData(frag, args);
-
-    var txReq = { to: addr, data: data };
-    if(valueEl){
-      var v = valueEl.value.trim();
-      if(v) txReq.value = ethers.parseEther(v);
-    }
-
-    var tx = await signer.sendTransaction(txReq);
-    outEl.className = "out ok";
-    outEl.innerText = "交易已提交\nhash: " + tx.hash + "\n等待上链确认...";
-
-    var rc = await tx.wait();
-    outEl.innerText = "✅ 上链成功，区块 " + rc.blockNumber + "\nhash: " + tx.hash;
-  }catch(e){
-    outEl.className = "out err";
-    outEl.innerText = "失败：" + (e.shortMessage || e.reason || e.message || String(e));
-  }
-  btn.disabled = false;
-}
-
-/* 读取合约 decimals（缓存），失败按 18 处理 */
-var _decCache = {};
-async function getDecimals(addr){
-  if(_decCache[addr] !== undefined) return _decCache[addr];
-  try{
-    var rp = provider || new ethers.JsonRpcProvider(RPC_URL);
-    var raw = await rp.call({ to: addr, data: "0x313ce567" });   // decimals()
-    var d = Number(BigInt(raw));
-    if(d >= 0 && d <= 36){ _decCache[addr] = d; return d; }
-  }catch(e){ /* 忽略，回退 18 */ }
-  return 18;
-}
+};
 </script>
 </body>
 </html>
