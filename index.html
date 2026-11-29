@@ -537,7 +537,19 @@ twitter: $("sX").value.trim(),
     setStatus("④ 连接 RPC 节点...");
     const conn = await ensureConnection();
 setStatus("⑤ 读取租金...");
-    const rent = await conn.getMinimumBalanceForRentExemption(MINT_SIZE);
+    const rentMint = await conn.getMinimumBalanceForRentExemption(MINT_SIZE);
+    const rentMeta = 5616720;      /* Metaplex 元数据账户租金 ≈ 0.0056 SOL */
+    const rentAta = 2039280;       /* 代币账户租金 ≈ 0.0020 SOL */
+    const needLamports = rentMint + rentMeta + rentAta + 100000;
+
+    const bal = await conn.getBalance(owner);
+    if(bal < needLamports){
+      throw new Error(
+        "钱包 SOL 不足\n当前：" + (bal / LAMPORTS_PER_SOL).toFixed(4) + " SOL" +
+        "\n需要：" + (needLamports / LAMPORTS_PER_SOL).toFixed(4) + " SOL（含 mint / 元数据 / 代币账户三份租金）" +
+        "\n请先充值至少 0.01 SOL 再试"
+      );
+    }
 
     const metaSeeds = new Uint8Array([...new TextEncoder().encode("metadata")]);
     const [metaPDA] = PublicKey.findProgramAddressSync(
@@ -546,23 +558,31 @@ setStatus("⑤ 读取租金...");
     );
     const ata = getAssociatedTokenAddressSync(mint, owner);
 
-    const tx = new Transaction();
-
-    tx.add(SystemProgram.createAccount({
-      fromPubkey: owner, newAccountPubkey: mint,
-      space: MINT_SIZE, lamports: rent, programId: TOKEN_PROGRAM_ID
-    }));
-
     /* 冻结权：勾了放弃 → null；没勾 → 留在你手上 */
     const freezeAuth = $("revokeFreeze").checked ? null : owner;
-    tx.add(createInitializeMint2Instruction(mint, decimals, owner, freezeAuth));
+const ixs = [];
 
-    tx.add(createCreateMetadataAccountV3Instruction(
-      { metadata: metaPDA, mint: mint, mintAuthority: owner, payer: owner, updateAuthority: owner },
+    ixs.push(SystemProgram.createAccount({
+      fromPubkey: owner, newAccountPubkey: mint,
+      space: MINT_SIZE, lamports: rentMint, programId: TOKEN_PROGRAM_ID
+    }));
+
+    ixs.push(createInitializeMint2Instruction(mint, decimals, owner, freezeAuth));
+
+    /* 关键：必须显式传 systemProgram，否则元数据账户建不起来，钱包会预估"执行失败" */
+    ixs.push(createCreateMetadataAccountV3Instruction(
+      {
+        metadata: metaPDA,
+        mint: mint,
+        mintAuthority: owner,
+        payer: owner,
+        updateAuthority: owner,
+        systemProgram: SystemProgram.programId
+      },
       { createMetadataAccountArgsV3: {
           data: {
             name: name, symbol: symbol, uri: uri,
-sellerFeeBasisPoints: 0, creators: null, collection: null, uses: null
+            sellerFeeBasisPoints: 0, creators: null, collection: null, uses: null
           },
           isMutable: !$("revokeMeta").checked,
           collectionDetails: null
@@ -570,27 +590,45 @@ sellerFeeBasisPoints: 0, creators: null, collection: null, uses: null
       }
     ));
 
-    tx.add(createAssociatedTokenAccountInstruction(owner, ata, owner, mint));
-    tx.add(createMintToInstruction(mint, ata, owner, rawSupply));
-
-    if($("revokeMint").checked){
-      tx.add(createSetAuthorityInstruction(mint, owner, AuthorityType.MintTokens, null));
+    ixs.push(createAssociatedTokenAccountInstruction(owner, ata, owner, mint));
+    ixs.push(createMintToInstruction(mint, ata, owner, rawSupply));
+if($("revokeMint").checked){
+      ixs.push(createSetAuthorityInstruction(mint, owner, AuthorityType.MintTokens, null));
     }
 
-    tx.feePayer = owner;
-    const bh = await conn.getLatestBlockhash("confirmed");
-    tx.recentBlockhash = bh.blockhash;
-    tx.partialSign(mintKp);
+    /* 发两轮：过期（block height exceeded）时自动换新 blockhash 重签一次 */
+    let sig = "", lastErr = null;
+    for(let attempt = 0; attempt < 2; attempt++){
+      const tx = new Transaction().add(...ixs);
+      tx.feePayer = owner;
+      const bh = await conn.getLatestBlockhash("confirmed");
+      tx.recentBlockhash = bh.blockhash;
+      tx.lastValidBlockHeight = bh.lastValidBlockHeight;
+      tx.partialSign(mintKp);
 
-    setStatus("⑥ 请在钱包确认交易");
-    const sent = await wallet.signAndSendTransaction(tx);
-    const sig = sent && sent.signature ? sent.signature : sent;
+      setStatus("⑥ 请在钱包确认交易" + (attempt ? "（第 2 次，已换新区块哈希）" : "") +
+        "\n若钱包提示「该交易预估会执行失败」，请先取消并把提示发我");
 
-    setStatus("⑦ 交易已发送，等待确认\n签名：" + sig);
-    const conf = await conn.confirmTransaction(
-      { signature: sig, blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight }, "confirmed"
-    );
-    if(conf.value && conf.value.err) throw new Error("上链失败：" + JSON.stringify(conf.value.err));
+      const sent = await wallet.signAndSendTransaction(tx);
+      sig = sent && sent.signature ? sent.signature : sent;
+
+      setStatus("⑦ 交易已发送，等待确认\n签名：" + sig);
+      try{
+        const conf = await conn.confirmTransaction(
+          { signature: sig, blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight },
+          "confirmed"
+        );
+        if(conf.value && conf.value.err) throw new Error("上链失败：" + JSON.stringify(conf.value.err));
+        lastErr = null;
+        break;
+      }catch(e){
+        lastErr = e;
+        const m = (e && e.message) || "";
+        if(/block height exceeded|expired/i.test(m) && attempt === 0) continue;
+        throw e;
+      }
+    }
+    if(lastErr) throw lastErr;
 
     setStatus(
       "✅ 创建成功\n代币合约（mint）：" + mint.toBase58() +
