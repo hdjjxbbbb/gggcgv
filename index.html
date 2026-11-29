@@ -223,13 +223,58 @@ import {
   PROGRAM_ID as METAPLEX_PROGRAM_ID
 } from "@metaplex-foundation/mpl-token-metadata";
 
-const RPC_URL = "https://api.mainnet-beta.solana.com";
-const connection = new Connection(RPC_URL, "confirmed");
+/* RPC：官方地址在国内/部分浏览器会直接拦成 403，这里做多节点自动选择 */
+const RPC_LIST = [
+  "https://solana-rpc.publicnode.com",
+  "https://api.mainnet-beta.solana.com",
+  "https://solana.api.onfinality.io/public",
+  "https://1rpc.io/sol"
+];
+let connection = null;
+let rpcUrl = "";
+
+function fetchWithTimeout(url, opts, ms){
+return new Promise(function(resolve, reject){
+    var done = false;
+    var timer = setTimeout(function(){ if(!done){ done = true; reject(new Error("timeout")); } }, ms);
+    fetch(url, opts).then(function(r){
+      if(done) return; done = true; clearTimeout(timer); resolve(r);
+    }).catch(function(e){
+      if(done) return; done = true; clearTimeout(timer); reject(e);
+    });
+  });
+}
+
+async function pickRpc(){
+  for(let i = 0; i < RPC_LIST.length; i++){
+    const u = RPC_LIST[i];
+    try{
+      const r = await fetchWithTimeout(u, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getLatestBlockhash", params: [] })
+      }, 7000);
+      const j = await r.json();
+      if(j && j.result && j.result.value && j.result.value.blockhash) return u;
+    }catch(e){ /* 换下一个 */ }
+  }
+  throw new Error("所有 RPC 节点都连不上（可能网络被限制），换个网络或开代理再试");
+}
+
+async function ensureConnection(){
+  if(connection) return connection;
+setStatus("正在选择可用 RPC 节点...");
+  const u = await pickRpc();
+  rpcUrl = u;
+  connection = new Connection(u, "confirmed");
+  return connection;
+}
 const JWT_KEY = "sol_launch_pinata_jwt";
 const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
 let wallet = null, walletAddr = "";
 let avatarBlob = null, avatarDataUrl = "";
+
 const $ = function(id){ return document.getElementById(id); };
 
 function setStatus(txt, cls){
@@ -245,17 +290,18 @@ $("pinJwt").onchange = function(){ try{ localStorage.setItem(JWT_KEY, this.value
 
 /* 折叠头点击 */
 $("socialHead").onclick = function(e){
-  if(e.target.tagName === "INPUT") return;
+  if(e.target.closest && e.target.closest(".switch")) return;
   $("socialSw").checked = !$("socialSw").checked;
-  $("socialAcc").classList.toggle("open", $("socialSw").checked);
+  $("socialSw").dispatchEvent(new Event("change"));
 };
 $("socialSw").onchange = function(){ $("socialAcc").classList.toggle("open", this.checked); };
 $("vanityHead").onclick = function(e){
-  if(e.target.tagName === "INPUT") return;
+  if(e.target.closest && e.target.closest(".switch")) return;
   $("vanitySw").checked = !$("vanitySw").checked;
-  $("vanityAcc").classList.toggle("open", $("vanitySw").checked);
+  $("vanitySw").dispatchEvent(new Event("change"));
 };
 $("vanitySw").onchange = function(){ $("vanityAcc").classList.toggle("open", this.checked); };
+
 /* Logo 选图 */
 $("upslot").onclick = function(){ $("avatarFile").click(); };
 $("avatarFile").onchange = async function(){
@@ -272,7 +318,7 @@ $("avatarFile").onchange = async function(){
     $("upslot").classList.add("has-img");
     $("logoHint").innerText = "已选图（约 " + Math.round(res.blob.size / 1024) + " KB）· 再点一次可更换";
   }catch(err){ $("logoHint").innerText = "读取失败：" + (err.message || err); }
-  this.value = "";
+this.value = "";
 };
 
 function compressImage(file, maxSide, quality){
@@ -280,7 +326,7 @@ function compressImage(file, maxSide, quality){
     const rd = new FileReader();
     rd.onerror = function(){ reject(new Error("文件读取失败")); };
     rd.onload = function(){
-const im = new Image();
+      const im = new Image();
       im.onerror = function(){ reject(new Error("图片解析失败（GIF 会取首帧）")); };
       im.onload = function(){
         let w = im.width, h = im.height;
@@ -297,7 +343,7 @@ const im = new Image();
           fr.onload = function(){ resolve({ blob: blob, dataUrl: fr.result }); };
           fr.readAsDataURL(blob);
         }, "image/jpeg", quality);
-      };
+};
       im.src = rd.result;
     };
     rd.readAsDataURL(file);
@@ -309,7 +355,7 @@ async function pinFile(blob, name, jwt){
   const fd = new FormData();
   fd.append("file", blob, name);
   fd.append("pinataMetadata", JSON.stringify({ name: name }));
-const r = await fetch("https://api.pinata.cloud/pinning/pinFileToIPFS", {
+  const r = await fetch("https://api.pinata.cloud/pinning/pinFileToIPFS", {
     method: "POST", headers: { "Authorization": "Bearer " + jwt }, body: fd
   });
   if(!r.ok) throw new Error("图片上传失败 " + r.status + " " + (await r.text()).slice(0, 100));
@@ -323,7 +369,7 @@ async function pinJson(obj, jwt){
     body: JSON.stringify({ pinataContent: obj, pinataMetadata: { name: (obj.symbol || "token") + ".json" } })
   });
   if(!r.ok) throw new Error("元数据上传失败 " + r.status + " " + (await r.text()).slice(0, 100));
-  const j = await r.json();
+const j = await r.json();
   return "https://gateway.pinata.cloud/ipfs/" + j.IpfsHash;
 }
 
@@ -332,15 +378,21 @@ $("connectBtn").onclick = async function(){
   try{
     const ph = window.phantom?.solana || window.solflare;
     if(!ph) throw new Error("未检测到 Phantom / Solflare 钱包");
-const res = await ph.connect();
+    const res = await ph.connect();
     const pk = res && res.publicKey ? res.publicKey : ph.publicKey;
     walletAddr = pk.toString();
     wallet = { publicKey: pk, signAndSendTransaction: ph.signAndSendTransaction.bind(ph) };
     $("connectBtn").innerText = walletAddr.slice(0, 4) + "…" + walletAddr.slice(-4);
     $("connectBtn").className = "wbtn connected";
     $("createBtn").disabled = false;
-    const lam = await connection.getBalance(pk);
-    setStatus("已连接：" + walletAddr + "\n余额：" + (lam / LAMPORTS_PER_SOL).toFixed(4) + " SOL", "");
+    let rpcTip = "";
+    try{ await ensureConnection(); rpcTip = "\nRPC：" + rpcUrl.replace("https://", ""); }catch(e){ rpcTip = "\nRPC 未连通：" + e.message; }
+    try{
+      const lam = connection ? await connection.getBalance(pk) : 0;
+      setStatus("已连接：" + walletAddr + "\n余额：" + (lam / LAMPORTS_PER_SOL).toFixed(4) + " SOL" + rpcTip, "");
+}catch(e){
+      setStatus("已连接：" + walletAddr + "\n余额读取失败：" + (e.message || e) + rpcTip, "");
+    }
   }catch(e){ setStatus("连接失败：" + (e.message || String(e)), "err"); }
 };
 
@@ -356,7 +408,7 @@ self.onmessage = function(e){
       var kp = Keypair.generate();
       var addr = kp.publicKey.toBase58();
       var okHead = px ? addr.lastIndexOf(px, 0) === 0 : true;
-var okTail = sx ? addr.slice(-sx.length) === sx : true;
+      var okTail = sx ? addr.slice(-sx.length) === sx : true;
       if(okHead && okTail){
         self.postMessage({ type: "done", secretKey: Array.from(kp.secretKey), addr: addr, tries: n });
         return;
@@ -366,7 +418,7 @@ var okTail = sx ? addr.slice(-sx.length) === sx : true;
       if(n > 4000000){ self.postMessage({ type: "fail", error: "尝试超过 400 万次仍未命中，请把靓号位数改到 3 位以内" }); return; }
     }
   }catch(err){
-    self.postMessage({ type: "fail", error: (err && err.message) || String(err) });
+self.postMessage({ type: "fail", error: (err && err.message) || String(err) });
   }
 };
 `;
@@ -382,7 +434,7 @@ function grindVanityWorker(prefix, suffix, onTick){
     }
     try{
       url = URL.createObjectURL(new Blob([VANITY_WORKER_SRC], { type: "text/javascript" }));
-w = new Worker(url, { type: "module" });
+      w = new Worker(url, { type: "module" });
     }catch(err){ return fallback(err); }
 
     w.onmessage = function(e){
@@ -393,7 +445,7 @@ w = new Worker(url, { type: "module" });
         var kp = Keypair.fromSecretKey(new Uint8Array(d.secretKey));
         try{ w.terminate(); URL.revokeObjectURL(url); }catch(e){}
         resolve({ kp: kp, tries: d.tries });
-        return;
+return;
       }
       if(d.type === "fail"){
         settled = true;
@@ -413,7 +465,7 @@ async function grindVanityMain(prefix, suffix, onTick){
     const kp = Keypair.generate();
     const s = kp.publicKey.toBase58();
     if((!prefix || s.startsWith(prefix)) && (!suffix || s.endsWith(suffix))) return { kp: kp, tries: n };
-n++;
+    n++;
     if(n % 6000 === 0){
       onTick(n);
       await new Promise(function(r){ setTimeout(r, 0); });
@@ -429,7 +481,7 @@ $("createBtn").onclick = async function(){
   const symbol = $("tSymbol").value.trim();
   const decStr = $("tDecimals").value.trim();
   const supStr = $("tSupply").value.trim();
-  const desc = $("tDesc").value.trim();
+const desc = $("tDesc").value.trim();
 
   if(!wallet) return setStatus("请先连接钱包", "err");
   if(!name || !symbol) return setStatus("名称和符号必填", "err");
@@ -444,7 +496,7 @@ $("createBtn").onclick = async function(){
   try{
     /* 1. Logo + metadata */
     let uri = "";
-const jwt = $("pinJwt").value.trim();
+    const jwt = $("pinJwt").value.trim();
     if(avatarBlob){
       if(jwt){
         setStatus("① 上传 Logo 到 IPFS...");
@@ -453,7 +505,7 @@ const jwt = $("pinJwt").value.trim();
         if($("socialSw").checked){
           meta.extensions = {
             website: $("sWeb").value.trim(),
-            twitter: $("sX").value.trim(),
+twitter: $("sX").value.trim(),
             telegram: $("sTg").value.trim()
           };
         }
@@ -471,7 +523,7 @@ const jwt = $("pinJwt").value.trim();
       const sx = $("vSuffix").value.trim();
       for(const ch of (px + sx)){
         if(BASE58.indexOf(ch) < 0) throw new Error("靓号只能用 1-9 A-H J-N P-Z a-k m-z，不能出现 " + ch);
-}
+      }
       if(!px && !sx) throw new Error("开了靓号但没填前缀/后缀");
       setStatus("③ 正在生成靓号地址...");
       const g = await grindVanityWorker(px, sx, function(n){ setStatus("③ 正在生成靓号地址（后台计算中，页面可继续操作）...已尝试 " + n + " 次"); });
@@ -482,8 +534,10 @@ const jwt = $("pinJwt").value.trim();
     const mint = mintKp.publicKey;
 
     const owner = new PublicKey(walletAddr);
-    setStatus("④ 读取租金...");
-    const rent = await connection.getMinimumBalanceForRentExemption(MINT_SIZE);
+    setStatus("④ 连接 RPC 节点...");
+    const conn = await ensureConnection();
+setStatus("⑤ 读取租金...");
+    const rent = await conn.getMinimumBalanceForRentExemption(MINT_SIZE);
 
     const metaSeeds = new Uint8Array([...new TextEncoder().encode("metadata")]);
     const [metaPDA] = PublicKey.findProgramAddressSync(
@@ -498,7 +552,8 @@ const jwt = $("pinJwt").value.trim();
       fromPubkey: owner, newAccountPubkey: mint,
       space: MINT_SIZE, lamports: rent, programId: TOKEN_PROGRAM_ID
     }));
-/* 冻结权：勾了放弃 → null；没勾 → 留在你手上 */
+
+    /* 冻结权：勾了放弃 → null；没勾 → 留在你手上 */
     const freezeAuth = $("revokeFreeze").checked ? null : owner;
     tx.add(createInitializeMint2Instruction(mint, decimals, owner, freezeAuth));
 
@@ -507,7 +562,7 @@ const jwt = $("pinJwt").value.trim();
       { createMetadataAccountArgsV3: {
           data: {
             name: name, symbol: symbol, uri: uri,
-            sellerFeeBasisPoints: 0, creators: null, collection: null, uses: null
+sellerFeeBasisPoints: 0, creators: null, collection: null, uses: null
           },
           isMutable: !$("revokeMeta").checked,
           collectionDetails: null
@@ -523,16 +578,16 @@ const jwt = $("pinJwt").value.trim();
     }
 
     tx.feePayer = owner;
-    const bh = await connection.getLatestBlockhash("confirmed");
-tx.recentBlockhash = bh.blockhash;
+    const bh = await conn.getLatestBlockhash("confirmed");
+    tx.recentBlockhash = bh.blockhash;
     tx.partialSign(mintKp);
 
-    setStatus("⑤ 请在钱包确认交易");
+    setStatus("⑥ 请在钱包确认交易");
     const sent = await wallet.signAndSendTransaction(tx);
     const sig = sent && sent.signature ? sent.signature : sent;
 
-    setStatus("⑥ 交易已发送，等待确认\n签名：" + sig);
-    const conf = await connection.confirmTransaction(
+    setStatus("⑦ 交易已发送，等待确认\n签名：" + sig);
+    const conf = await conn.confirmTransaction(
       { signature: sig, blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight }, "confirmed"
     );
     if(conf.value && conf.value.err) throw new Error("上链失败：" + JSON.stringify(conf.value.err));
