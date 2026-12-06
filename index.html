@@ -100,7 +100,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
         <div class="brand">
           <span class="dot">◎</span>
           <span>Solana 发币</span>
-          <span class="title-tag">双彪专用</span>
+          <span class="title-tag">小狐狸🦊一键发币</span>
           <a class="tg-link" href="https://t.me/DRC56789" target="_blank" rel="noopener">@DRC56789</a>
         </div>
         <button id="connectBtn" class="wbtn">连接钱包</button>
@@ -411,7 +411,7 @@ $("connectBtn").onclick = async function(){
   }catch(e){ setStatus("连接失败：" + (e.message || String(e)), "err"); }
 };
 /* 靓号生成：Worker 里跑，不卡页面 */
-const VANITY_WORKER_SRC = String.raw`
+const VANITY_WORKER_SRC = String.raw
 import { Keypair } from "https://esm.sh/@solana/web3.js@1.95.8";
 self.onmessage = function(e){
   var d = e.data || {};
@@ -435,7 +435,7 @@ self.onmessage = function(e){
 self.postMessage({ type: "fail", error: (err && err.message) || String(err) });
   }
 };
-`;
+;
 function grindVanityWorker(prefix, suffix, onTick){
   return new Promise(function(resolve, reject){
     var url = null, w = null, settled = false;
@@ -475,7 +475,7 @@ async function grindVanityMain(prefix, suffix, onTick){
   while(true){
     const kp = Keypair.generate();
     const s = kp.publicKey.toBase58();
-    if((!prefix || s.startsWith(prefix)) && (!suffix || s.endsWith(suffix))) return { kp: kp, tries: n };
+    if((!prefix  s.startsWith(prefix)) && (!suffix  s.endsWith(suffix))) return { kp: kp, tries: n };
     n++;
     if(n % 6000 === 0){
       onTick(n);
