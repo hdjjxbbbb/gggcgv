@@ -48,7 +48,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
 .row>div{flex:1}
 .mini{font-size:11px;color:#999;margin-top:6px;line-height:1.6}
 /* Logo 上传 */
-.logo-grid{display:flex;gap:14px;border:1px dashed #dcdcea;border-radius:10px;padding:14px;align-items:center}
+.logo-grid{display:flex;gap:14px;border:1px dashed #dcdcea;border-radius:10px;padding:14px;align-items:center;flex-wrap:wrap}
 .upslot{width:104px;height:104px;border:1px dashed #cfcfdf;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;flex:none;background:#fbfbfe}
 .upslot .plus{font-size:24px;color:#333;line-height:1}
 .upslot .txt{font-size:13px;color:#333;margin-top:6px}
@@ -56,22 +56,8 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
 .upslot.has-img{border-style:solid;border-color:#6C4BE0}
 .logo-tips{font-size:12.5px;color:#666;line-height:1.9}
 .logo-tips b{color:#333;font-weight:normal}
-
-/* ===== 新增：Postimages 图床区块 ===== */
-.pbox{border:1px solid #e4e4ef;border-radius:10px;padding:14px;background:#fcfcff}
-.pbox .prow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.pbtn{background:#fff;color:#6C4BE0;border:1px solid #6C4BE0;border-radius:8px;padding:10px 14px;font-size:13.5px;font-weight:bold;cursor:pointer;white-space:nowrap;flex:none}
-.pbtn:active{background:#f2f0ff}
-.pbox .inp{margin-top:0}
-.purlwrap{flex:1;min-width:180px}
-.pstat{font-size:11.5px;line-height:1.7;margin-top:9px;color:#999}
-.pstat.ok{color:#177a45}
-.pstat.bad{color:#b4232c}
-.pvbox{display:flex;gap:10px;align-items:center;margin-top:10px;display:none}
-.pvbox.on{display:flex}
-.pvbox .thumb{width:64px;height:64px;border-radius:9px;border:1px solid #ddd;object-fit:cover;flex:none;background:#fff}
-.pvbox .ptxt{font-size:11.5px;color:#666;line-height:1.7;word-break:break-all}
-.swapbtn{margin-top:9px;background:none;border:none;color:#8a7bd8;font-size:12px;cursor:pointer;padding:0;text-decoration:underline}
+.action-btn{padding:10px 14px;background:#6C4BE0;color:#fff;border:none;border-radius:8px;font-size:13px;margin:8px 0;cursor:pointer}
+.preview-img{width:80px;height:80px;object-fit:cover;border-radius:8px;margin-top:8px;display:none}
 /* 社交链接 / 折叠 */
 .acc{border-top:1px solid #f0f0f5;margin-top:22px;padding-top:16px}
 .acc-head{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:#333;cursor:pointer}
@@ -130,7 +116,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
       </div>
       <div class="field">
         <div class="flabel">Token名称</div>
-<input id="tName" class="inp" placeholder="请输入Token名称" maxlength="32">
+        <input id="tName" class="inp" placeholder="请输入Token名称" maxlength="32">
       </div>
       <div class="field">
         <div class="flabel">Token符号</div>
@@ -144,8 +130,19 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
         <div class="flabel">Token精度</div>
         <input id="tDecimals" class="inp" value="9" inputmode="numeric">
       </div>
+
       <div class="field">
-        <div class="flabel">Token Logo（方式一：本地上传）</div>
+        <div class="flabel">代币头像【TP钱包DApp内直接上传】</div>
+        <input type="file" id="directUploadFileInput" accept="image/*" style="display:none">
+        <button id="directUploadBtn" class="action-btn">📷 点击从相册选择图片并自动上传图床</button>
+        <div class="mini">✅全程在TP钱包DApp页面完成，不需要跳外部网站；上传完成自动填入下方图片直链框</div>
+
+        <input id="imgUrlInput" class="inp" placeholder="图片直链，上传成功自动填充，也可手动粘贴">
+        <img id="urlPreviewImg" class="preview-img" alt="图片预览">
+      </div>
+
+      <div class="field">
+        <div class="flabel">Token Logo（备用，Pinata IPFS上传）</div>
         <div class="logo-grid">
           <div class="upslot" id="upslot">
             <input type="file" id="avatarFile" accept="image/*" style="display:none">
@@ -154,7 +151,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
             <img id="avatarPreview" alt="">
           </div>
           <div class="logo-tips">
-支持 WEBP / PNG / GIF / JPG<br>
+            支持 WEBP / PNG / GIF / JPG<br>
             建议尺寸 <b>250 x 250 像素</b><br>
             符合以上要求，可以在各个平台和应用中更好的展示
           </div>
@@ -162,24 +159,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
         <div class="mini" id="logoHint"></div>
       </div>
 
-      <!-- ============ 新增：Postimages 图床方式 ============ -->
       <div class="field">
-        <div class="flabel">Token Logo（方式二：Postimages 图床直链）</div>
-        <div class="pbox">
-          <div class="prow">
-            <button id="goPostBtn" class="pbtn" type="button">打开 Postimages ↗</button>
-            <div class="purlwrap">
-              <input id="logoUrl" class="inp" placeholder="粘贴直链 https://i.postimg.cc/xxxx/xxx.png" spellcheck="false">
-            </div>
-          </div>
-          <div class="pstat" id="pStat">在 Postimages 上传图片 → 复制「直接链接 / Direct link」→ 粘贴到这里。填了直链就优先用它，不需要 Pinata 传图。</div>
-          <div class="pvbox" id="pvBox">
-            <img class="thumb" id="pvThumb" alt="">
-            <div class="ptxt" id="pvTxt"></div>
-          </div>
-        </div>
-      </div>
-<div class="field">
         <div class="flabel">代币描述</div>
         <textarea id="tDesc" class="inp" placeholder="请输入Token描述"></textarea>
       </div>
@@ -201,7 +181,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
         </div>
         <div class="acc-body">
           <div class="row">
-<div>
+            <div>
               <input id="vPrefix" class="inp" placeholder="开头字符" maxlength="4">
             </div>
             <div>
@@ -226,19 +206,17 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
       <div class="perm">
         <div class="perm-top"><span>放弃增发权</span>
           <label class="switch"><input type="checkbox" id="revokeMint"><span class="knob"></span></label>
-</div>
+        </div>
         <p>放弃增发权意味着您将无法再增加代币的供应量。</p>
       </div>
       <button id="createBtn" class="mainbtn" disabled>创建代币</button>
       <div class="status" id="statusBox"></div>
       <details class="adv">
-        <summary>图标托管设置（首次填一次，之后不用再填）</summary>
+        <summary>图标托管设置（备用 Pinata IPFS）</summary>
         <input id="pinJwt" class="inp" placeholder="Pinata JWT：eyJhbGciOi..." style="margin-top:10px">
-        <div class="hintbox">
-          不填 JWT 也可以用 Postimages 直链发币——这时元数据 JSON 会自动走免费公共托管（jsonblob），托管失败会提示你补 JWT。
-        </div>
+        <div class="hintbox">优先使用上方DApp直接上传图床；填了JWT才会走IPFS上传；浏览器会记住JWT。</div>
       </details>
-      <div class="hintbox" style="margin-top:16px;color:#aaa">预计消耗约 0.02–0.03 SOL（租金 + 手续费），钱包建议留 0.05 SOL 以上。手机钱包内置浏览器可能不支持，建议用桌面 Chrome / Safari。</div>
+      <div class="hintbox" style="margin-top:16px;color:#aaa">预计消耗约 0.02–0.03 SOL（租金 + 手续费），钱包建议留 0.05 SOL 以上。</div>
     </div>
 </div>
 
@@ -270,6 +248,61 @@ passInput.addEventListener('keydown',e=>{
     if(e.key === 'Enter') passBtn.click();
 });
 
+// ============ TP钱包DApp内直接上传图床逻辑，全程不跳转任何外部网页 ============
+const directUploadBtn = document.getElementById("directUploadBtn");
+const directUploadFileInput = document.getElementById("directUploadFileInput");
+const imgUrlInput = document.getElementById("imgUrlInput");
+const urlPreviewImg = document.getElementById("urlPreviewImg");
+
+directUploadBtn.onclick = ()=>{
+    directUploadFileInput.click();
+};
+
+directUploadFileInput.onchange = async function(){
+    const file = this.files?.[0];
+    if(!file) return;
+    if(!file.type.startsWith("image/")){
+        alert("请选择图片文件");
+        return;
+    }
+    setStatus("正在上传图片到公开图床，请稍候...");
+    directUploadBtn.disabled = true;
+    try{
+        const fd = new FormData();
+        fd.append('image', file);
+        // imageupload.io免费公开上传接口，浏览器前端直传，无CORS
+        const resp = await fetch("https://imageupload.io/api/upload",{
+            method:"POST",
+            body: fd
+        });
+        const json = await resp.json();
+        if(!json || !json.data || !json.data.url){
+            throw new Error("图床返回数据异常");
+        }
+        const imageDirectUrl = json.data.url;
+        imgUrlInput.value = imageDirectUrl;
+        urlPreviewImg.src = imageDirectUrl;
+        urlPreviewImg.style.display = "block";
+        setStatus("✅图片上传完成，直链已自动填入输入框："+imageDirectUrl,"ok");
+    }catch(err){
+        setStatus("❌上传失败："+(err.message||err),"err");
+    }finally{
+        directUploadBtn.disabled = false;
+        this.value = "";
+    }
+};
+
+//直链输入框手动粘贴预览
+imgUrlInput.oninput = ()=>{
+  const u = imgUrlInput.value.trim();
+  if(u){
+    urlPreviewImg.src = u;
+    urlPreviewImg.style.display = "block";
+  }else{
+    urlPreviewImg.style.display = "none";
+  }
+};
+
 import {
   Connection, PublicKey, Keypair, SystemProgram, Transaction, LAMPORTS_PER_SOL
 } from "@solana/web3.js";
@@ -286,10 +319,9 @@ import {
   createCreateMetadataAccountV3Instruction,
   PROGRAM_ID as METAPLEX_PROGRAM_ID
 } from "@metaplex-foundation/mpl-token-metadata";
-
 /* RPC：官方地址在国内/部分浏览器会直接拦成 403，这里做多节点自动选择 */
 const RPC_LIST = [
-"https://solana-rpc.publicnode.com",
+  "https://solana-rpc.publicnode.com",
   "https://api.mainnet-beta.solana.com",
   "https://solana.api.onfinality.io/public",
   "https://1rpc.io/sol"
@@ -318,7 +350,7 @@ async function pickRpc(){
       }, 7000);
       const j = await r.json();
       if(j && j.result && j.result.value && j.result.value.blockhash) return u;
-}catch(e){ /* 换下一个 */ }
+    }catch(e){ /* 换下一个 */ }
   }
   throw new Error("所有 RPC 节点都连不上（可能网络被限制），换个网络或开代理再试");
 }
@@ -331,7 +363,6 @@ setStatus("正在选择可用 RPC 节点...");
   return connection;
 }
 const JWT_KEY = "sol_launch_pinata_jwt";
-const URL_KEY = "sol_launch_logo_url";
 const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 let wallet = null, walletAddr = "";
 let avatarBlob = null, avatarDataUrl = "";
@@ -345,60 +376,6 @@ function setStatus(txt, cls){
 /* JWT 记忆 */
 try{ var s = localStorage.getItem(JWT_KEY); if(s) $("pinJwt").value = s; }catch(e){}
 $("pinJwt").onchange = function(){ try{ localStorage.setItem(JWT_KEY, this.value.trim()); }catch(e){} };
-
-/* ==================== Postimages 图床 ==================== */
-try{ var lu = localStorage.getItem(URL_KEY); if(lu){ $("logoUrl").value = lu; } }catch(e){}
-
-$("goPostBtn").onclick = function(){
-  window.open("https://postimages.org/zh-cn/", "_blank", "noopener");
-};
-
-/* 判断是不是真正的图片直链 */
-function checkImgUrl(raw){
-  const u = (raw || "").trim();
-  if(!u) return { ok:false, msg:"未填写" };
-  if(!/^https?:\/\//i.test(u)) return { ok:false, msg:"必须以 https:// 或 http:// 开头" };
-  if(/\/(zh-cn|zh-tw|en)?\/?$/.test(u.replace(/^https?:\/\/[^/]+/,""))) return { ok:false, msg:"这像是网页地址，不是图片直链" };
-  if(/postimages\.org/i.test(u) && !/i\.postimg\.cc/i.test(u)) {
-    return { ok:false, msg:"这是网站页面地址。请复制「直接链接 / Direct link」，形如 https://i.postimg.cc/xxxx/x.png" };
-  }
-  if(!/\.(png|jpe?g|gif|webp|bmp)(\?.*)?$/i.test(u)) {
-    return { ok:false, msg:"链接结尾不是 .png / .jpg / .gif / .webp，可能不是直链" };
-  }
-  return { ok:true, msg:"格式正确", url:u };
-}
-
-function refreshPostUI(testImg){
-  const st = $("pStat"), pv = $("pvBox");
-  const r = checkImgUrl($("logoUrl").value);
-  if(!r.ok){
-st.className = "pstat" + (($("logoUrl").value.trim()) ? " bad" : "");
-    st.innerText = $("logoUrl").value.trim()
-      ? "⚠️ " + r.msg
-      : "在 Postimages 上传图片 → 复制「直接链接 / Direct link」→ 粘贴到这里。填了直链就优先用它，不需要 Pinata 传图。";
-    pv.classList.remove("on");
-    return r;
-  }
-  st.className = "pstat ok";
-  st.innerText = "✅ 直链格式正确。这条图片会写进代币元数据作为头像。";
-  pv.classList.add("on");
-  $("pvThumb").src = r.url;
-  $("pvThumb").onerror = function(){
-    st.className = "pstat bad";
-    st.innerText = "❌ 图片打不开（可能链接失效或被防盗链拦截），请重新复制一次直链。";
-    pv.classList.remove("on");
-  };
-  $("pvTxt").innerText = r.url;
-  return r;
-}
-
-$("logoUrl").oninput = function(){
-  try{ localStorage.setItem(URL_KEY, this.value.trim()); }catch(e){}
-  refreshPostUI();
-};
-$("logoUrl").onblur = function(){ refreshPostUI(); };
-refreshPostUI();
-
 /* 折叠头点击 */
 $("socialHead").onclick = function(e){
   if(e.target.closest && e.target.closest(".switch")) return;
@@ -412,7 +389,7 @@ $("vanityHead").onclick = function(e){
   $("vanitySw").dispatchEvent(new Event("change"));
 };
 $("vanitySw").onchange = function(){ $("vanityAcc").classList.toggle("open", this.checked); };
-/* Logo 选图 */
+/* Logo 选图（Pinata备用） */
 $("upslot").onclick = function(){ $("avatarFile").click(); };
 $("avatarFile").onchange = async function(){
   const file = this.files && this.files[0];
@@ -426,7 +403,7 @@ $("avatarFile").onchange = async function(){
     $("plusIcon").style.display = "none";
     $("plusText").style.display = "none";
     $("upslot").classList.add("has-img");
-$("logoHint").innerText = "已选图（约 " + Math.round(res.blob.size / 1024) + " KB）· 再点一次可更换";
+    $("logoHint").innerText = "已选图（约 " + Math.round(res.blob.size / 1024) + " KB）· 再点一次可更换";
   }catch(err){ $("logoHint").innerText = "读取失败：" + (err.message || err); }
 this.value = "";
 };
@@ -448,7 +425,7 @@ function compressImage(file, maxSide, quality){
         c.drawImage(im, 0, 0, w, h);
         cv.toBlob(function(blob){
           if(!blob){ reject(new Error("压缩失败")); return; }
-const fr = new FileReader();
+          const fr = new FileReader();
           fr.onload = function(){ resolve({ blob: blob, dataUrl: fr.result }); };
           fr.readAsDataURL(blob);
         }, "image/jpeg", quality);
@@ -458,9 +435,7 @@ const fr = new FileReader();
     rd.readAsDataURL(file);
   });
 }
-/* ==================== IPFS 上传（Pinata） ==================== */
-const IPFS_GW = "https://gateway.pinata.cloud/ipfs/";
-
+/* IPFS 上传 */
 async function pinFile(blob, name, jwt){
   const fd = new FormData();
   fd.append("file", blob, name);
@@ -470,41 +445,23 @@ async function pinFile(blob, name, jwt){
   });
   if(!r.ok) throw new Error("图片上传失败 " + r.status + " " + (await r.text()).slice(0, 100));
   const j = await r.json();
-  return IPFS_GW + j.IpfsHash;
+  return "https://gateway.pinata.cloud/ipfs/" + j.IpfsHash;
 }
 async function pinJson(obj, jwt){
   const r = await fetch("https://api.pinata.cloud/pinning/pinJSONToIPFS", {
     method: "POST",
     headers: { "Authorization": "Bearer " + jwt, "Content-Type": "application/json" },
-body: JSON.stringify({ pinataContent: obj, pinataMetadata: { name: (obj.symbol || "token") + ".json" } })
+    body: JSON.stringify({ pinataContent: obj, pinataMetadata: { name: (obj.symbol || "token") + ".json" } })
   });
   if(!r.ok) throw new Error("元数据上传失败 " + r.status + " " + (await r.text()).slice(0, 100));
-  const j = await r.json();
-  return IPFS_GW + j.IpfsHash;
+const j = await r.json();
+  return "https://gateway.pinata.cloud/ipfs/" + j.IpfsHash;
 }
-/* 没填 JWT 时的免费兜底托管：jsonblob（匿名可写，返回可直接读取的 JSON 直链） */
-async function hostJsonFree(obj){
-  const r = await fetch("https://jsonblob.com/api/jsonBlob", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(obj)
-  });
-  if(r.status !== 201) throw new Error("公共元数据托管失败（" + r.status + "）");
-  let loc = r.headers.get("Location") || r.headers.get("location") || "";
-  if(!loc){
-    const txt = await r.text();
-    const m = txt.match(/jsonBlob\/([0-9a-f-]{16,})/i);
-    if(m) loc = "https://jsonblob.com/api/jsonBlob/" + m[1];
-  }
-  if(!loc) throw new Error("公共元数据托管没有返回地址");
-  return loc.replace("http://", "https://");
-}
-
 /* 钱包 */
 $("connectBtn").onclick = async function(){
   try{
     const ph = window.phantom?.solana || window.solflare;
-if(!ph) throw new Error("未检测到 Phantom / Solflare 钱包");
+    if(!ph) throw new Error("未检测到 Phantom / Solflare 钱包");
     const res = await ph.connect();
     const pk = res && res.publicKey ? res.publicKey : ph.publicKey;
     walletAddr = pk.toString();
@@ -550,7 +507,7 @@ self.postMessage({ type: "fail", error: (err && err.message) || String(err) });
 `;
 function grindVanityWorker(prefix, suffix, onTick){
   return new Promise(function(resolve, reject){
-var url = null, w = null, settled = false;
+    var url = null, w = null, settled = false;
     function fallback(reason){
       if(settled) return; settled = true;
       try{ if(w) w.terminate(); }catch(e){}
@@ -575,7 +532,7 @@ return;
         settled = true;
         try{ w.terminate(); URL.revokeObjectURL(url); }catch(e){}
         reject(new Error(d.error));
-}
+      }
     };
     w.onerror = function(){ fallback("worker error"); };
     w.postMessage({ prefix: prefix, suffix: suffix });
@@ -604,67 +561,48 @@ $("createBtn").onclick = async function(){
   const decStr = $("tDecimals").value.trim();
   const supStr = $("tSupply").value.trim();
 const desc = $("tDesc").value.trim();
+  const directImgUrl = imgUrlInput.value.trim();
   if(!wallet) return setStatus("请先连接钱包", "err");
   if(!name || !symbol) return setStatus("名称和符号必填", "err");
   if(!/^[0-9]+$/.test(decStr) || Number(decStr) > 9) return setStatus("精度填 0–9", "err");
-if(!/^[0-9]+$/.test(supStr) || supStr === "0") return setStatus("总量必须是正整数", "err");
+  if(!/^[0-9]+$/.test(supStr) || supStr === "0") return setStatus("总量必须是正整数", "err");
   const decimals = Number(decStr);
   const rawSupply = BigInt(supStr) * (10n ** BigInt(decimals));
   if(rawSupply > (2n ** 64n - 1n)) return setStatus("总量超出上限", "err");
   btn.disabled = true;
   try{
-    /* 1. 决定头像地址：Postimages 直链 > 本地选图上传 IPFS */
-    let imageUrl = "";
-    const jwt = $("pinJwt").value.trim();
-    const manual = checkImgUrl($("logoUrl").value);
-    if(manual.ok){
-      imageUrl = manual.url;
-      setStatus("① 使用 Postimages 直链作为头像\n" + imageUrl);
-    }else if($("logoUrl").value.trim()){
-      throw new Error("Postimages 直链格式不对：" + manual.msg);
-    }else if(avatarBlob){
-      if(jwt){
-        setStatus("① 上传 Logo 到 IPFS...");
-        imageUrl = await pinFile(avatarBlob, symbol.toLowerCase() + "-logo.jpg", jwt);
-      }else{
-        throw new Error("本地上传的图片需要 Pinata JWT 才能托管；\n要么填 JWT，要么改用 Postimages 直链（不需要 JWT）。");
-      }
-    }
-
-    /* 2. 元数据 JSON */
+    /* 1. Logo + metadata */
     let uri = "";
-    if(imageUrl){
-const meta = { name: name, symbol: symbol, description: desc || (name + " (" + symbol + ")"), image: imageUrl };
-      meta.properties = { files: [{ uri: imageUrl, type: "image/png" }] };
-      if($("socialSw").checked){
-        meta.extensions = {
-          website: $("sWeb").value.trim(),
-          twitter: $("sX").value.trim(),
-          telegram: $("sTg").value.trim()
-        };
-      }
-      if(jwt){
-        setStatus("② 上传元数据 JSON 到 IPFS...");
-        uri = await pinJson(meta, jwt);
-      }else{
-        setStatus("② 上传元数据 JSON 到公共托管...");
-        try{
-          uri = await hostJsonFree(meta);
-        }catch(err){
-          throw new Error("元数据托管失败：" + (err.message || err) + "\n请展开下方「图标托管设置」填一个 Pinata JWT 再试。");
-        }
-      }
-    }else{
-      setStatus("提示：没填头像，本次生成的币没有图标（钱包显示灰底字母）。");
+    const jwt = $("pinJwt").value.trim();
+    const meta = { name: name, symbol: symbol, description: desc || (name + " (" + symbol + ")") };
+    if(directImgUrl){
+      meta.image = directImgUrl;
+      setStatus("① 使用DApp上传得到的图片直链");
+    }else if(avatarBlob && jwt){
+      setStatus("① 上传 Logo 到 IPFS...");
+      const imageUrl = await pinFile(avatarBlob, symbol.toLowerCase() + "-logo.jpg", jwt);
+      meta.image = imageUrl;
+      setStatus("② 上传元数据 JSON...");
+      uri = await pinJson(meta, jwt);
     }
-
-    /* 3. mint 账户 */
+    if($("socialSw").checked){
+      meta.extensions = {
+        website: $("sWeb").value.trim(),
+twitter: $("sX").value.trim(),
+        telegram: $("sTg").value.trim()
+      };
+    }
+    // 使用外部直链的时候，meta直接用data url内嵌json，不需要pinata上传json
+    if(directImgUrl){
+      uri = "data:application/json;base64," + btoa(unescape(encodeURIComponent(JSON.stringify(meta))));
+    }
+    /* 2. mint 账户 */
     let mintKp, tries = 0;
     if($("vanitySw").checked){
       const px = $("vPrefix").value.trim();
       const sx = $("vSuffix").value.trim();
       for(const ch of (px + sx)){
-if(BASE58.indexOf(ch) < 0) throw new Error("靓号只能用 1-9 A-H J-N P-Z a-k m-z，不能出现 " + ch);
+        if(BASE58.indexOf(ch) < 0) throw new Error("靓号只能用 1-9 A-H J-N P-Z a-k m-z，不能出现 " + ch);
       }
       if(!px && !sx) throw new Error("开了靓号但没填前缀/后缀");
       setStatus("③ 正在生成靓号地址...");
@@ -686,7 +624,7 @@ setStatus("⑤ 读取租金...");
     if(bal < needLamports){
       throw new Error(
         "钱包 SOL 不足\n当前：" + (bal / LAMPORTS_PER_SOL).toFixed(4) + " SOL" +
-"\n需要：" + (needLamports / LAMPORTS_PER_SOL).toFixed(4) + " SOL（含 mint / 元数据 / 代币账户三份租金）" +
+        "\n需要：" + (needLamports / LAMPORTS_PER_SOL).toFixed(4) + " SOL（含 mint / 元数据 / 代币账户三份租金）" +
         "\n请先充值至少 0.01 SOL 再试"
       );
     }
@@ -710,7 +648,7 @@ const ixs = [];
         metadata: metaPDA,
         mint: mint,
         mintAuthority: owner,
-payer: owner,
+        payer: owner,
         updateAuthority: owner,
         systemProgram: SystemProgram.programId
       },
@@ -736,7 +674,7 @@ if($("revokeMint").checked){
       tx.feePayer = owner;
       const bh = await conn.getLatestBlockhash("confirmed");
       tx.recentBlockhash = bh.blockhash;
-tx.lastValidBlockHeight = bh.lastValidBlockHeight;
+      tx.lastValidBlockHeight = bh.lastValidBlockHeight;
       tx.partialSign(mintKp);
       setStatus("⑥ 请在钱包确认交易" + (attempt ? "（第 2 次，已换新区块哈希）" : "") +
         "\n若钱包提示「该交易预估会执行失败」，请先取消并把提示发我");
@@ -767,8 +705,7 @@ tx.lastValidBlockHeight = bh.lastValidBlockHeight;
       "\n元数据修改权：" + ($("revokeMeta").checked ? "已放弃" : "保留") +
       "\n冻结权：" + ($("revokeFreeze").checked ? "已放弃" : "保留") +
       "\n增发权：" + ($("revokeMint").checked ? "已放弃" : "保留") +
-      "\n头像：" + (imageUrl || "无") +
-      "\n元数据：" + (uri || "空（无图标）") +
+      "\n元数据：" + uri +
       "\n签名：" + sig,
       "ok"
     );
