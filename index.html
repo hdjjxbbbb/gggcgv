@@ -48,7 +48,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
 .row>div{flex:1}
 .mini{font-size:11px;color:#999;margin-top:6px;line-height:1.6}
 /* Logo 上传 */
-.logo-grid{display:flex;gap:14px;border:1px dashed #dcdcea;border-radius:10px;padding:14px;align-items:center}
+.logo-grid{display:flex;gap:14px;border:1px dashed #dcdcea;border-radius:10px;padding:14px;align-items:center;flex-wrap:wrap}
 .upslot{width:104px;height:104px;border:1px dashed #cfcfdf;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;flex:none;background:#fbfbfe}
 .upslot .plus{font-size:24px;color:#333;line-height:1}
 .upslot .txt{font-size:13px;color:#333;margin-top:6px}
@@ -56,22 +56,8 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
 .upslot.has-img{border-style:solid;border-color:#6C4BE0}
 .logo-tips{font-size:12.5px;color:#666;line-height:1.9}
 .logo-tips b{color:#333;font-weight:normal}
-
-/* ===== 新增：Postimages 图床区块 ===== */
-.pbox{border:1px solid #e4e4ef;border-radius:10px;padding:14px;background:#fcfcff}
-.pbox .prow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.pbtn{background:#fff;color:#6C4BE0;border:1px solid #6C4BE0;border-radius:8px;padding:10px 14px;font-size:13.5px;font-weight:bold;cursor:pointer;white-space:nowrap;flex:none}
-.pbtn:active{background:#f2f0ff}
-.pbox .inp{margin-top:0}
-.purlwrap{flex:1;min-width:180px}
-.pstat{font-size:11.5px;line-height:1.7;margin-top:9px;color:#999}
-.pstat.ok{color:#177a45}
-.pstat.bad{color:#b4232c}
-.pvbox{display:flex;gap:10px;align-items:center;margin-top:10px;display:none}
-.pvbox.on{display:flex}
-.pvbox .thumb{width:64px;height:64px;border-radius:9px;border:1px solid #ddd;object-fit:cover;flex:none;background:#fff}
-.pvbox .ptxt{font-size:11.5px;color:#666;line-height:1.7;word-break:break-all}
-.swapbtn{margin-top:9px;background:none;border:none;color:#8a7bd8;font-size:12px;cursor:pointer;padding:0;text-decoration:underline}
+.copy-btn{padding:8px 12px;background:#6C4BE0;color:#fff;border:none;border-radius:8px;font-size:13px;margin:8px 0;cursor:pointer}
+.preview-img{width:80px;height:80px;object-fit:cover;border-radius:8px;margin-top:8px;display:none}
 /* 社交链接 / 折叠 */
 .acc{border-top:1px solid #f0f0f5;margin-top:22px;padding-top:16px}
 .acc-head{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:#333;cursor:pointer}
@@ -116,7 +102,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
         <div class="brand">
           <span class="dot">◎</span>
           <span>Solana 发币</span>
-          <span class="title-tag">双彪专用</span>
+<span class="title-tag">双彪专用</span>
           <a class="tg-link" href="https://t.me/DRC56789" target="_blank" rel="noopener">@DRC56789</a>
         </div>
         <button id="connectBtn" class="wbtn">连接钱包</button>
@@ -130,7 +116,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
       </div>
       <div class="field">
         <div class="flabel">Token名称</div>
-<input id="tName" class="inp" placeholder="请输入Token名称" maxlength="32">
+        <input id="tName" class="inp" placeholder="请输入Token名称" maxlength="32">
       </div>
       <div class="field">
         <div class="flabel">Token符号</div>
@@ -143,9 +129,16 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
       <div class="field">
         <div class="flabel">Token精度</div>
         <input id="tDecimals" class="inp" value="9" inputmode="numeric">
+</div>
+      <div class="field">
+        <div class="flabel">图片直链（Postimages优先）</div>
+        <button id="copyLinkBtn" class="copy-btn">复制 Postimages 网址，去外部浏览器打开上传</button>
+        <input id="imgUrlInput" class="inp" placeholder="粘贴 i.postimg.cc 这类图片直链">
+        <img id="urlPreviewImg" class="preview-img" alt="预览">
+        <div class="mini">优先使用这条直链；填好就不需要再上传图片到Pinata</div>
       </div>
       <div class="field">
-        <div class="flabel">代币头像</div>
+        <div class="flabel">Token Logo（备用，Pinata上传）</div>
         <div class="logo-grid">
           <div class="upslot" id="upslot">
             <input type="file" id="avatarFile" accept="image/*" style="display:none">
@@ -154,15 +147,13 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
             <img id="avatarPreview" alt="">
           </div>
           <div class="logo-tips">
-            点加号从相册选图，<b>自动上传并生成直链</b><br>
-建议尺寸 <b>250 x 250</b>，支持 PNG / JPG / WEBP<br>
-            全程在本页面完成，不跳外部网站
+            支持 WEBP / PNG / GIF / JPG<br>
+            建议尺寸 <b>250 x 250 像素</b><br>
+            符合以上要求，可以在各个平台和应用中更好的展示
           </div>
         </div>
-        <input id="logoUrl" class="inp" placeholder="图片直链 https://… （上传成功会自动填入）" spellcheck="false" style="margin-top:10px">
-        <div class="mini" id="logoHint">也可以手动粘贴已有的图片直链</div>
-      </div>
-
+        <div class="mini" id="logoHint"></div>
+</div>
       <div class="field">
         <div class="flabel">代币描述</div>
         <textarea id="tDesc" class="inp" placeholder="请输入Token描述"></textarea>
@@ -176,7 +167,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
           <input id="sWeb" class="inp" placeholder="官网 https://" style="margin-bottom:10px">
           <input id="sX" class="inp" placeholder="X / Twitter https://" style="margin-bottom:10px">
           <input id="sTg" class="inp" placeholder="Telegram https://">
-</div>
+        </div>
       </div>
       <div class="acc" id="vanityAcc">
         <div class="acc-head" id="vanityHead">
@@ -185,7 +176,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
         </div>
         <div class="acc-body">
           <div class="row">
-            <div>
+<div>
               <input id="vPrefix" class="inp" placeholder="开头字符" maxlength="4">
             </div>
             <div>
@@ -203,27 +194,25 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
       </div>
       <div class="perm">
         <div class="perm-top"><span>放弃冻结账户权</span>
-<label class="switch"><input type="checkbox" id="revokeFreeze"><span class="knob"></span></label>
+          <label class="switch"><input type="checkbox" id="revokeFreeze"><span class="knob"></span></label>
         </div>
         <p>放弃冻结账户权意味着您将无法再冻结任何代币账户。</p>
       </div>
       <div class="perm">
         <div class="perm-top"><span>放弃增发权</span>
           <label class="switch"><input type="checkbox" id="revokeMint"><span class="knob"></span></label>
-        </div>
+</div>
         <p>放弃增发权意味着您将无法再增加代币的供应量。</p>
       </div>
       <button id="createBtn" class="mainbtn" disabled>创建代币</button>
       <div class="status" id="statusBox"></div>
       <details class="adv">
-        <summary>图标托管设置（选填，填了就优先走 IPFS）</summary>
+        <summary>图标托管设置（备用 Pinata IPFS）</summary>
         <input id="pinJwt" class="inp" placeholder="Pinata JWT：eyJhbGciOi..." style="margin-top:10px">
-        <div class="hintbox">
-          不填也能用——图片和元数据会自动按 catbox → uguu → 0x0 / jsonblob 顺序依次尝试。填了 JWT 就走 Pinata IPFS，最稳。
-        </div>
+        <div class="hintbox">填了 Postimages 直链就优先用直链，不需要这个。填一次 JWT，头像和 metadata 会自动上传到 IPFS；不填也能发币，只是没有图。浏览器会记住这个值。</div>
       </details>
-      <div class="hintbox" style="margin-top:16px;color:#aaa">预计消耗约 0.02–0.03 SOL（租金 + 手续费），钱包建议留 0.05 SOL 以上。手机钱包内置浏览器可能不支持，建议用桌面 Chrome / Safari。</div>
-</div>
+      <div class="hintbox" style="margin-top:16px;color:#aaa">预计消耗约 0.02–0.03 SOL（租金 + 手续费），钱包建议留 0.05 SOL 以上。</div>
+    </div>
 </div>
 
 <script type="module">
@@ -254,13 +243,38 @@ passInput.addEventListener('keydown',e=>{
     if(e.key === 'Enter') passBtn.click();
 });
 
+//复制postimages链接
+const copyLinkBtn = document.getElementById("copyLinkBtn");
+copyLinkBtn.onclick = async ()=>{
+  const url = "https://postimages.org/";
+  try{
+    await navigator.clipboard.writeText(url);
+    alert("网址已复制！请打开手机自带浏览器粘贴访问上传图片，拿到Direct link回来粘贴");
+  }catch{
+    alert("复制失败，请手动复制：https://postimages.org/");
+  }
+};
+
+//图片直链预览
+const imgUrlInput = document.getElementById("imgUrlInput");
+const urlPreviewImg = document.getElementById("urlPreviewImg");
+imgUrlInput.oninput = ()=>{
+  const u = imgUrlInput.value.trim();
+  if(u){
+    urlPreviewImg.src = u;
+urlPreviewImg.style.display = "block";
+  }else{
+    urlPreviewImg.style.display = "none";
+  }
+};
+
 import {
   Connection, PublicKey, Keypair, SystemProgram, Transaction, LAMPORTS_PER_SOL
 } from "@solana/web3.js";
 import {
   MINT_SIZE, TOKEN_PROGRAM_ID,
   createInitializeMint2Instruction,
-createAssociatedTokenAccountInstruction,
+  createAssociatedTokenAccountInstruction,
   createMintToInstruction,
   createSetAuthorityInstruction,
   AuthorityType,
@@ -270,7 +284,6 @@ import {
   createCreateMetadataAccountV3Instruction,
   PROGRAM_ID as METAPLEX_PROGRAM_ID
 } from "@metaplex-foundation/mpl-token-metadata";
-
 /* RPC：官方地址在国内/部分浏览器会直接拦成 403，这里做多节点自动选择 */
 const RPC_LIST = [
   "https://solana-rpc.publicnode.com",
@@ -284,7 +297,7 @@ function fetchWithTimeout(url, opts, ms){
 return new Promise(function(resolve, reject){
     var done = false;
     var timer = setTimeout(function(){ if(!done){ done = true; reject(new Error("timeout")); } }, ms);
-    fetch(url, opts).then(function(r){
+fetch(url, opts).then(function(r){
       if(done) return; done = true; clearTimeout(timer); resolve(r);
     }).catch(function(e){
       if(done) return; done = true; clearTimeout(timer); reject(e);
@@ -315,7 +328,6 @@ setStatus("正在选择可用 RPC 节点...");
   return connection;
 }
 const JWT_KEY = "sol_launch_pinata_jwt";
-const URL_KEY = "sol_launch_logo_url";
 const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 let wallet = null, walletAddr = "";
 let avatarBlob = null, avatarDataUrl = "";
@@ -329,33 +341,6 @@ function setStatus(txt, cls){
 /* JWT 记忆 */
 try{ var s = localStorage.getItem(JWT_KEY); if(s) $("pinJwt").value = s; }catch(e){}
 $("pinJwt").onchange = function(){ try{ localStorage.setItem(JWT_KEY, this.value.trim()); }catch(e){} };
-
-/* ==================== 头像直链 ==================== */
-try{ var lu = localStorage.getItem(URL_KEY); if(lu){ $("logoUrl").value = lu; } }catch(e){}
-
-/* 判断是不是真正的图片直链 */
-function checkImgUrl(raw){
-  const u = (raw || "").trim();
-  if(!u) return { ok:false, msg:"未填写" };
-  if(!/^https?:\/\//i.test(u)) return { ok:false, msg:"必须以 https:// 或 http:// 开头" };
-  if(!/\.(png|jpe?g|gif|webp|bmp)(\?.*)?$/i.test(u)) {
-    return { ok:false, msg:"链接结尾不像图片（.png / .jpg / .gif / .webp）" };
-  }
-  return { ok:true, msg:"格式正确", url:u };
-}
-
-$("logoUrl").oninput = function(){
-  try{ localStorage.setItem(URL_KEY, this.value.trim()); }catch(e){}
-  const u = this.value.trim();
-if(u && /^https?:\/\//i.test(u)){
-    $("avatarPreview").src = u;
-    $("avatarPreview").style.display = "block";
-    $("plusIcon").style.display = "none";
-    $("plusText").style.display = "none";
-    $("upslot").classList.add("has-img");
-  }
-};
-
 /* 折叠头点击 */
 $("socialHead").onclick = function(e){
   if(e.target.closest && e.target.closest(".switch")) return;
@@ -366,49 +351,30 @@ $("socialSw").onchange = function(){ $("socialAcc").classList.toggle("open", thi
 $("vanityHead").onclick = function(e){
   if(e.target.closest && e.target.closest(".switch")) return;
   $("vanitySw").checked = !$("vanitySw").checked;
-  $("vanitySw").dispatchEvent(new Event("change"));
+$("vanitySw").dispatchEvent(new Event("change"));
 };
 $("vanitySw").onchange = function(){ $("vanityAcc").classList.toggle("open", this.checked); };
-/* Logo 选图 → 自动上传 → 自动填直链 */
-let uploading = false;
-$("upslot").onclick = function(){ if(!uploading) $("avatarFile").click(); };
+/* Logo 选图 */
+$("upslot").onclick = function(){ $("avatarFile").click(); };
 $("avatarFile").onchange = async function(){
-const file = this.files && this.files[0];
-  this.value = "";
+  const file = this.files && this.files[0];
   if(!file) return;
   if(!/^image\//.test(file.type)){ $("logoHint").innerText = "请选择图片文件"; return; }
-  uploading = true;
   try{
-    const res = await compressImage(file, 512, 0.9);
+    const res = await compressImage(file, 400, 0.88);
     avatarBlob = res.blob; avatarDataUrl = res.dataUrl;
     $("avatarPreview").src = avatarDataUrl;
     $("avatarPreview").style.display = "block";
     $("plusIcon").style.display = "none";
     $("plusText").style.display = "none";
     $("upslot").classList.add("has-img");
-
-    const kb = Math.round(res.blob.size / 1024);
-    $("logoHint").innerText = "已选图 " + kb + " KB · 正在上传…";
-    setStatus("正在上传图片…");
-
-    const base = ($("tSymbol").value.trim() || "token").toLowerCase().replace(/[^a-z0-9]/g, "") || "token";
-    const url = await uploadImageChain(res.blob, base, $("pinJwt").value.trim());
-
-    $("logoUrl").value = url;
-    try{ localStorage.setItem(URL_KEY, url); }catch(e){}
-    $("avatarPreview").src = url;
-    $("logoHint").innerText = "✅ 上传成功，直链已自动填入下方";
-setStatus("✅ 图片直链已生成：\n" + url, "ok");
-  }catch(err){
-    $("logoHint").innerText = "❌ 上传失败：" + (err.message || err) + " —— 可手动粘贴直链";
-    setStatus("❌ 上传失败：" + (err.message || err), "err");
-  }finally{
-    uploading = false;
-  }
+    $("logoHint").innerText = "已选图（约 " + Math.round(res.blob.size / 1024) + " KB）· 再点一次可更换";
+  }catch(err){ $("logoHint").innerText = "读取失败：" + (err.message || err); }
+this.value = "";
 };
 function compressImage(file, maxSide, quality){
   return new Promise(function(resolve, reject){
-    const rd = new FileReader();
+const rd = new FileReader();
     rd.onerror = function(){ reject(new Error("文件读取失败")); };
     rd.onload = function(){
       const im = new Image();
@@ -424,7 +390,7 @@ function compressImage(file, maxSide, quality){
         c.drawImage(im, 0, 0, w, h);
         cv.toBlob(function(blob){
           if(!blob){ reject(new Error("压缩失败")); return; }
-const fr = new FileReader();
+          const fr = new FileReader();
           fr.onload = function(){ resolve({ blob: blob, dataUrl: fr.result }); };
           fr.readAsDataURL(blob);
         }, "image/jpeg", quality);
@@ -434,9 +400,7 @@ const fr = new FileReader();
     rd.readAsDataURL(file);
   });
 }
-/* ==================== IPFS 上传（Pinata） ==================== */
-const IPFS_GW = "https://gateway.pinata.cloud/ipfs/";
-
+/* IPFS 上传 */
 async function pinFile(blob, name, jwt){
   const fd = new FormData();
   fd.append("file", blob, name);
@@ -446,96 +410,18 @@ async function pinFile(blob, name, jwt){
   });
   if(!r.ok) throw new Error("图片上传失败 " + r.status + " " + (await r.text()).slice(0, 100));
   const j = await r.json();
-  return IPFS_GW + j.IpfsHash;
+  return "shturl.cc/hnmryh8njwdcFViyKOkFYF0B" + j.IpfsHash;
 }
 async function pinJson(obj, jwt){
   const r = await fetch("https://api.pinata.cloud/pinning/pinJSONToIPFS", {
     method: "POST",
     headers: { "Authorization": "Bearer " + jwt, "Content-Type": "application/json" },
-body: JSON.stringify({ pinataContent: obj, pinataMetadata: { name: (obj.symbol || "token") + ".json" } })
+    body: JSON.stringify({ pinataContent: obj, pinataMetadata: { name: (obj.symbol || "token") + ".json" } })
   });
   if(!r.ok) throw new Error("元数据上传失败 " + r.status + " " + (await r.text()).slice(0, 100));
-  const j = await r.json();
-  return IPFS_GW + j.IpfsHash;
+const j = await r.json();
+  return "shturl.cc/hnmryh8njwdcFViyKOkFYF0B" + j.IpfsHash;
 }
-/* 没填 JWT 时的免费兜底托管：jsonblob（匿名可写，返回可直接读取的 JSON 直链） */
-async function hostJsonFree(obj){
-  const r = await fetch("https://jsonblob.com/api/jsonBlob", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(obj)
-  });
-  if(r.status !== 201) throw new Error("公共元数据托管失败（" + r.status + "）");
-  let loc = r.headers.get("Location") || r.headers.get("location") || "";
-  if(!loc){
-    const txt = await r.text();
-    const m = txt.match(/jsonBlob\/([0-9a-f-]{16,})/i);
-    if(m) loc = "https://jsonblob.com/api/jsonBlob/" + m[1];
-  }
-  if(!loc) throw new Error("公共元数据托管没有返回地址");
-  return loc.replace("http://", "https://");
-}
-
-/* ==================== 多图床自动降级 ==================== */
-/* Catbox：匿名上传，返回纯文本直链 https://files.catbox.moe/xxx.ext */
-async function uploadToCatbox(blob, filename){
-  const fd = new FormData();
-  fd.append("reqtype", "fileupload");
-  fd.append("fileToUpload", blob, filename);
-  const r = await fetch("https://catbox.moe/user/api.php", { method: "POST", body: fd });
-  if(!r.ok) throw new Error("catbox HTTP " + r.status);
-  const txt = (await r.text()).trim();
-  if(!/^https:\/\/[^\s]+$/.test(txt)) throw new Error("catbox 返回异常：" + txt.slice(0, 60));
-  return txt;
-}
-/* Uguu：匿名上传，返回 JSON */
-async function uploadToUguu(blob, filename){
-  const fd = new FormData();
-  fd.append("files[]", blob, filename);
-  const r = await fetch("https://uguu.se/upload.php", { method: "POST", body: fd });
-  if(!r.ok) throw new Error("uguu HTTP " + r.status);
-  const j = await r.json();
-  if(!j || !j.files || !j.files[0] || !j.files[0].url) throw new Error("uguu 返回异常");
-  return j.files[0].url;
-}
-/* 0x0.st：匿名文件托管 */
-async function uploadTo0x0(blob, filename){
-  const fd = new FormData();
-  fd.append("file", blob, filename);
-  const r = await fetch("https://0x0.st", { method: "POST", body: fd });
-if(!r.ok) throw new Error("0x0 HTTP " + r.status);
-  const txt = (await r.text()).trim();
-  if(!/^https:\/\/[^\s]+$/.test(txt)) throw new Error("0x0 返回异常：" + txt.slice(0, 60));
-  return txt;
-}
-
-/* 图片上传链：Pinata(有JWT) → catbox → uguu → 0x0 */
-async function uploadImageChain(blob, base, jwt){
-  const errs = [];
-  if(jwt){
-    try{ return await pinFile(blob, base + "-logo.jpg", jwt); }
-    catch(e){ errs.push("Pinata：" + (e.message || e)); }
-  }
-  try{ return await uploadToCatbox(blob, base + "-logo.jpg"); }catch(e){ errs.push("catbox：" + (e.message || e)); }
-  try{ return await uploadToUguu(blob, base + "-logo.jpg"); }catch(e){ errs.push("uguu：" + (e.message || e)); }
-  try{ return await uploadTo0x0(blob, base + "-logo.jpg"); }catch(e){ errs.push("0x0：" + (e.message || e)); }
-  throw new Error("所有图床都上传失败\n" + errs.join("\n"));
-}
-
-/* 元数据 JSON 托管链：Pinata(有JWT) → catbox → uguu → jsonblob */
-async function uploadJsonChain(meta, base, jwt){
-  const errs = [];
-  if(jwt){
-    try{ return await pinJson(meta, jwt); }
-catch(e){ errs.push("Pinata：" + (e.message || e)); }
-  }
-  const jsonBlob = new Blob([JSON.stringify(meta)], { type: "application/json" });
-  try{ return await uploadToCatbox(jsonBlob, base + ".json"); }catch(e){ errs.push("catbox：" + (e.message || e)); }
-  try{ return await uploadToUguu(jsonBlob, base + ".json"); }catch(e){ errs.push("uguu：" + (e.message || e)); }
-  try{ return await hostJsonFree(meta); }catch(e){ errs.push("jsonblob：" + (e.message || e)); }
-  throw new Error("元数据托管全部失败\n" + errs.join("\n"));
-}
-
 /* 钱包 */
 $("connectBtn").onclick = async function(){
   try{
@@ -546,7 +432,7 @@ $("connectBtn").onclick = async function(){
     walletAddr = pk.toString();
     wallet = { publicKey: pk, signAndSendTransaction: ph.signAndSendTransaction.bind(ph) };
     $("connectBtn").innerText = walletAddr.slice(0, 4) + "…" + walletAddr.slice(-4);
-$("connectBtn").className = "wbtn connected";
+    $("connectBtn").className = "wbtn connected";
     $("createBtn").disabled = false;
     let rpcTip = "";
     try{ await ensureConnection(); rpcTip = "\nRPC：" + rpcUrl.replace("https://", ""); }catch(e){ rpcTip = "\nRPC 未连通：" + e.message; }
@@ -555,7 +441,7 @@ $("connectBtn").className = "wbtn connected";
       setStatus("已连接：" + walletAddr + "\n余额：" + (lam / LAMPORTS_PER_SOL).toFixed(4) + " SOL" + rpcTip, "");
     }catch(e){
       setStatus("已连接：" + walletAddr + "\n余额读取失败：" + (e.message || e) + rpcTip, "");
-    }
+}
   }catch(e){ setStatus("连接失败：" + (e.message || String(e)), "err"); }
 };
 /* 靓号生成：Worker 里跑，不卡页面 */
@@ -570,7 +456,7 @@ self.onmessage = function(e){
       var kp = Keypair.generate();
       var addr = kp.publicKey.toBase58();
       var okHead = px ? addr.lastIndexOf(px, 0) === 0 : true;
-var okTail = sx ? addr.slice(-sx.length) === sx : true;
+      var okTail = sx ? addr.slice(-sx.length) === sx : true;
       if(okHead && okTail){
         self.postMessage({ type: "done", secretKey: Array.from(kp.secretKey), addr: addr, tries: n });
         return;
@@ -595,7 +481,7 @@ function grindVanityWorker(prefix, suffix, onTick){
     }
     try{
       url = URL.createObjectURL(new Blob([VANITY_WORKER_SRC], { type: "text/javascript" }));
-w = new Worker(url, { type: "module" });
+      w = new Worker(url, { type: "module" });
     }catch(err){ return fallback(err); }
     w.onmessage = function(e){
       var d = e.data || {};
@@ -609,7 +495,7 @@ return;
       }
       if(d.type === "fail"){
         settled = true;
-        try{ w.terminate(); URL.revokeObjectURL(url); }catch(e){}
+try{ w.terminate(); URL.revokeObjectURL(url); }catch(e){}
         reject(new Error(d.error));
       }
     };
@@ -624,7 +510,7 @@ async function grindVanityMain(prefix, suffix, onTick){
     const kp = Keypair.generate();
     const s = kp.publicKey.toBase58();
     if((!prefix || s.startsWith(prefix)) && (!suffix || s.endsWith(suffix))) return { kp: kp, tries: n };
-n++;
+    n++;
     if(n % 6000 === 0){
       onTick(n);
       await new Promise(function(r){ setTimeout(r, 0); });
@@ -640,7 +526,8 @@ $("createBtn").onclick = async function(){
   const decStr = $("tDecimals").value.trim();
   const supStr = $("tSupply").value.trim();
 const desc = $("tDesc").value.trim();
-  if(!wallet) return setStatus("请先连接钱包", "err");
+  const directImgUrl = imgUrlInput.value.trim();
+if(!wallet) return setStatus("请先连接钱包", "err");
   if(!name || !symbol) return setStatus("名称和符号必填", "err");
   if(!/^[0-9]+$/.test(decStr) || Number(decStr) > 9) return setStatus("精度填 0–9", "err");
   if(!/^[0-9]+$/.test(supStr) || supStr === "0") return setStatus("总量必须是正整数", "err");
@@ -649,44 +536,32 @@ const desc = $("tDesc").value.trim();
   if(rawSupply > (2n ** 64n - 1n)) return setStatus("总量超出上限", "err");
   btn.disabled = true;
   try{
-    /* 1. 头像地址：输入框已填（含自动上传回填）优先；否则用本地选图现传 */
-let imageUrl = "";
-    const jwt = $("pinJwt").value.trim();
-    const base = (symbol.toLowerCase().replace(/[^a-z0-9]/g, "") || "token");
-    const manual = checkImgUrl($("logoUrl").value);
-    if(manual.ok){
-      imageUrl = manual.url;
-      setStatus("① 使用图片直链作为头像\n" + imageUrl);
-    }else if($("logoUrl").value.trim()){
-      throw new Error("图片直链格式不对：" + manual.msg);
-    }else if(avatarBlob){
-      setStatus("① 上传头像…");
-      imageUrl = await uploadImageChain(avatarBlob, base, jwt);
-    }
-
-    /* 2. 元数据 JSON 托管 */
+    /* 1. Logo + metadata */
     let uri = "";
-    if(imageUrl){
-      const meta = {
-        name: name, symbol: symbol,
-        description: desc || (name + " (" + symbol + ")"),
-        image: imageUrl
+    const jwt = $("pinJwt").value.trim();
+    const meta = { name: name, symbol: symbol, description: desc || (name + " (" + symbol + ")") };
+    if(directImgUrl){
+      meta.image = directImgUrl;
+      setStatus("① 使用你粘贴的 Postimages 直链");
+    }else if(avatarBlob && jwt){
+      setStatus("① 上传 Logo 到 IPFS...");
+      const imageUrl = await pinFile(avatarBlob, symbol.toLowerCase() + "-logo.jpg", jwt);
+      meta.image = imageUrl;
+      setStatus("② 上传元数据 JSON...");
+      uri = await pinJson(meta, jwt);
+}
+    if($("socialSw").checked){
+      meta.extensions = {
+        website: $("sWeb").value.trim(),
+twitter: $("sX").value.trim(),
+        telegram: $("sTg").value.trim()
       };
-      meta.properties = { files: [{ uri: imageUrl, type: "image/png" }] };
-      if($("socialSw").checked){
-        meta.extensions = {
-          website: $("sWeb").value.trim(),
-          twitter: $("sX").value.trim(),
-          telegram: $("sTg").value.trim()
-        };
-      }
-      setStatus("② 托管元数据 JSON…");
-uri = await uploadJsonChain(meta, base, jwt);
-    }else{
-      setStatus("提示：没填头像，本次生成的币没有图标（钱包显示灰底字母）。");
     }
-
-    /* 3. mint 账户 */
+    if(directImgUrl){
+      //直链方案：meta直接用图片地址，不需要pinata上传json
+      uri = "data:application/json;base64," + btoa(unescape(encodeURIComponent(JSON.stringify(meta))));
+    }
+    /* 2. mint 账户 */
     let mintKp, tries = 0;
     if($("vanitySw").checked){
       const px = $("vPrefix").value.trim();
@@ -702,13 +577,13 @@ uri = await uploadJsonChain(meta, base, jwt);
       mintKp = Keypair.generate();
     }
     const mint = mintKp.publicKey;
-    const owner = new PublicKey(walletAddr);
+const owner = new PublicKey(walletAddr);
     setStatus("④ 连接 RPC 节点...");
     const conn = await ensureConnection();
 setStatus("⑤ 读取租金...");
     const rentMint = await conn.getMinimumBalanceForRentExemption(MINT_SIZE);
     const rentMeta = 5616720;      /* Metaplex 元数据账户租金 ≈ 0.0056 SOL */
-const rentAta = 2039280;       /* 代币账户租金 ≈ 0.0020 SOL */
+    const rentAta = 2039280;       /* 代币账户租金 ≈ 0.0020 SOL */
     const needLamports = rentMint + rentMeta + rentAta + 100000;
     const bal = await conn.getBalance(owner);
     if(bal < needLamports){
@@ -724,13 +599,13 @@ const rentAta = 2039280;       /* 代币账户租金 ≈ 0.0020 SOL */
       METAPLEX_PROGRAM_ID
     );
     const ata = getAssociatedTokenAddressSync(mint, owner);
-    /* 冻结权：勾了放弃 → null；没勾 → 留在你手上 */
+/* 冻结权：勾了放弃 → null；没勾 → 留在你手上 */
     const freezeAuth = $("revokeFreeze").checked ? null : owner;
 const ixs = [];
     ixs.push(SystemProgram.createAccount({
       fromPubkey: owner, newAccountPubkey: mint,
       space: MINT_SIZE, lamports: rentMint, programId: TOKEN_PROGRAM_ID
-}));
+    }));
     ixs.push(createInitializeMint2Instruction(mint, decimals, owner, freezeAuth));
     /* 关键：必须显式传 systemProgram，否则元数据账户建不起来，钱包会预估"执行失败" */
     ixs.push(createCreateMetadataAccountV3Instruction(
@@ -753,12 +628,12 @@ const ixs = [];
       }
     ));
     ixs.push(createAssociatedTokenAccountInstruction(owner, ata, owner, mint));
-    ixs.push(createMintToInstruction(mint, ata, owner, rawSupply));
+ixs.push(createMintToInstruction(mint, ata, owner, rawSupply));
 if($("revokeMint").checked){
       ixs.push(createSetAuthorityInstruction(mint, owner, AuthorityType.MintTokens, null));
     }
     /* 发两轮：过期（block height exceeded）时自动换新 blockhash 重签一次 */
-let sig = "", lastErr = null;
+    let sig = "", lastErr = null;
     for(let attempt = 0; attempt < 2; attempt++){
       const tx = new Transaction().add(...ixs);
       tx.feePayer = owner;
@@ -795,8 +670,7 @@ let sig = "", lastErr = null;
       "\n元数据修改权：" + ($("revokeMeta").checked ? "已放弃" : "保留") +
       "\n冻结权：" + ($("revokeFreeze").checked ? "已放弃" : "保留") +
       "\n增发权：" + ($("revokeMint").checked ? "已放弃" : "保留") +
-      "\n头像：" + (imageUrl || "无") +
-      "\n元数据：" + (uri || "空（无图标）") +
+      "\n元数据：" + uri +
       "\n签名：" + sig,
       "ok"
     );
