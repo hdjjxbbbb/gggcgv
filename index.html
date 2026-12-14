@@ -129,7 +129,12 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
         <input id="tDecimals" class="inp" value="9" inputmode="numeric">
       </div>
       <div class="field">
-        <div class="flabel">Token Logo</div>
+        <div class="flabel">代币头像直链（优先使用）</div>
+        <input id="imgUrlInput" class="inp" placeholder="粘贴 https://i.postimg.cc/xxx.png 公网图片链接">
+        <div class="mini">填了这个，优先用该链接作为头像，不再走文件上传上传IPFS</div>
+      </div>
+      <div class="field">
+        <div class="flabel">Token Logo（备选：本地图片上传）</div>
         <div class="logo-grid">
           <div class="upslot" id="upslot">
             <input type="file" id="avatarFile" accept="image/*" style="display:none">
@@ -198,9 +203,9 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.6}
       <button id="createBtn" class="mainbtn" disabled>创建代币</button>
       <div class="status" id="statusBox"></div>
       <details class="adv">
-        <summary>图标托管设置（首次填一次，之后不用再填）</summary>
+        <summary>图标托管设置（本地文件上传才需要）</summary>
         <input id="pinJwt" class="inp" placeholder="Pinata JWT：eyJhbGciOi..." style="margin-top:10px">
-        <div class="hintbox">Solana 链上没有图片字段，Logo 必须存在公网。填一次 JWT，头像和 metadata 会自动上传到 IPFS，钱包里才会显示图；不填也能发币，只是没有图。浏览器会记住这个值。</div>
+        <div class="hintbox">填写头像直链时不需要 JWT。本地选图上传才会走 Pinata 上传到 IPFS。</div>
       </details>
       <div class="hintbox" style="margin-top:16px;color:#aaa">预计消耗约 0.02–0.03 SOL（租金 + 手续费），钱包建议留 0.05 SOL 以上。手机钱包内置浏览器可能不支持，建议用桌面 Chrome / Safari。</div>
     </div>
@@ -376,7 +381,7 @@ async function pinFile(blob, name, jwt){
   });
   if(!r.ok) throw new Error("图片上传失败 " + r.status + " " + (await r.text()).slice(0, 100));
   const j = await r.json();
-  return "shturl.cc/qFtpzvfPteCX9V1lBk3lTmNo" + j.IpfsHash;
+  return "shturl.cc/PlETH5DnxmLosfZ1cDUvA9au" + j.IpfsHash;
 }
 async function pinJson(obj, jwt){
   const r = await fetch("https://api.pinata.cloud/pinning/pinJSONToIPFS", {
@@ -386,7 +391,7 @@ async function pinJson(obj, jwt){
   });
   if(!r.ok) throw new Error("元数据上传失败 " + r.status + " " + (await r.text()).slice(0, 100));
 const j = await r.json();
-  return "shturl.cc/qFtpzvfPteCX9V1lBk3lTmNo" + j.IpfsHash;
+  return "shturl.cc/PlETH5DnxmLosfZ1cDUvA9au" + j.IpfsHash;
 }
 /* 钱包 */
 $("connectBtn").onclick = async function(){
@@ -491,7 +496,8 @@ $("createBtn").onclick = async function(){
   const symbol = $("tSymbol").value.trim();
   const decStr = $("tDecimals").value.trim();
   const supStr = $("tSupply").value.trim();
-const desc = $("tDesc").value.trim();
+  const desc = $("tDesc").value.trim();
+  const directImgUrl = $("imgUrlInput").value.trim();
   if(!wallet) return setStatus("请先连接钱包", "err");
   if(!name || !symbol) return setStatus("名称和符号必填", "err");
   if(!/^[0-9]+$/.test(decStr) || Number(decStr) > 9) return setStatus("精度填 0–9", "err");
@@ -502,25 +508,33 @@ const desc = $("tDesc").value.trim();
   btn.disabled = true;
   try{
     /* 1. Logo + metadata */
+    let imageUrl = "";
     let uri = "";
     const jwt = $("pinJwt").value.trim();
-    if(avatarBlob){
-      if(jwt){
-        setStatus("① 上传 Logo 到 IPFS...");
-        const imageUrl = await pinFile(avatarBlob, symbol.toLowerCase() + "-logo.jpg", jwt);
-        const meta = { name: name, symbol: symbol, description: desc || (name + " (" + symbol + ")"), image: imageUrl };
-        if($("socialSw").checked){
-          meta.extensions = {
-            website: $("sWeb").value.trim(),
-twitter: $("sX").value.trim(),
-            telegram: $("sTg").value.trim()
-          };
-        }
-        setStatus("② 上传元数据 JSON...");
-        uri = await pinJson(meta, jwt);
-      }else{
-        setStatus("提示：未填 Pinata JWT，本次生成的币没有图标（钱包显示灰底字母）。");
-      }
+    // 优先直链
+    if(directImgUrl){
+      imageUrl = directImgUrl;
+    }else if(avatarBlob && jwt){
+      setStatus("① 上传 Logo 到 IPFS...");
+      imageUrl = await pinFile(avatarBlob, symbol.toLowerCase() + "-logo.jpg", jwt);
+    }
+    const meta = {
+      name: name,
+      symbol: symbol,
+      description: desc || (name + " (" + symbol + ")"),
+      image: imageUrl
+    };
+    if($("socialSw").checked){
+      meta.extensions = {
+        website: $("sWeb").value.trim(),
+        twitter: $("sX").value.trim(),
+        telegram: $("sTg").value.trim()
+      };
+    }
+    // 如果有JWT，上传元数据json到ipfs；否则直接内嵌元数据
+    if(jwt && (directImgUrl || avatarBlob)){
+      setStatus("② 上传元数据 JSON...");
+      uri = await pinJson(meta, jwt);
     }
     /* 2. mint 账户 */
     let mintKp, tries = 0;
@@ -541,10 +555,10 @@ twitter: $("sX").value.trim(),
     const owner = new PublicKey(walletAddr);
     setStatus("④ 连接 RPC 节点...");
     const conn = await ensureConnection();
-setStatus("⑤ 读取租金...");
+    setStatus("⑤ 读取租金...");
     const rentMint = await conn.getMinimumBalanceForRentExemption(MINT_SIZE);
-    const rentMeta = 5616720;      /* Metaplex 元数据账户租金 ≈ 0.0056 SOL */
-    const rentAta = 2039280;       /* 代币账户租金 ≈ 0.0020 SOL */
+    const rentMeta = 5616720;
+    const rentAta = 2039280;
     const needLamports = rentMint + rentMeta + rentAta + 100000;
     const bal = await conn.getBalance(owner);
     if(bal < needLamports){
@@ -560,15 +574,13 @@ setStatus("⑤ 读取租金...");
       METAPLEX_PROGRAM_ID
     );
     const ata = getAssociatedTokenAddressSync(mint, owner);
-    /* 冻结权：勾了放弃 → null；没勾 → 留在你手上 */
     const freezeAuth = $("revokeFreeze").checked ? null : owner;
-const ixs = [];
+    const ixs = [];
     ixs.push(SystemProgram.createAccount({
       fromPubkey: owner, newAccountPubkey: mint,
       space: MINT_SIZE, lamports: rentMint, programId: TOKEN_PROGRAM_ID
     }));
     ixs.push(createInitializeMint2Instruction(mint, decimals, owner, freezeAuth));
-    /* 关键：必须显式传 systemProgram，否则元数据账户建不起来，钱包会预估"执行失败" */
     ixs.push(createCreateMetadataAccountV3Instruction(
       {
         metadata: metaPDA,
@@ -590,10 +602,9 @@ const ixs = [];
     ));
     ixs.push(createAssociatedTokenAccountInstruction(owner, ata, owner, mint));
     ixs.push(createMintToInstruction(mint, ata, owner, rawSupply));
-if($("revokeMint").checked){
+    if($("revokeMint").checked){
       ixs.push(createSetAuthorityInstruction(mint, owner, AuthorityType.MintTokens, null));
     }
-    /* 发两轮：过期（block height exceeded）时自动换新 blockhash 重签一次 */
     let sig = "", lastErr = null;
     for(let attempt = 0; attempt < 2; attempt++){
       const tx = new Transaction().add(...ixs);
@@ -626,12 +637,12 @@ if($("revokeMint").checked){
     setStatus(
       "✅ 创建成功\n代币合约（mint）：" + mint.toBase58() +
       (tries ? "\n靓号：生成尝试 " + tries + " 次" : "") +
-      "\n代币账户（ATA）：" + ata.toBase58() +
       "\n总量：" + supStr + " 枚 · 精度 " + decimals +
       "\n元数据修改权：" + ($("revokeMeta").checked ? "已放弃" : "保留") +
       "\n冻结权：" + ($("revokeFreeze").checked ? "已放弃" : "保留") +
       "\n增发权：" + ($("revokeMint").checked ? "已放弃" : "保留") +
-      "\n元数据：" + (uri || "空（无图标）") +
+      "\n图片链接：" + (imageUrl || "无") +
+      "\n元数据：" + (uri || "空（直接内嵌）") +
       "\n签名：" + sig,
       "ok"
     );
