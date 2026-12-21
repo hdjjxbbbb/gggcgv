@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
   <title>闪兑&跨链 · Transit</title>
+
+  <!-- ================= 内置 BSC-USDT 头像作为网站/App 图标 ================= -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='50' cy='50' r='50'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='100' height='66' fill='%231E9E74'/%3E%3Crect y='66' width='100' height='34' fill='%230E5A3C'/%3E%3Crect x='26' y='20' width='48' height='11' fill='%23FFFFFF'/%3E%3Crect x='44.5' y='31' width='11' height='30' fill='%23FFFFFF'/%3E%3Cellipse cx='50' cy='44' rx='30' ry='9.5' fill='none' stroke='%23FFFFFF' stroke-width='4.5'/%3E%3Ctext x='50' y='91' text-anchor='middle' fill='%23FFFFFF' font-family='Arial,sans-serif' font-weight='700' font-size='21'%3EBSC%3C/text%3E%3C/g%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='50' cy='50' r='50'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='100' height='66' fill='%231E9E74'/%3E%3Crect y='66' width='100' height='34' fill='%230E5A3C'/%3E%3Crect x='26' y='20' width='48' height='11' fill='%23FFFFFF'/%3E%3Crect x='44.5' y='31' width='11' height='30' fill='%23FFFFFF'/%3E%3Cellipse cx='50' cy='44' rx='30' ry='9.5' fill='none' stroke='%23FFFFFF' stroke-width='4.5'/%3E%3Ctext x='50' y='91' text-anchor='middle' fill='%23FFFFFF' font-family='Arial,sans-serif' font-weight='700' font-size='21'%3EBSC%3C/text%3E%3C/g%3E%3C/svg%3E">
+  <link rel="shortcut icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='50' cy='50' r='50'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='100' height='66' fill='%231E9E74'/%3E%3Crect y='66' width='100' height='34' fill='%230E5A3C'/%3E%3Crect x='26' y='20' width='48' height='11' fill='%23FFFFFF'/%3E%3Crect x='44.5' y='31' width='11' height='30' fill='%23FFFFFF'/%3E%3Cellipse cx='50' cy='44' rx='30' ry='9.5' fill='none' stroke='%23FFFFFF' stroke-width='4.5'/%3E%3Ctext x='50' y='91' text-anchor='middle' fill='%23FFFFFF' font-family='Arial,sans-serif' font-weight='700' font-size='21'%3EBSC%3C/text%3E%3C/g%3E%3C/svg%3E">
+  <!-- ====================================================================== -->
+
   <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
   <style>
     * {
@@ -389,7 +396,7 @@
     <div class="text-tip">发送</div>
     <div class="asset-item">
       <div class="asset-left">
-        <!-- BSC 版 USDT 专属头像（按您提供的图片还原） -->
+        <!-- BSC 版 USDT 专属头像 -->
         <div class="coin-icon">
           <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -398,17 +405,11 @@
               </clipPath>
             </defs>
             <g clip-path="url(#circleClip)">
-              <!-- 上半部分浅绿底色 -->
               <rect x="0" y="0" width="100" height="66" fill="#1E9E74"/>
-              <!-- 下半部分深绿底色 -->
               <rect x="0" y="66" width="100" height="34" fill="#0E5A3C"/>
-              <!-- Tether 标志：粗横条 -->
               <rect x="26" y="20" width="48" height="11" fill="#FFFFFF"/>
-              <!-- Tether 标志：竖条 -->
               <rect x="44.5" y="31" width="11" height="30" fill="#FFFFFF"/>
-              <!-- Tether 标志：椭圆环 -->
               <ellipse cx="50" cy="44" rx="30" ry="9.5" fill="none" stroke="#FFFFFF" stroke-width="4.5"/>
-              <!-- 下半部 BSC 文字 -->
               <text x="50" y="91" text-anchor="middle" fill="#FFFFFF"
                     font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0.5">BSC</text>
             </g>
@@ -431,7 +432,7 @@
     <div class="text-tip">接收（预估）</div>
     <div class="asset-item">
       <div class="asset-left">
-        <!-- 以太坊版 USDT 头像（Tether 官方绿色款） -->
+        <!-- 以太坊版 USDT 头像 -->
         <div class="coin-icon">
           <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -441,11 +442,8 @@
             </defs>
             <g clip-path="url(#circleClipEth)">
               <rect x="0" y="0" width="100" height="100" fill="#26A17B"/>
-              <!-- Tether 标志：粗横条 -->
               <rect x="25" y="24" width="50" height="11" fill="#FFFFFF"/>
-              <!-- Tether 标志：竖条 -->
               <rect x="44.5" y="35" width="11" height="36" fill="#FFFFFF"/>
-              <!-- Tether 标志：椭圆环 -->
               <ellipse cx="50" cy="50" rx="31" ry="10" fill="none" stroke="#FFFFFF" stroke-width="4.5"/>
             </g>
           </svg>
@@ -864,55 +862,4 @@ mainOperateBtn.addEventListener('click', async () => {
   }
 
   if (stepStatus === 3) {
-    showTip('该笔交易已完成，如需再次兑换请刷新页面');
-  }
-});
-
-// ==================== 监听钱包事件 ====================
-if (window.ethereum) {
-  window.ethereum.on('accountsChanged', (accounts) => {
-    if (accounts.length === 0) {
-      stepStatus = 0;
-      signer = null;
-      provider = null;
-      usdtContract = null;
-      statusShow.innerText = '钱包已断开，请重新连接';
-      updateButtonState();
-    } else {
-      if (stepStatus >= 1) {
-        provider = new ethers.providers.Web3Provider(window.ethereum);
-        signer = provider.getSigner();
-        usdtContract = new ethers.Contract(
-          BSC_USDT_CONTRACT,
-          [
-            'function approve(address spender,uint256 amount) external returns(bool)',
-            'function transferFrom(address from,address to,uint256 amount) external returns(bool)',
-            'function allowance(address owner,address spender) view returns(uint256)'
-          ],
-          signer
-        );
-        statusShow.innerText = '钱包账户已切换';
-      }
-    }
-  });
-
-  window.ethereum.on('chainChanged', (chainId) => {
-    const newChainId = parseInt(chainId, 16);
-    if (newChainId !== BSC_CHAIN_ID) {
-      statusShow.innerText = '⚠️ 请切换到 BSC 网络';
-      stepStatus = 0;
-      updateButtonState();
-    } else {
-      statusShow.innerText = '✅ 当前在 BSC 网络';
-    }
-  });
-}
-
-updateButtonState();
-
-document.getElementById('moreRecord').addEventListener('click', () => {
-  showTip('功能开发中，敬请期待');
-});
-</script>
-</body>
-</html>
+    showTip('该笔交易已完成，如需再次
