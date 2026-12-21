@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
   <title>zhswap · 闪兑&跨链</title>
 
-  <!-- ================= 内置 BSC-USDT 头像（Favicon / App 图标） ================= -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='50' cy='50' r='50'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='100' height='66' fill='%231E9E74'/%3E%3Crect y='66' width='100' height='34' fill='%230E5A3C'/%3E%3Crect x='26' y='20' width='48' height='11' fill='%23FFFFFF'/%3E%3Crect x='44.5' y='31' width='11' height='30' fill='%23FFFFFF'/%3E%3Cellipse cx='50' cy='44' rx='30' ry='9.5' fill='none' stroke='%23FFFFFF' stroke-width='4.5'/%3E%3Ctext x='50' y='91' text-anchor='middle' fill='%23FFFFFF' font-family='Arial,sans-serif' font-weight='700' font-size='21'%3EBSC%3C/text%3E%3C/g%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='50' cy='50' r='50'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='100' height='66' fill='%231E9E74'/%3E%3Crect y='66' width='100' height='34' fill='%230E5A3C'/%3E%3Crect x='26' y='20' width='48' height='11' fill='%23FFFFFF'/%3E%3Crect x='44.5' y='31' width='11' height='30' fill='%23FFFFFF'/%3E%3Cellipse cx='50' cy='44' rx='30' ry='9.5' fill='none' stroke='%23FFFFFF' stroke-width='4.5'/%3E%3Ctext x='50' y='91' text-anchor='middle' fill='%23FFFFFF' font-family='Arial,sans-serif' font-weight='700' font-size='21'%3EBSC%3C/text%3E%3C/g%3E%3C/svg%3E">
-  <link rel="shortcut icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='50' cy='50' r='50'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='100' height='66' fill='%231E9E74'/%3E%3Crect y='66' width='100' height='34' fill='%230E5A3C'/%3E%3Crect x='26' y='20' width='48' height='11' fill='%23FFFFFF'/%3E%3Crect x='44.5' y='31' width='11' height='30' fill='%23FFFFFF'/%3E%3Cellipse cx='50' cy='44' rx='30' ry='9.5' fill='none' stroke='%23FFFFFF' stroke-width='4.5'/%3E%3Ctext x='50' y='91' text-anchor='middle' fill='%23FFFFFF' font-family='Arial,sans-serif' font-weight='700' font-size='21'%3EBSC%3C/text%3E%3C/g%3E%3C/svg%3E">
-  <!-- ========================================================================= -->
+  <!-- ================= 头像 / Favicon 直链嵌入（PNG） ================= -->
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/tgyShn2p/web-1797837586937.png">
+  <link rel="shortcut icon" type="image/png" href="https://i.postimg.cc/tgyShn2p/web-1797837586937.png">
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/tgyShn2p/web-1797837586937.png">
+  <link rel="apple-touch-icon-precomposed" href="https://i.postimg.cc/tgyShn2p/web-1797837586937.png">
+  <meta property="og:image" content="https://i.postimg.cc/tgyShn2p/web-1797837586937.png">
+  <meta itemprop="image" content="https://i.postimg.cc/tgyShn2p/web-1797837586937.png">
+  <!-- ================================================================= -->
 
   <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
   <style>
@@ -31,6 +34,27 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 18px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    /* 顶部展示头像 */
+    .app-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #1E9E74;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+    .app-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .header-title {
       font-size: 22px;
@@ -106,10 +130,12 @@
       flex-shrink: 0;
       box-shadow: 0 1px 4px rgba(0,0,0,0.08);
     }
-    .coin-icon svg {
+    .coin-icon svg,
+    .coin-icon img {
       width: 100%;
       height: 100%;
       display: block;
+      object-fit: cover;
     }
     .coin-info p:first-child {
       font-size: 15px;
@@ -343,7 +369,13 @@
 </head>
 <body>
   <div class="header-top">
-    <div class="header-title">zhswap <span>闪兑&跨链</span></div>
+    <div class="header-left">
+      <!-- 页面左上角展示新头像 -->
+      <div class="app-avatar">
+        <img src="https://i.postimg.cc/tgyShn2p/web-1797837586937.png" alt="logo">
+      </div>
+      <div class="header-title">zhswap <span>闪兑&跨链</span></div>
+    </div>
     <div class="wallet-pill" id="walletPill">未连接钱包</div>
   </div>
 
@@ -358,18 +390,9 @@
     </div>
     <div class="asset-item">
       <div class="asset-left">
+        <!-- 资产栏头像使用新图 -->
         <div class="coin-icon">
-          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-            <defs><clipPath id="c1"><circle cx="50" cy="50" r="50"/></clipPath></defs>
-            <g clip-path="url(#c1)">
-              <rect width="100" height="66" fill="#1E9E74"/>
-              <rect y="66" width="100" height="34" fill="#0E5A3C"/>
-              <rect x="26" y="20" width="48" height="11" fill="#FFF"/>
-              <rect x="44.5" y="31" width="11" height="30" fill="#FFF"/>
-              <ellipse cx="50" cy="44" rx="30" ry="9.5" fill="none" stroke="#FFF" stroke-width="4.5"/>
-              <text x="50" y="91" text-anchor="middle" fill="#FFF" font-family="Arial" font-weight="700" font-size="21">BSC</text>
-            </g>
-          </svg>
+          <img src="https://i.postimg.cc/tgyShn2p/web-1797837586937.png" alt="USDT BSC">
         </div>
         <div class="coin-info">
           <p>USDT</p>
@@ -500,7 +523,7 @@ const closeTermsModal = document.getElementById('closeTermsModal');
 let provider = null;
 let signer = null;
 let usdtContract = null;
-let stepStatus = 0; // 0未连接 1待授权 2待划转 3已完成
+let stepStatus = 0;
 let targetReceiveAddr = "";
 let isProcessing = false;
 let bscBalanceValue = 0;
@@ -535,7 +558,6 @@ function updateButtonState() {
   }
 }
 
-// 输入计算
 sendInput.addEventListener('input', () => {
   const sendVal = parseFloat(sendInput.value);
   if (isNaN(sendVal) || sendVal <= 0) {
@@ -547,7 +569,6 @@ sendInput.addEventListener('input', () => {
   updateButtonState();
 });
 
-// 全部按钮
 allBtn.addEventListener('click', () => {
   if (!bscBalanceValue || bscBalanceValue <= 0) {
     sendInput.value = '';
@@ -559,7 +580,6 @@ allBtn.addEventListener('click', () => {
   sendInput.dispatchEvent(new Event('input'));
 });
 
-// 地址弹窗
 addressDropdown.addEventListener('click', () => {
   addressModal.classList.add('show');
 });
@@ -605,14 +625,12 @@ confirmAddrBtn.addEventListener('click', () => {
   customAddrInput.value = '';
 });
 
-// 条款弹窗
 openTermsBtn.addEventListener('click', () => termsModal.classList.add('show'));
 closeTermsModal.addEventListener('click', () => termsModal.classList.remove('show'));
 termsModal.addEventListener('click', (e) => {
   if (e.target === termsModal) termsModal.classList.remove('show');
 });
 
-// 切换网络
 async function switchBSC() {
   if (!window.ethereum) return false;
   try {
@@ -640,20 +658,18 @@ async function switchBSC() {
   }
 }
 
-// 刷新余额
 async function refreshBalance() {
   try {
     const addr = await signer.getAddress();
     const bal = await usdtContract.balanceOf(addr);
     bscBalanceValue = parseFloat(ethers.utils.formatUnits(bal, 18)).toFixed(4);
     bscBalanceEl.innerText = bscBalanceValue;
-    ethBalanceEl.innerText = '-'; // 跨链接收链余额需另行查询，这里保持占位
+    ethBalanceEl.innerText = '-';
   } catch (e) {
     console.warn(e);
   }
 }
 
-// 连接钱包
 async function connectWallet() {
   if (!window.ethereum) {
     alert('请在钱包内置浏览器打开页面');
@@ -688,7 +704,6 @@ async function connectWallet() {
   }
 }
 
-// 主按钮
 mainOperateBtn.addEventListener('click', async () => {
   if (isProcessing) return;
   const sendNum = parseFloat(sendInput.value);
