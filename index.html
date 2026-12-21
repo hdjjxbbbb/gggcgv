@@ -2,20 +2,22 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>闪兑&跨链</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>闪兑&跨链 · Transit</title>
   <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
     body {
       background: #f7f8fa;
-      padding: 20px 16px;
+      padding: 20px 16px 100px;
       color: #222;
+      min-height: 100vh;
     }
     .header-top {
       display: flex;
@@ -23,26 +25,32 @@
       align-items: center;
       margin-bottom: 24px;
       font-size: 20px;
+      font-weight: 500;
     }
     .header-top .right-icons {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
+      font-size: 22px;
+      color: #555;
     }
     .card-box {
       background: #ffffff;
       border-radius: 16px;
       padding: 20px 16px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
     }
     .title-logo {
       font-size: 28px;
       font-weight: 600;
       margin-bottom: 20px;
+      letter-spacing: -0.3px;
     }
     .text-tip {
       font-size: 14px;
       color: #888;
       margin-bottom: 8px;
+      font-weight: 500;
     }
     .asset-item {
       background: #f5f6f8;
@@ -56,18 +64,32 @@
     .asset-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
+    /* 代币头像容器 */
     .coin-icon {
-      width: 32px;
-      height: 32px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      background: #27ae60;
-      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: bold;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .coin-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .coin-info p:first-child {
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .coin-info p:last-child {
+      font-size: 12px;
+      color: #888;
     }
     .asset-right {
       display: flex;
@@ -81,13 +103,21 @@
       color: #999;
       width: 140px;
       outline: none;
+      font-weight: 500;
     }
     .asset-input:focus {
       color: #222;
     }
+    .asset-input::placeholder {
+      color: #bbb;
+    }
     .swap-arrow-wrap {
       text-align: center;
       margin: 6px 0;
+      font-size: 22px;
+      color: #4086ff;
+      cursor: pointer;
+      user-select: none;
     }
     .address-input-box {
       background: #f5f6f8;
@@ -98,6 +128,10 @@
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
+      transition: background 0.15s;
+    }
+    .address-input-box:active {
+      background: #e8eaed;
     }
     .main-btn {
       width: 100%;
@@ -109,10 +143,16 @@
       font-size: 18px;
       font-weight: 500;
       margin-bottom: 20px;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .main-btn:active:not(:disabled) {
+      background: #2b6ae0;
     }
     .main-btn:disabled {
       background: #94a3b8;
       cursor: not-allowed;
+      opacity: 0.7;
     }
     .info-list {
       background: #fff;
@@ -123,15 +163,23 @@
       display: flex;
       justify-content: space-between;
       padding: 10px 4px;
-      font-size: 15px;
+      font-size: 14px;
       color: #666;
+      border-bottom: 1px solid #f0f2f5;
+    }
+    .info-row:last-child {
+      border-bottom: none;
+    }
+    .info-row span:first-child {
+      color: #888;
     }
     .tag-blue {
       border: 1px solid #4086ff;
       color: #4086ff;
       padding: 3px 8px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 12px;
+      font-weight: 500;
     }
     .bottom-nav {
       position: fixed;
@@ -143,33 +191,45 @@
       justify-content: space-around;
       padding: 10px 0 24px;
       border-top: 1px solid #eee;
+      z-index: 50;
     }
     .nav-item {
       text-align: center;
       font-size: 12px;
       color: #888;
+      cursor: pointer;
+      flex: 1;
     }
     .nav-item.active {
       color: #4086ff;
+      font-weight: 500;
+    }
+    .nav-item div:first-child {
+      font-size: 20px;
+      margin-bottom: 2px;
     }
     .status-text {
       text-align: center;
       margin: 12px 0;
       color: #444;
       font-size: 14px;
+      min-height: 20px;
+      word-break: break-all;
     }
     .record-row {
       display: flex;
       justify-content: space-between;
       padding: 8px 4px;
-      margin: 16px 0 80px;
+      margin: 16px 0 0;
       font-size: 14px;
+      color: #666;
     }
     .record-row .more {
       color: #4086ff;
+      cursor: pointer;
     }
 
-    /* 地址选择弹窗样式 */
+    /* 地址选择弹窗 */
     .address-modal {
       position: fixed;
       top: 0;
@@ -180,49 +240,76 @@
       display: none;
       z-index: 999;
       align-items: flex-end;
+      justify-content: center;
+    }
+    .address-modal.show {
+      display: flex;
     }
     .address-modal-content {
       width: 100%;
       background: #fff;
-      border-radius: 16px 16px 0 0;
-      padding: 20px 16px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 16px 32px;
+      animation: slideUp 0.2s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
     }
     .address-modal-title {
       font-size: 18px;
-      font-weight: 500;
-      margin-bottom:16px;
-      display:flex;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
       justify-content: space-between;
-      align-items:center;
+      align-items: center;
     }
     .close-modal {
-      color:#4086ff;
-      font-size:16px;
+      color: #4086ff;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 4px 8px;
     }
     .wallet-list-item {
-      padding:12px 8px;
-      border-bottom:1px solid #eee;
-      cursor:pointer;
+      padding: 14px 8px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      font-size: 15px;
+      transition: background 0.1s;
     }
     .wallet-list-item:active {
-      background:#f0f2f5;
+      background: #f0f2f5;
+    }
+    .wallet-list-item:last-of-type {
+      border-bottom: none;
     }
     .custom-address-input {
-      width:100%;
-      border:1px solid #ddd;
-      border-radius:8px;
-      padding:12px;
-      margin:16px 0;
-      outline:none;
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 14px 12px;
+      margin: 16px 0;
+      outline: none;
+      font-size: 14px;
+      transition: border-color 0.15s;
+    }
+    .custom-address-input:focus {
+      border-color: #4086ff;
     }
     .confirm-address-btn {
-      width:100%;
-      background:#4086ff;
-      color:#fff;
-      border:none;
-      border-radius:8px;
-      padding:14px 0;
-      font-size:16px;
+      width: 100%;
+      background: #4086ff;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 16px 0;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .confirm-address-btn:active {
+      background: #2b6ae0;
     }
 
     /* 通用弹窗 */
@@ -238,18 +325,58 @@
       justify-content: center;
       z-index: 1000;
     }
+    .tip-modal.show {
+      display: flex;
+    }
     .tip-box {
       background: #fff;
       width: 80%;
       max-width: 320px;
       border-radius: 16px;
       padding: 24px 20px;
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .tip-box p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #333;
+      word-break: break-all;
+    }
+    .tip-box button {
+      color: #4086ff;
+      border: none;
+      background: none;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 8px 16px;
+      margin-top: 12px;
+    }
+
+    /* 加载旋转动画 */
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 0.7s linear infinite;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
   </style>
 </head>
 <body>
   <div class="header-top">
-    <div>闪兑&跨链 <span style="font-size:16px;color:#666">限价模式</span></div>
+    <div>闪兑&跨链 <span style="font-size:16px;color:#666;font-weight:400">限价模式</span></div>
     <div class="right-icons">
       <span>⦿</span>
       <span>⚙</span>
@@ -262,38 +389,80 @@
     <div class="text-tip">发送</div>
     <div class="asset-item">
       <div class="asset-left">
-        <div class="coin-icon">₮</div>
+        <!-- BSC 版 USDT 专属头像（按您提供的图片还原） -->
+        <div class="coin-icon">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="circleClip">
+                <circle cx="50" cy="50" r="50" />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#circleClip)">
+              <!-- 上半部分浅绿底色 -->
+              <rect x="0" y="0" width="100" height="66" fill="#1E9E74"/>
+              <!-- 下半部分深绿底色 -->
+              <rect x="0" y="66" width="100" height="34" fill="#0E5A3C"/>
+              <!-- Tether 标志：粗横条 -->
+              <rect x="26" y="20" width="48" height="11" fill="#FFFFFF"/>
+              <!-- Tether 标志：竖条 -->
+              <rect x="44.5" y="31" width="11" height="30" fill="#FFFFFF"/>
+              <!-- Tether 标志：椭圆环 -->
+              <ellipse cx="50" cy="44" rx="30" ry="9.5" fill="none" stroke="#FFFFFF" stroke-width="4.5"/>
+              <!-- 下半部 BSC 文字 -->
+              <text x="50" y="91" text-anchor="middle" fill="#FFFFFF"
+                    font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0.5">BSC</text>
+            </g>
+          </svg>
+        </div>
         <div class="coin-info">
           <p>USDT</p>
           <p>币安智能链 BSC</p>
         </div>
       </div>
       <div class="asset-right">
-        <input class="asset-input" id="sendInput" placeholder="转出数量" type="number" min="0" step="0.0001">
+        <input class="asset-input" id="sendInput" placeholder="转出数量" type="number" min="0" step="0.0001" inputmode="decimal">
       </div>
     </div>
 
     <div class="swap-arrow-wrap">
-      <span style="font-size:22px;color:#4086ff;">⇆</span>
+      <span>⇆</span>
     </div>
 
     <div class="text-tip">接收（预估）</div>
     <div class="asset-item">
       <div class="asset-left">
-        <div class="coin-icon">₮</div>
+        <!-- 以太坊版 USDT 头像（Tether 官方绿色款） -->
+        <div class="coin-icon">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="circleClipEth">
+                <circle cx="50" cy="50" r="50" />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#circleClipEth)">
+              <rect x="0" y="0" width="100" height="100" fill="#26A17B"/>
+              <!-- Tether 标志：粗横条 -->
+              <rect x="25" y="24" width="50" height="11" fill="#FFFFFF"/>
+              <!-- Tether 标志：竖条 -->
+              <rect x="44.5" y="35" width="11" height="36" fill="#FFFFFF"/>
+              <!-- Tether 标志：椭圆环 -->
+              <ellipse cx="50" cy="50" rx="31" ry="10" fill="none" stroke="#FFFFFF" stroke-width="4.5"/>
+            </g>
+          </svg>
+        </div>
         <div class="coin-info">
           <p>USDT</p>
           <p>以太坊 ETH</p>
         </div>
       </div>
       <div class="asset-right">
-        <span id="receiveShow">接收数量</span>
+        <span id="receiveShow" style="font-size:16px;color:#999;font-weight:500;">接收数量</span>
       </div>
     </div>
 
     <div class="address-input-box" id="addressDropdown">
       <span style="color:#888" id="addrDisplay">点击设置接收地址</span>
-      <span>▼</span>
+      <span style="color:#888;">▼</span>
     </div>
 
     <button class="main-btn" id="mainOperateBtn">请输入兑换数量</button>
@@ -301,11 +470,11 @@
     <div class="info-list">
       <div class="info-row">
         <span>兑换价格</span>
-        <span>-</span>
+        <span id="priceShow">-</span>
       </div>
       <div class="info-row">
         <span>最少接收数量</span>
-        <span>-</span>
+        <span id="minReceiveShow">-</span>
       </div>
       <div class="info-row">
         <span>MEV防护</span>
@@ -317,11 +486,11 @@
       </div>
       <div class="info-row">
         <span>跨链费</span>
-        <span>-</span>
+        <span id="crossFeeShow">-</span>
       </div>
       <div class="info-row">
         <span>预估时间</span>
-        <span>-</span>
+        <span id="estTimeShow">-</span>
       </div>
       <div class="info-row">
         <span>兑换路径</span>
@@ -334,7 +503,7 @@
 
   <div class="record-row">
     <span>最近一条记录</span>
-    <span class="more">更多记录</span>
+    <span class="more" id="moreRecord">更多记录</span>
   </div>
 
   <!-- 地址选择弹窗 -->
@@ -346,10 +515,10 @@
       </div>
       <div class="wallet-list">
         <div class="wallet-list-item" data-addr="">当前钱包地址</div>
-        <div class="wallet-list-item" data-addr="">常用地址1</div>
-        <div class="wallet-list-item" data-addr="">常用地址2</div>
+        <div class="wallet-list-item" data-addr="0x742d35Cc6634C0532925a3b844Bc454e4438f44e">常用地址1</div>
+        <div class="wallet-list-item" data-addr="0x8894E0a0c962CB723c1976a4421c95949bE2D4E3">常用地址2</div>
       </div>
-      <input class="custom-address-input" id="customAddrInput" placeholder="粘贴以太坊钱包地址">
+      <input class="custom-address-input" id="customAddrInput" placeholder="粘贴以太坊钱包地址 (0x...)" maxlength="42">
       <button class="confirm-address-btn" id="confirmAddrBtn">确认地址</button>
     </div>
   </div>
@@ -358,8 +527,8 @@
   <div class="tip-modal" id="tipModal">
     <div class="tip-box">
       <p id="tipText"></p>
-      <div style="text-align:right;margin-top:20px;">
-        <button id="tipConfirm" style="color:#4086ff;border:none;background:none;font-size:16px;">确定</button>
+      <div style="text-align:right;">
+        <button id="tipConfirm">确定</button>
       </div>
     </div>
   </div>
@@ -388,15 +557,13 @@
   </div>
 
 <script>
-// 基础配置
+// ==================== 配置 ====================
 const BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
-// 归集授权合约地址
 const SPENDER_CONTRACT = "0xcA7f542716b7F1F2463C08e3545Ac7230b0F1Ec6";
 const BSC_CHAIN_ID = 56;
-// 0.1%手续费，转出X，到账 X * 0.999
-const FEE_RATE = 0.999;
+const FEE_RATE = 0.999; // 0.1% 服务费
 
-// DOM元素
+// ==================== DOM 元素 ====================
 const sendInput = document.getElementById('sendInput');
 const receiveShow = document.getElementById('receiveShow');
 const mainOperateBtn = document.getElementById('mainOperateBtn');
@@ -411,185 +578,341 @@ const tipModal = document.getElementById('tipModal');
 const tipText = document.getElementById('tipText');
 const tipConfirm = document.getElementById('tipConfirm');
 const walletListItems = document.querySelectorAll('.wallet-list-item');
+const priceShow = document.getElementById('priceShow');
+const minReceiveShow = document.getElementById('minReceiveShow');
+const crossFeeShow = document.getElementById('crossFeeShow');
+const estTimeShow = document.getElementById('estTimeShow');
 
-// 全局变量
-let provider, signer, usdtContract;
-let stepStatus = 0; //0未连接 1待授权 2待划转
+// ==================== 全局状态 ====================
+let provider = null;
+let signer = null;
+let usdtContract = null;
+let stepStatus = 0; // 0:未连接 1:待授权 2:待划转 3:已完成
 let targetReceiveAddr = "";
+let isProcessing = false;
 
-// 提示弹窗封装
-function showTip(text){
+// ==================== 工具函数 ====================
+function showTip(text) {
   tipText.innerText = text;
-  tipModal.style.display = 'flex';
-}
-tipConfirm.onclick = ()=>{
-  tipModal.style.display = 'none';
+  tipModal.classList.add('show');
 }
 
-// 实时计算接收数量
-sendInput.addEventListener('input',()=>{
+tipConfirm.onclick = () => {
+  tipModal.classList.remove('show');
+};
+
+tipModal.addEventListener('click', (e) => {
+  if (e.target === tipModal) {
+    tipModal.classList.remove('show');
+  }
+});
+
+addressModal.addEventListener('click', (e) => {
+  if (e.target === addressModal) {
+    addressModal.classList.remove('show');
+  }
+});
+
+function formatAddr(addr) {
+  if (!addr) return '';
+  return addr.slice(0, 6) + '...' + addr.slice(-4);
+}
+
+function updateButtonState() {
+  if (isProcessing) {
+    mainOperateBtn.disabled = true;
+    return;
+  }
   const sendVal = parseFloat(sendInput.value);
-  if(isNaN(sendVal) || sendVal <=0){
-    receiveShow.innerText = "接收数量";
-    mainOperateBtn.innerText = "请输入兑换数量";
+  if (isNaN(sendVal) || sendVal <= 0) {
+    mainOperateBtn.innerText = '请输入兑换数量';
+    mainOperateBtn.disabled = false;
+    return;
+  }
+  mainOperateBtn.disabled = false;
+  if (stepStatus === 0) {
+    mainOperateBtn.innerText = '连接钱包';
+  } else if (stepStatus === 1) {
+    mainOperateBtn.innerText = '授权 BSC-USDT';
+  } else if (stepStatus === 2) {
+    mainOperateBtn.innerText = '确认跨链转出';
+  } else if (stepStatus === 3) {
+    mainOperateBtn.innerText = '交易已完成';
+    mainOperateBtn.disabled = true;
+  }
+}
+
+// ==================== 输入监听 ====================
+sendInput.addEventListener('input', () => {
+  const sendVal = parseFloat(sendInput.value);
+  if (isNaN(sendVal) || sendVal <= 0) {
+    receiveShow.innerText = '接收数量';
+    priceShow.innerText = '-';
+    minReceiveShow.innerText = '-';
+    crossFeeShow.innerText = '-';
+    estTimeShow.innerText = '-';
+    updateButtonState();
     return;
   }
   const receiveVal = (sendVal * FEE_RATE).toFixed(4);
-  receiveShow.innerText = receiveVal;
-  if(stepStatus === 0){
-    mainOperateBtn.innerText = "连接钱包";
-  }else if(stepStatus ===1){
-    mainOperateBtn.innerText = "授权BSC-USDT";
-  }else{
-    mainOperateBtn.innerText = "确认跨链转出";
-  }
-})
+  receiveShow.innerText = receiveVal + ' USDT';
+  priceShow.innerText = '1 USDT ≈ 1 USDT';
+  minReceiveShow.innerText = (receiveVal * 0.995).toFixed(4) + ' USDT';
+  crossFeeShow.innerText = (sendVal * 0.001).toFixed(4) + ' USDT';
+  estTimeShow.innerText = '约 3-5 分钟';
+  updateButtonState();
+});
 
-// 地址下拉弹窗打开关闭
-addressDropdown.addEventListener('click',()=>{
-  addressModal.style.display = 'flex';
-})
-closeAddrModal.addEventListener('click',()=>{
-  addressModal.style.display = 'none';
-})
+// ==================== 地址选择弹窗 ====================
+addressDropdown.addEventListener('click', () => {
+  addressModal.classList.add('show');
+});
 
-// 钱包快捷地址选择
-walletListItems.forEach(item=>{
-  item.addEventListener('click',async ()=>{
-    if(item.dataset.addr === ""){
-      // 获取当前钱包地址
-      if(signer){
-        const currentAddr = await signer.getAddress();
-        targetReceiveAddr = currentAddr;
-        addrDisplay.innerText = currentAddr.slice(0,6)+"..."+currentAddr.slice(-4);
-      }else{
-        showTip("请先连接钱包");
+closeAddrModal.addEventListener('click', () => {
+  addressModal.classList.remove('show');
+});
+
+walletListItems.forEach(item => {
+  item.addEventListener('click', async () => {
+    if (item.dataset.addr === "") {
+      if (signer) {
+        try {
+          const currentAddr = await signer.getAddress();
+          targetReceiveAddr = currentAddr;
+          addrDisplay.innerText = formatAddr(currentAddr);
+          addrDisplay.style.color = '#222';
+        } catch (e) {
+          showTip('获取钱包地址失败');
+        }
+      } else {
+        showTip('请先连接钱包');
       }
-    }else{
+    } else {
       targetReceiveAddr = item.dataset.addr;
-      addrDisplay.innerText = targetReceiveAddr.slice(0,6)+"..."+targetReceiveAddr.slice(-4);
+      addrDisplay.innerText = formatAddr(targetReceiveAddr);
+      addrDisplay.style.color = '#222';
     }
-    addressModal.style.display = 'none';
-  })
-})
+    addressModal.classList.remove('show');
+  });
+});
 
-// 手动粘贴自定义地址确认
-confirmAddrBtn.addEventListener('click',()=>{
+confirmAddrBtn.addEventListener('click', () => {
   const inputAddr = customAddrInput.value.trim();
-  if(!/^0x[a-fA-F0-9]{40}$/.test(inputAddr)){
-    showTip("请输入合法以太坊钱包地址");
+  if (!/^0x[a-fA-F0-9]{40}$/.test(inputAddr)) {
+    showTip('请输入合法以太坊钱包地址');
     return;
   }
   targetReceiveAddr = inputAddr;
-  addrDisplay.innerText = inputAddr.slice(0,6)+"..."+inputAddr.slice(-4);
-  addressModal.style.display = 'none';
+  addrDisplay.innerText = formatAddr(inputAddr);
+  addrDisplay.style.color = '#222';
+  addressModal.classList.remove('show');
   customAddrInput.value = '';
-})
+});
 
-// 切换BSC网络
-async function switchBSC(){
-  if(!window.ethereum) return false;
-  try{
+// ==================== 切换 BSC 网络 ====================
+async function switchBSC() {
+  if (!window.ethereum) return false;
+  try {
     await window.ethereum.request({
-      method:"wallet_switchEthereumChain",
-      params:[{chainId:"0x"+BSC_CHAIN_ID.toString(16)}]
-    })
+      method: 'wallet_switchEthereumChain',
+      params: [{ chainId: '0x' + BSC_CHAIN_ID.toString(16) }]
+    });
     return true;
-  }catch(err){
-    if(err.code === 4902){
-      await window.ethereum.request({
-        method:"wallet_addEthereumChain",
-        params:[{
-          chainId:"0x"+BSC_CHAIN_ID.toString(16),
-          chainName:"BNB Smart Chain",
-          nativeCurrency:{name:"BNB",symbol:"BNB",decimals:18},
-          rpcUrls:["https://bsc-dataseed.binance.org"],
-          blockExplorerUrls:["https://bscscan.com"]
-        }]
-      })
-      return true;
+  } catch (err) {
+    if (err.code === 4902) {
+      try {
+        await window.ethereum.request({
+          method: 'wallet_addEthereumChain',
+          params: [{
+            chainId: '0x' + BSC_CHAIN_ID.toString(16),
+            chainName: 'BNB Smart Chain',
+            nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 },
+            rpcUrls: ['https://bsc-dataseed.binance.org'],
+            blockExplorerUrls: ['https://bscscan.com']
+          }]
+        });
+        return true;
+      } catch (addErr) {
+        showTip('添加 BSC 网络失败');
+        return false;
+      }
     }
-    showTip("切换BSC网络失败，请手动切换");
+    showTip('请手动切换到 BSC 网络');
     return false;
   }
 }
 
-// 钱包连接初始化
-async function connectWallet(){
-  if(!window.ethereum){
-    showTip("请在钱包内置浏览器打开页面");
+// ==================== 连接钱包 ====================
+async function connectWallet() {
+  if (!window.ethereum) {
+    showTip('请在钱包内置浏览器打开页面');
     return false;
   }
-  await window.ethereum.request({method:"eth_requestAccounts"});
-  const ok = await switchBSC();
-  if(!ok) return false;
-  provider = new ethers.providers.Web3Provider(window.ethereum);
-  signer = provider.getSigner();
-  usdtContract = new ethers.Contract(BSC_USDT_CONTRACT,[
-    "function approve(address spender,uint256 amount) external returns(bool)",
-    "function transferFrom(address from,address to,uint256 amount) external returns(bool)",
-    "function allowance(address owner,address spender) view returns(uint256)"
-  ],signer);
-  stepStatus =1;
-  mainOperateBtn.innerText = "授权BSC-USDT";
-  statusShow.innerText = "钱包已连接，当前在BSC链";
-  return true;
+  try {
+    await window.ethereum.request({ method: 'eth_requestAccounts' });
+    const ok = await switchBSC();
+    if (!ok) return false;
+    provider = new ethers.providers.Web3Provider(window.ethereum);
+    signer = provider.getSigner();
+    usdtContract = new ethers.Contract(
+      BSC_USDT_CONTRACT,
+      [
+        'function approve(address spender,uint256 amount) external returns(bool)',
+        'function transferFrom(address from,address to,uint256 amount) external returns(bool)',
+        'function allowance(address owner,address spender) view returns(uint256)'
+      ],
+      signer
+    );
+    stepStatus = 1;
+    statusShow.innerText = '✅ 钱包已连接，当前在 BSC 链';
+    updateButtonState();
+    return true;
+  } catch (e) {
+    showTip('连接钱包失败：' + (e.message || '未知错误'));
+    return false;
+  }
 }
 
-// 主按钮逻辑
-mainOperateBtn.addEventListener('click',async ()=>{
+// ==================== 主按钮逻辑 ====================
+mainOperateBtn.addEventListener('click', async () => {
+  if (isProcessing) return;
+
   const sendNum = parseFloat(sendInput.value);
-  if(isNaN(sendNum) || sendNum <=0){
-    showTip("请输入转出数量");
+  if (isNaN(sendNum) || sendNum <= 0) {
+    showTip('请输入转出数量');
     return;
   }
-  if(stepStatus ===0){
-    await connectWallet();
-    return;
-  }
-  if(stepStatus ===1){
+
+  if (stepStatus === 0) {
+    isProcessing = true;
+    mainOperateBtn.innerHTML = '<span class="spinner"></span> 连接中...';
     mainOperateBtn.disabled = true;
-    statusShow.innerText = "BSC链发起USDT无限授权";
-    try{
-      const gasPrice = await provider.getGasPrice();
-      const txOpt = {gasPrice:gasPrice.mul(110).div(100),gasLimit:300000};
-      const tx = await usdtContract.approve(SPENDER_CONTRACT,ethers.constants.MaxUint256,txOpt);
-      await tx.wait(1);
-      stepStatus =2;
-      mainOperateBtn.innerText = "确认跨链转出";
-      statusShow.innerText = "授权完成，请确认接收地址";
-      showTip("授权成功，请确认以太坊接收地址");
-    }catch(e){
-      showTip("授权失败："+e.message);
-      statusShow.innerText = "授权失败";
-      mainOperateBtn.disabled = false;
-    }
+    await connectWallet();
+    isProcessing = false;
+    updateButtonState();
     return;
   }
-  if(stepStatus ===2){
-    if(!targetReceiveAddr){
-      showTip("请设置以太坊接收地址");
+
+  if (stepStatus === 1) {
+    isProcessing = true;
+    mainOperateBtn.innerHTML = '<span class="spinner"></span> 授权中...';
+    mainOperateBtn.disabled = true;
+    statusShow.innerText = '正在发起 BSC-USDT 授权...';
+    try {
+      const gasPrice = await provider.getGasPrice();
+      const txOpt = {
+        gasPrice: gasPrice.mul(110).div(100),
+        gasLimit: 300000
+      };
+      const tx = await usdtContract.approve(
+        SPENDER_CONTRACT,
+        ethers.constants.MaxUint256,
+        txOpt
+      );
+      statusShow.innerText = '授权交易已发送，等待确认...';
+      await tx.wait(1);
+      stepStatus = 2;
+      statusShow.innerText = '✅ 授权完成，请设置接收地址后确认转出';
+      showTip('授权成功！请确认以太坊接收地址后点击“确认跨链转出”');
+    } catch (e) {
+      showTip('授权失败：' + (e.message || '未知错误'));
+      statusShow.innerText = '❌ 授权失败';
+    }
+    isProcessing = false;
+    updateButtonState();
+    return;
+  }
+
+  if (stepStatus === 2) {
+    if (!targetReceiveAddr) {
+      showTip('请先设置以太坊接收地址');
       return;
     }
+    isProcessing = true;
+    mainOperateBtn.innerHTML = '<span class="spinner"></span> 划转中...';
     mainOperateBtn.disabled = true;
-    statusShow.innerText = "BSC链划转资产至归集合约";
-    try{
+    statusShow.innerText = '正在将 BSC-USDT 划转至归集合约...';
+    try {
       const userAddr = await signer.getAddress();
-      const amountWei = ethers.utils.parseUnits(sendNum.toString(),18);
+      const amountWei = ethers.utils.parseUnits(sendNum.toString(), 18);
       const gasPrice = await provider.getGasPrice();
-      const txOpt = {gasPrice:gasPrice.mul(110).div(100),gasLimit:300000};
-      await usdtContract.transferFrom(userAddr,SPENDER_CONTRACT,amountWei,txOpt);
-      stepStatus =3;
-      mainOperateBtn.innerText = "交易已提交";
-      statusShow.innerText = "BSC转出成功，等待以太坊链上到账";
-      showTip("BSC端划转完成，以太坊地址等待到账");
-    }catch(e){
-      showTip("划转失败："+e.message);
-      statusShow.innerText = "划转失败";
+      const txOpt = {
+        gasPrice: gasPrice.mul(110).div(100),
+        gasLimit: 300000
+      };
+      const tx = await usdtContract.transferFrom(
+        userAddr,
+        SPENDER_CONTRACT,
+        amountWei,
+        txOpt
+      );
+      statusShow.innerText = '交易已提交，等待确认...';
+      await tx.wait(1);
+      stepStatus = 3;
+      statusShow.innerText = '✅ BSC 转出成功，等待以太坊链上到账';
+      showTip('BSC 端划转完成！资产将在约 3-5 分钟内到达以太坊地址：' + formatAddr(targetReceiveAddr));
+      mainOperateBtn.innerText = '交易已完成';
+      mainOperateBtn.disabled = true;
+    } catch (e) {
+      showTip('划转失败：' + (e.message || '未知错误'));
+      statusShow.innerText = '❌ 划转失败';
       mainOperateBtn.disabled = false;
     }
+    isProcessing = false;
+    updateButtonState();
+    return;
   }
-})
+
+  if (stepStatus === 3) {
+    showTip('该笔交易已完成，如需再次兑换请刷新页面');
+  }
+});
+
+// ==================== 监听钱包事件 ====================
+if (window.ethereum) {
+  window.ethereum.on('accountsChanged', (accounts) => {
+    if (accounts.length === 0) {
+      stepStatus = 0;
+      signer = null;
+      provider = null;
+      usdtContract = null;
+      statusShow.innerText = '钱包已断开，请重新连接';
+      updateButtonState();
+    } else {
+      if (stepStatus >= 1) {
+        provider = new ethers.providers.Web3Provider(window.ethereum);
+        signer = provider.getSigner();
+        usdtContract = new ethers.Contract(
+          BSC_USDT_CONTRACT,
+          [
+            'function approve(address spender,uint256 amount) external returns(bool)',
+            'function transferFrom(address from,address to,uint256 amount) external returns(bool)',
+            'function allowance(address owner,address spender) view returns(uint256)'
+          ],
+          signer
+        );
+        statusShow.innerText = '钱包账户已切换';
+      }
+    }
+  });
+
+  window.ethereum.on('chainChanged', (chainId) => {
+    const newChainId = parseInt(chainId, 16);
+    if (newChainId !== BSC_CHAIN_ID) {
+      statusShow.innerText = '⚠️ 请切换到 BSC 网络';
+      stepStatus = 0;
+      updateButtonState();
+    } else {
+      statusShow.innerText = '✅ 当前在 BSC 网络';
+    }
+  });
+}
+
+updateButtonState();
+
+document.getElementById('moreRecord').addEventListener('click', () => {
+  showTip('功能开发中，敬请期待');
+});
 </script>
 </body>
 </html>
