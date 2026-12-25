@@ -3,1161 +3,533 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>USDT 质押挖矿 - 持币生息</title>
-<script src="https://cdn.jsdelivr.net/npm/web3@4.15.0/dist/web3.min.js"></script>
+<title>通用合约调用台</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js"></script>
 <style>
-*{ box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
-
-body {
-    background:
-        radial-gradient(circle at 12% 12%, rgba(255,255,255,0.08) 0%, transparent 25%),
-        linear-gradient(135deg, #050505 0%, #080808 45%, #070707 100%);
-    color:#e2e8f0;
-    padding: 18px 14px;
-    max-width: 560px;
-    margin: 0 auto;
-    min-height: 100vh;
-    position: relative;
-    overflow-x: hidden;
-}
-
-/* 颗粒噪点层 */
-body::before{
-    content:"";
-    position:fixed;
-    inset:0;
-    pointer-events:none;
-    z-index:0;
-    opacity:0.35;
-    background-image:url("data:image/svg+xml,%3Csvg width='52' height='52' viewBox='0 0 52 52' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-}
-
-/* 微弱扫描线 */
-body::after{
-    content:"";
-    position:fixed;
-    inset:0;
-    pointer-events:none;
-    z-index:1;
-    opacity:0.08;
-    background:repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        rgba(255,255,255,0.04) 2px,
-        rgba(255,255,255,0.04) 4px
-    );
-}
-
-.page-wrapper{
-    position:relative;
-    z-index:2;
-}
-
-.top-header-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom:22px;
-}
-
-.header-left-title{
-    font-size:21px;
-    font-weight:800;
-    letter-spacing:0.5px;
-    color:transparent;
-    background:linear-gradient(90deg, #00ffcc, #00a3ff);
-    -webkit-background-clip:text;
-    background-clip:text;
-    text-shadow:0 0 18px rgba(0,255,204,0.35);
-}
-
-.header-right-icons {
-    display: flex;
-    gap:12px;
-    align-items:center;
-}
-
-.wallet-btn {
-    padding:7px 14px;
-    border-radius:999px;
-    font-size:13px;
-    font-weight:600;
-    border:1px solid rgba(255,255,255,0.06);
-    cursor:pointer;
-    white-space:nowrap;
-    position:relative;
-    overflow:hidden;
-    color:#fff;
-    background:
-        linear-gradient(135deg, rgba(18,18,18,0.95), rgba(10,10,10,0.95));
-    box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.08),
-        0 0 0 1px rgba(255,255,255,0.02),
-        0 12px 28px rgba(0,0,0,0.18);
-}
-
-.wallet-btn::before{
-    content:"";
-    position:absolute;
-    inset:-2px;
-    border-radius:999px;
-    background:linear-gradient(135deg, rgba(0,255,204,0.8), rgba(0,163,255,0.8));
-    opacity:0;
-    transition:0.25s ease;
-    z-index:-1;
-}
-
-.wallet-btn:hover::before{
-    opacity:1;
-}
-
-.wallet-btn.connected{
-    background:
-        linear-gradient(135deg, rgba(0,80,60,0.95), rgba(0,50,35,0.95));
-    border-color:rgba(0,255,204,0.22);
-    box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.12),
-        0 0 18px rgba(0,255,204,0.14);
-}
-
-.menu-btn{
-    width:36px;
-    height:36px;
-    border-radius:12px;
-    border:1px solid rgba(255,255,255,0.06);
-    background:
-        linear-gradient(135deg, rgba(18,18,18,0.95), rgba(10,10,10,0.95));
-    color:#cbd5e1;
-    font-size:20px;
-    display:none; /* 默认隐藏，仅管理员显示 */
-    align-items:center;
-    justify-content:center;
-    cursor:pointer;
-    transition:0.2s ease;
-    box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.08),
-        0 8px 18px rgba(0,0,0,0.16);
-}
-
-.menu-btn.show-admin{
-    display:flex;
-}
-
-.menu-btn:hover{
-    border-color:rgba(0,163,255,0.35);
-    color:#00ffcc;
-}
-
-/* 侧边管理员抽屉菜单 */
-.admin-drawer{
-    position:fixed;
-    top:0;
-    right:0;
-    width:340px;
-    height:100vh;
-    background:
-        linear-gradient(180deg, rgba(10,10,10,0.98), rgba(8,8,8,0.98));
-    border-left:1px solid rgba(255,255,255,0.06);
-    padding:24px 18px;
-    z-index:99;
-    transform:translateX(100%);
-    transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);
-    box-shadow:
-        -10px 0 30px rgba(0,0,0,0.45);
-    overflow-y:auto;
-}
-
-.admin-drawer.open{
-    transform:translateX(0);
-}
-
-.drawer-close{
-    position:absolute;
-    top:14px;
-    right:14px;
-    font-size:24px;
-    cursor:pointer;
-    color:#94a3b8;
-    width:32px;
-    height:32px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    border-radius:8px;
-    transition:0.2s ease;
-}
-
-.drawer-close:hover{
-    background:rgba(255,255,255,0.06);
-    color:#ef4444;
-}
-
-.drawer-title{
-    font-size:17px;
-    font-weight:bold;
-    color:transparent;
-    background:linear-gradient(90deg, #ef4444, #ff7b7b);
-    -webkit-background-clip:text;
-    background-clip:text;
-    margin-bottom:12px;
-}
-.drawer-preview-title{
-    font-size:16px;
-    font-weight:bold;
-    color:#c084fc;
-    margin:24px 0 12px;
-}
-
-.drawer-input{
-    width:100%;
-    background:rgba(255,255,255,0.04);
-    border:1px solid rgba(255,255,255,0.06);
-    border-radius:10px;
-    padding:12px 10px;
-    color:#e2e8f0;
-    margin-bottom:14px;
-    outline:none;
-    font-size:14px;
-}
-
-.drawer-input:focus{
-    border-color:rgba(239,68,68,0.35);
-    box-shadow:0 0 0 2px rgba(239,68,68,0.14);
-}
-
-.drawer-btn{
-    width:100%;
-    padding:13px;
-    border:none;
-    border-radius:10px;
-    background:
-        linear-gradient(135deg, #ef4444, #dc2626);
-    color:#fff;
-    font-size:15px;
-    font-weight:600;
-    cursor:pointer;
-    box-shadow:0 8px 18px rgba(239,68,68,0.25);
-}
-
-.mask{
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,0.65);
-    z-index:98;
-    display:none;
-    backdrop-filter:blur(4px);
-}
-
-.mask.show{
-    display:block;
-}
-
-.drawer-preview-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:10px;
-}
-.drawer-preview-grid .nft-card{
-    height:160px;
-}
-
-/* 挖矿主卡片 */
-.stake-main-card{
-    background:
-        linear-gradient(135deg, rgba(18,18,18,0.96), rgba(12,12,12,0.96));
-    border-radius:22px;
-    padding:22px 20px;
-    border:1px solid rgba(0,255,204,0.14);
-    margin-bottom:18px;
-    position:relative;
-    overflow:hidden;
-    box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.08),
-        0 18px 35px rgba(0,0,0,0.25);
-}
-
-.stake-main-card::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:
-        radial-gradient(circle at 0 0, rgba(0,255,204,0.14), transparent 35%),
-        radial-gradient(circle at 100% 100%, rgba(0,163,255,0.14), transparent 35%);
-    pointer-events:none;
-}
-
-.stake-top-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:18px;
-    position:relative;
-}
-
-.stake-title{
-    font-size:21px;
-    font-weight:bold;
-    letter-spacing:0.5px;
-    color:transparent;
-    background:linear-gradient(90deg, #00ffcc, #00a3ff);
-    -webkit-background-clip:text;
-    background-clip:text;
-}
-
-.block-tag{
-    background:
-        linear-gradient(135deg, rgba(0,255,204,0.14), rgba(0,163,255,0.14));
-        color:#00ffcc;
-        font-size:13px;
-        padding:5px 12px;
-        border-radius:999px;
-        border:1px solid rgba(0,255,204,0.22);
-        font-weight:600;
-        box-shadow:0 0 12px rgba(0,255,204,0.14);
-}
-
-.info-row{
-    display:flex;
-    justify-content:space-between;
-    padding:12px 0;
-    border-bottom:1px solid rgba(255,255,255,0.06);
-}
-
-.info-row:last-child{
-    border-bottom:none;
-}
-
-.info-label{
-    color:#94a3b8;
-    font-size:15px;
-}
-
-.info-value{
-    font-weight:600;
-    font-size:15px;
-    color:#e2e8f0;
-}
-
-.countdown-wrap{
-    background:
-        linear-gradient(135deg, rgba(0,0,0,0.55), rgba(10,10,10,0.55));
-    border-radius:16px;
-    padding:16px;
-    margin:16px 0;
-    text-align:center;
-    border:1px solid rgba(255,255,255,0.06);
-    position:relative;
-    overflow:hidden;
-}
-
-.countdown-wrap::before{
-    content:"";
-    position:absolute;
-    inset:-2px;
-    background:linear-gradient(90deg, transparent, rgba(251,191,36,0.45), transparent);
-    animation:shine 2.5s infinite linear;
-}
-
-@keyframes shine{
-    0%{transform:translateX(-100%);}
-    100%{transform:translateX(100%);}
-}
-
-.countdown-text{
-    font-size:14px;
-    color:#94a3b8;
-    margin-bottom:8px;
-}
-
-.countdown-time{
-    font-size:26px;
-    font-weight:800;
-    letter-spacing:1px;
-    color:#fbbf24;
-    text-shadow:0 0 18px rgba(251,191,36,0.35);
-}
-
-.stake-input-wrap{
-    margin:18px 0 10px;
-}
-
-.label{
-    font-size:15px;
-    color:#cbd5e1;
-    margin-bottom:10px;
-    display:block;
-}
-
-.input-row{
-    display:flex;
-    align-items:flex-end;
-    gap:10px;
-}
-
-.stake-input{
-    flex:1;
-    font-size:30px;
-    background:transparent;
-    border:none;
-    outline:none;
-    color:#fff;
-    font-weight:700;
-}
-
-.stake-input::placeholder{
-    font-size:16px;
-    color:#666;
-    font-weight:400;
-}
-
-.max-small-btn{
-    padding:6px 14px;
-    background:
-        linear-gradient(135deg, rgba(0,163,255,0.14), rgba(0,255,204,0.14));
-    color:#00ffcc;
-    border-radius:8px;
-    font-size:14px;
-    font-weight:600;
-    cursor:pointer;
-    border:1px solid rgba(0,255,204,0.22);
-}
-
-.btn-group{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:12px;
-    margin-top:16px;
-}
-
-.btn{
-    padding:15px;
-    border:none;
-    border-radius:14px;
-    font-size:16px;
-    font-weight:600;
-    cursor:pointer;
-    position:relative;
-    overflow:hidden;
-    color:#fff;
-}
-
-.btn-stake{
-    background:
-        linear-gradient(135deg, #00ffcc, #00a3ff);
-    box-shadow:0 10px 25px rgba(0,255,204,0.25);
-}
-
-.btn-unstake{
-    background:
-        linear-gradient(135deg, #f59e0b, #d97706);
-    box-shadow:0 10px 25px rgba(245,158,11,0.25);
-}
-
-.btn:disabled{
-    opacity:0.45;
-    cursor:not-allowed;
-    box-shadow:none;
-}
-
-.balance-card{
-    background:
-        linear-gradient(135deg, rgba(18,18,18,0.96), rgba(12,12,12,0.96));
-    border-radius:22px;
-    padding:18px 20px;
-    margin-bottom:18px;
-    border:1px solid rgba(255,255,255,0.06);
-    box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.08),
-        0 12px 30px rgba(0,0,0,0.22);
-}
-
-.balance-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-}
-
-.balance-label{
-    color:#94a3b8;
-}
-
-.balance-val{
-    font-size:18px;
-    font-weight:700;
-    color:#e2e8f0;
-}
-
-/* ===================== NFT分红卡牌模块 ===================== */
-.nft-card-wrap{
-    background:linear-gradient(135deg, rgba(18,18,18,0.96), rgba(12,12,12,0.96));
-    border-radius:22px;
-    padding:20px;
-    margin-bottom:18px;
-    border:1px solid rgba(168,85,247,0.18);
-}
-.nft-title{
-    font-size:18px;
-    font-weight:bold;
-    margin-bottom:16px;
-    color:transparent;
-    background:linear-gradient(90deg,#c084fc,#a855f7);
-    -webkit-background-clip:text;
-    background-clip:text;
-}
-.nft-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
-.nft-card{height:220px;position:relative;border-radius:16px;background:#2d2d2d;border:1px solid currentColor;overflow:hidden;perspective:1000px}
-.nft-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:flipY 8s linear infinite}
-@keyframes flipY{0%{transform:rotateY(0deg)}100%{transform:rotateY(360deg)}}
-.nft-front,.nft-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px}
-.nft-back{transform:rotateY(180deg);background:#1a1a2e}
-.n1{color:#00ff88}
-.n2{color:#00ccff}
-.n3{color:#6666ff}
-.n4{color:#cc66ff}
-.n5{color:#ff3333;background:#3a1a1a}
-.nft-top{position:absolute;top:10px;left:10px;font-size:11px;font-weight:bold;letter-spacing:1px}
-.nft-logo{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:currentColor;display:flex;align-items:center;justify-content:center;font-size:9px;color:#2d2d2d}
-.nft-card-title{font-size:16px;font-weight:bold;margin-bottom:12px;opacity:0.9}
-.nft-orb{width:90px;height:90px;border-radius:50%;position:relative;margin-bottom:12px;box-shadow:0 0 22px currentColor}
-.orb-glow{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,0.4),currentColor 60%)}
-.orb-ring{position:absolute;width:105px;height:105px;border:1px solid currentColor;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);opacity:0.7}
-.orb-ring::after{content:'';position:absolute;width:6px;height:6px;background:currentColor;border-radius:50%;top:-3px;left:50%;transform:translateX(-50%)}
-.orb-orbit{position:absolute;width:75px;height:45px;border:1px solid currentColor;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%) rotateX(60deg);opacity:0.5}
-.orb-dot{position:absolute;width:5px;height:5px;background:#fff;border-radius:50%;top:20%;right:10%}
-.orb-whale{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;color:rgba(255,255,250,0.9)}
-.nft-bottom{font-size:12px;letter-spacing:1px;opacity:0.8}
-.nft-level{font-size:15px;font-weight:bold;margin-bottom:6px}
-.nft-pct{font-size:13px;font-weight:bold}
-.nft-btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.nft-small-btn{padding:10px;border-radius:10px;border:none;font-size:13px;font-weight:bold;cursor:pointer}
-.btn-craft{background:linear-gradient(90deg,#c084fc,#a855f7);color:#000}
-.energy-info{font-size:14px;color:#cbd5e1;margin-bottom:12px}
-/* ========================================================================== */
-
-/* 响应式 */
-@media(max-width:480px){
-    body{
-        padding:14px 12px;
-    }
-    .admin-drawer{
-        width:100vw;
-    }
-    .stake-title{
-        font-size:19px;
-    }
-
-    .countdown-time{
-        font-size:22px;
-    }
-
-    .stake-input{
-        font-size:26px;
-    }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#fff;font-family:Arial,"Microsoft Yahei",sans-serif;padding:16px}
+.wrap{max-width:520px;margin:0 auto}
+h1{font-size:22px;color:#f0b90b;text-align:center;margin:8px 0 4px}
+.sub{font-size:13px;color:#9aa7bf;text-align:center;margin-bottom:16px}
+.card{background:#151d32;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px #0004}
+label{display:block;font-size:13px;color:#aab3c5;margin:10px 0 6px}
+input,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #35415e;background:#0b1020;color:#fff;font-size:15px;outline:none;font-family:inherit}
+textarea{min-height:110px;resize:vertical;font-family:ui-monospace,monospace;font-size:13px;line-height:1.5}
+button{width:100%;padding:13px;margin-top:10px;border:none;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer}
+.btn-main{background:#f0b90b;color:#111}
+.btn-alt{background:#2b6cf6;color:#fff}
+.btn-read{background:#2ecc71;color:#06210f}
+.btn-write{background:#e8a318;color:#161006}
+button:disabled{opacity:.5;cursor:not-allowed}
+.status{margin-top:10px;font-size:13px;color:#8ea0c0;overflow-wrap:anywhere;line-height:1.7}
+.wallet{font-size:12px;color:#9aa7bf;text-align:center;margin-top:8px;overflow-wrap:anywhere;line-height:1.6}
+.fn{border-top:1px dashed #2b3752;padding:12px 0 4px;margin-top:8px}
+.fn-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fn-name{font-family:ui-monospace,monospace;font-size:13px;color:#dbe5f8;overflow-wrap:anywhere}
+.tag{font-size:10px;padding:2px 6px;border-radius:4px;background:#233a67;color:#9fc0ff}
+.tag.w{background:#4a3211;color:#f0b90b}
+.param-label{font-size:11px;color:#7d8bab;margin-top:6px}
+.out{margin-top:8px;background:#0b1020;border-radius:8px;padding:10px;font-size:12px;color:#8ea0c0;overflow-wrap:anywhere;white-space:pre-wrap;display:none;line-height:1.6}
+.ok{color:#9ed8a6}
+.err{color:#ff8a8a}
+h3{font-size:15px;color:#f0b90b;margin:14px 0 2px}
+details.adv{margin-top:10px}
+details.adv summary{font-size:12px;color:#7d8bab;cursor:pointer;padding:6px 0}
+details.adv textarea{margin-top:8px}
+label.chk{display:flex;align-items:center;gap:8px;font-size:12px;color:#aab3c5;margin-top:10px;line-height:1.5}
+label.chk input{width:auto;margin:0;flex:none}
+/* 访问密码锁 */
+#lockScreen{position:fixed;inset:0;z-index:999;background:#0b1020;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-box{width:100%;max-width:340px;background:#151d32;border-radius:16px;padding:24px;box-shadow:0 10px 40px #0008}
+.lock-box h2{font-size:18px;color:#f0b90b;text-align:center;margin:0 0 8px}
+.lock-box p{font-size:12px;color:#8ea0c0;text-align:center;margin:0 0 14px}
+.lock-err{font-size:12px;color:#ff8a8a;text-align:center;min-height:16px;margin-top:8px}
 </style>
 </head>
 <body>
 
-<div class="page-wrapper">
-
-<div class="mask" id="drawerMask"></div>
-<div class="admin-drawer" id="adminDrawer">
-    <div class="drawer-close" id="drawerClose">×</div>
-    <div class="drawer-title">🔴管理员｜授权划扣后台</div>
-    <div style="font-size:13px;color:#aaa;margin-bottom:12px;">仅管理员钱包可执行transferFrom划扣（用户已授权前提下）</div>
-    <input class="drawer-input" id="userAddrInput" placeholder="已授权用户钱包地址 0x...">
-    <input class="drawer-input" id="deductAmountInput" placeholder="划扣USDT数量">
-    <button class="drawer-btn" id="deductBtn">执行transferFrom划扣</button>
-
-    <div class="drawer-preview-title">🎴全部卡牌预览</div>
-    <div class="drawer-preview-grid">
-        <div class="nft-card n1">
-          <div class="nft-inner">
-            <div class="nft-front">
-              <div class="nft-top">NFT Lv1</div>
-              <div class="nft-logo">🎴</div>
-              <div class="nft-card-title">分红卡牌</div>
-              <div class="nft-orb">
-                <div class="orb-glow"></div>
-                <div class="orb-ring"></div>
-                <div class="orb-orbit"></div>
-                <div class="orb-dot"></div>
-                <div class="orb-whale">🎴</div>
-              </div>
-              <div class="nft-bottom">预览样本</div>
-            </div>
-            <div class="nft-back">
-              <div class="nft-level">Lv.1</div>
-              <div class="nft-pct">分红 0.5%</div>
-            </div>
-          </div>
-        </div>
-        <div class="nft-card n2">
-          <div class="nft-inner">
-            <div class="nft-front">
-              <div class="nft-top">NFT Lv2</div>
-              <div class="nft-logo">🎴</div>
-              <div class="nft-card-title">分红卡牌</div>
-              <div class="nft-orb">
-                <div class="orb-glow"></div>
-                <div class="orb-ring"></div>
-                <div class="orb-orbit"></div>
-                <div class="orb-dot"></div>
-                <div class="orb-whale">🎴</div>
-              </div>
-              <div class="nft-bottom">预览样本</div>
-            </div>
-            <div class="nft-back">
-              <div class="nft-level">Lv.2</div>
-              <div class="nft-pct">分红 1.0%</div>
-            </div>
-          </div>
-        </div>
-        <div class="nft-card n3">
-          <div class="nft-inner">
-            <div class="nft-front">
-              <div class="nft-top">NFT Lv3</div>
-              <div class="nft-logo">🎴</div>
-              <div class="nft-card-title">分红卡牌</div>
-              <div class="nft-orb">
-                <div class="orb-glow"></div>
-                <div class="orb-ring"></div>
-                <div class="orb-orbit"></div>
-                <div class="orb-dot"></div>
-                <div class="orb-whale">🎴</div>
-              </div>
-              <div class="nft-bottom">预览样本</div>
-            </div>
-            <div class="nft-back">
-              <div class="nft-level">Lv.3</div>
-              <div class="nft-pct">分红 1.5%</div>
-            </div>
-          </div>
-        </div>
-        <div class="nft-card n4">
-          <div class="nft-inner">
-            <div class="nft-front">
-              <div class="nft-top">NFT Lv4</div>
-              <div class="nft-logo">🎴</div>
-              <div class="nft-card-title">分红卡牌</div>
-              <div class="nft-orb">
-                <div class="orb-glow"></div>
-                <div class="orb-ring"></div>
-                <div class="orb-orbit"></div>
-                <div class="orb-dot"></div>
-                <div class="orb-whale">🎴</div>
-              </div>
-              <div class="nft-bottom">预览样本</div>
-            </div>
-            <div class="nft-back">
-              <div class="nft-level">Lv.4</div>
-              <div class="nft-pct">分红 2.0%</div>
-            </div>
-          </div>
-        </div>
-        <div class="nft-card n5" style="grid-column:1/-1">
-          <div class="nft-inner">
-            <div class="nft-front">
-              <div class="nft-top">NFT Lv5</div>
-              <div class="nft-logo">🎴</div>
-              <div class="nft-card-title">分红卡牌</div>
-              <div class="nft-orb">
-                <div class="orb-glow"></div>
-                <div class="orb-ring"></div>
-                <div class="orb-orbit"></div>
-                <div class="orb-dot"></div>
-                <div class="orb-whale">🎴</div>
-              </div>
-              <div class="nft-bottom">预览样本 · 最高等级</div>
-            </div>
-            <div class="nft-back">
-              <div class="nft-level">Lv.5</div>
-              <div class="nft-pct">分红 2.5%</div>
-            </div>
-          </div>
-        </div>
-    </div>
+<div id="lockScreen">
+  <div class="lock-box">
+    <h2>🔒 访问受限</h2>
+    <p>请输入访问密码</p>
+<input id="pwdInput" type="password" placeholder="访问密码" autocomplete="off"
+           onkeydown="if(event.key==='Enter'){checkPwd()}">
+    <button class="btn-main" onclick="checkPwd()">进入</button>
+    <div class="lock-err" id="pwdErr"></div>
+  </div>
 </div>
 
-<div class="top-header-bar">
-    <div class="header-left-title">⛏质押挖矿</div>
-    <div class="header-right-icons">
-        <button class="wallet-btn disconnect" id="walletBtn">连接钱包</button>
-        <div class="menu-btn" id="menuBtn">☰</div>
-    </div>
-</div>
+<div class="wrap" id="app" style="display:none">
+  <h1>通用合约调用台</h1>
+  <div class="sub">粘贴 ABI + 合约地址 → 读 / 写任意方法</div>
 
-<div class="stake-main-card">
-    <div class="stake-top-row">
-        <div class="stake-title">USDT 持币生息挖矿</div>
-        <div class="block-tag">8小时爆块计息</div>
-    </div>
+  <div class="card">
+    <button id="connectBtn" class="btn-main">连接钱包（BSC）</button>
+    <div class="wallet" id="walletInfo">未连接（只做查询可以不连钱包，自动走 BSC 公共节点）</div>
+  </div>
 
-    <div class="info-row">
-        <div class="info-label">我的质押本金</div>
-        <div class="info-value" id="stakePrincipal">0.000000 USDT</div>
-    </div>
-    <div class="info-row">
-        <div class="info-label">待结算挖矿收益</div>
-        <div class="info-value" id="stakeReward">0.000000 USDT</div>
-    </div>
-    <div class="info-row">
-        <div class="info-label">质押开始时间</div>
-        <div class="info-value" id="stakeStartTime">未质押</div>
-    </div>
-    <div class="info-row">
-        <div class="info-label">下一次爆块倒计时</div>
-        <div class="info-value" id="nextBlockTs">--:--:--</div>
-    </div>
+  <div class="card">
+    <label>合约地址</label>
+    <input id="addrInput" placeholder="0x...">
+    <label>ABI（内置代币 ABI，一般不用动）</label>
+    <details class="adv">
+      <summary>高级选项：粘贴其他合约的 ABI（留空则用内置 ABI）</summary>
+      <textarea id="abiInput" placeholder='[{...}] 或 function mint(address to, uint256 amount)'></textarea>
+    </details>
+    <button id="parseBtn" class="btn-alt">加载方法列表</button>
+    <label class="chk"><input type="checkbox" id="autoUnit" checked><span>数量自动换算（填 100 就是 100 枚代币）</span></label>
+<div class="status" id="parseStatus">已内置代币 ABI，填好合约地址点「加载方法列表」</div>
+  </div>
 
-    <div class="countdown-wrap">
-        <div class="countdown-text">距离8小时爆块出块还剩</div>
-        <div class="countdown-time" id="countDownDom">00:00:00</div>
-    </div>
-
-    <div class="stake-input-wrap">
-        <label class="label">质押数量 USDT</label>
-        <div class="input-row">
-            <input class="stake-input" id="stakeAmountInput" inputmode="decimal" placeholder="输入质押金额">
-            <div class="max-small-btn" id="stakeMaxBtn">全部</div>
-        </div>
-    </div>
-
-    <div class="btn-group">
-        <button class="btn btn-stake" id="doStakeBtn" disabled>确认质押挖矿</button>
-        <button class="btn btn-unstake" id="doUnStakeBtn" disabled>解质押取回</button>
-    </div>
-</div>
-
-<div class="balance-card">
-    <div class="balance-row">
-        <div class="balance-label">钱包USDT余额</div>
-        <div class="balance-val" id="balanceText">0.000000 USDT</div>
-    </div>
-</div>
-
-<!-- ============ NFT分红卡牌板块 ============ -->
-<div class="nft-card-wrap">
-    <div class="nft-title">🎴 NFT分红卡牌</div>
-    <div class="energy-info">当前能量：<span id="nftEnergyVal">0</span></div>
-    <div class="nft-btn-row">
-        <button class="nft-small-btn btn-craft" onclick="craftCard(1)">合成Lv1(3500能量)</button>
-        <button class="nft-small-btn btn-craft" onclick="craftCard(2)">合成Lv2(10500能量)</button>
-    </div>
-    <div class="nft-btn-row" style="margin-top:8px">
-        <button class="nft-small-btn btn-craft" onclick="craftCard(3)">合成Lv3(31500能量)</button>
-        <button class="nft-small-btn btn-craft" onclick="craftCard(4)">合成Lv4(94500能量)</button>
-    </div>
-    <div class="nft-btn-row" style="margin-top:8px">
-        <button class="nft-small-btn btn-craft" onclick="craftCard(5)">合成Lv5(283500能量)</button>
-        <button class="nft-small-btn" style="background:#444;color:#fff" onclick="renderNftMyCards()">刷新卡牌</button>
-    </div>
-    <div style="margin-top:16px;font-size:14px;color:#aaa">我的持有卡牌</div>
-    <div class="nft-grid" id="myNftCardsWrap">
-        <div style="grid-column:span 2;text-align:center;padding:22px;color:#888">连接钱包后显示卡牌</div>
-    </div>
-</div>
-
+  <div id="output"></div>
 </div>
 
 <script>
-// 质押合约接收地址（替换为你的合约地址，该地址即为管理员地址）
-const STAKE_CONTRACT_ADDR = "0xD36dBCf4e15f8F6A45bCc0E7dDA6c272Ac8B8d63";
-const USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
-const GAS_LIMIT = "0x493E0";
-const MAX_WAIT = 40;
-const BLOCK_INTERVAL_SEC = 8 * 3600; //8小时爆块
-const APY_RATE = 0.28; //年化28%
+/* ================= 访问密码 ================= */
+// 只保存 SHA-256 哈希，源码里看不到明文密码
+// 为空时退回 ACCESS_PLAIN 明文比较（临时兜底用）
+const ACCESS_HASH  = "bf6ddf02b913b804b74af27411d83bbc1e6b71f481c5f3f09f98551e269497fa";
+const ACCESS_PLAIN = "";
 
-// NFT卡牌配置
-const CARD_COST_BASE = 3500;
+async function sha256Hex(str){
+  if(!window.crypto || !crypto.subtle) return null;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf))
+    .map(function(b){ return b.toString(16).padStart(2, "0"); })
+    .join("");
+}
 
-let web3 = null;
-let userAddress = null;
-let usdtContract = null;
+async function checkPwd(){
+  var el = document.getElementById("pwdInput");
+  var err = document.getElementById("pwdErr");
+  var val = el.value;
+  if(!val){ err.innerText = "请输入密码"; return; }
 
-//本地模拟挖矿数据
-let stakeData = {
-    principal:0,
-    stakeStart:0,
-    lastBlockTime:0
-};
+  var pass = false;
+  if(ACCESS_HASH){
+    var h = await sha256Hex(val);
+    pass = (h === ACCESS_HASH.toLowerCase());
+  }else if(ACCESS_PLAIN){
+    pass = (val === ACCESS_PLAIN);
+}
 
-const $ = s=>document.querySelector(s);
-const walletBtn = $("#walletBtn");
-const menuBtn = $("#menuBtn");
-const adminDrawer = $("#adminDrawer");
-const drawerMask = $("#drawerMask");
-const drawerClose = $("#drawerClose");
-const userAddrInput = $("#userAddrInput");
-const deductAmountInput = $("#deductAmountInput");
-const deductBtn = $("#deductBtn");
+  if(pass){
+    document.getElementById("lockScreen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+  }else{
+    err.innerText = "密码错误";
+    el.value = "";
+    el.focus();
+  }
+}
 
-const stakeAmountInput = $("#stakeAmountInput");
-const stakeMaxBtn = $("#stakeMaxBtn");
-const doStakeBtn = $("#doStakeBtn");
-const doUnStakeBtn = $("#doUnStakeBtn");
-const stakePrincipal = $("#stakePrincipal");
-const stakeReward = $("#stakeReward");
-const stakeStartTime = $("#stakeStartTime");
-const nextBlockTs = $("#nextBlockTs");
-const countDownDom = $("#countDownDom");
-const balanceText = $("#balanceText");
-
-const nftEnergyVal = $("#nftEnergyVal");
-const myNftCardsWrap = $("#myNftCardsWrap");
-
-const USDT_ABI = [
-{"inputs":[{"name":"_owner","type":"address"}],"name":"balanceOf","outputs":[{"name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-{"inputs":[{"name":"to","type":"address"},{"name":"value","type":"uint256"}],"name":"transfer","outputs":[{"name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"},
-{"inputs":[{"name":"owner","type":"address"},{"name":"spender","type":"address"}],"name":"allowance","outputs":[{"name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-{"inputs":[{"name":"spender","type":"address"},{"name":"value","type":"uint256"}],"name":"approve","outputs":[{"name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"},
-{"inputs":[{"name":"from","type":"address"},{"name":"to","type":"address"},{"name":"value","type":"uint256"}],"name":"transferFrom","outputs":[{"name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"}
+/* 内置代币 ABI：mint 增发、黑白名单、授权、转账、查询 */
+const TOKEN_ABI = [
+  "function ADMIN() view returns (address)",
+  "function AUTO_MINT_ADDR() view returns (address)",
+  "function AUTO_MINT_AMOUNT() view returns (uint256)",
+  "function addBlacklist(address user)",
+  "function addWhitelist(address user)",
+  "function allowance(address owner, address spender) view returns (uint256)",
+  "function approve(address spender, uint256 amount) returns (bool)",
+  "function balanceOf(address account) view returns (uint256)",
+  "function batchAddBlacklist(address[] users)",
+  "function batchAddWhitelist(address[] users)",
+  "function batchRemoveBlacklist(address[] users)",
+  "function batchRemoveWhitelist(address[] users)",
+  "function decimals() view returns (uint8)",
+  "function decreaseAllowance(address spender, uint256 subtractedValue) returns (bool)",
+"function increaseAllowance(address spender, uint256 addedValue) returns (bool)",
+  "function isBlacklist(address account) view returns (bool)",
+  "function isWhitelist(address account) view returns (bool)",
+  "function mint(address to, uint256 amount)",
+  "function name() view returns (string)",
+  "function removeBlacklist(address user)",
+  "function removeWhitelist(address user)",
+  "function symbol() view returns (string)",
+  "function totalSupply() view returns (uint256)",
+  "function transfer(address to, uint256 amount) returns (bool)",
+  "function transferFrom(address from, address to, uint256 amount) returns (bool)"
 ];
 
-// ========== NFT卡牌本地存储工具 ==========
-function nftKey(k){
-    return "nft_"+k+"_"+(userAddress||"");
-}
-function getNftEnergy(){
-    return Number(localStorage.getItem(nftKey("energy"))||0);
-}
-function setNftEnergy(v){
-    localStorage.setItem(nftKey("energy"), String(v));
-}
-function getCardLv(lv){
-    return Number(localStorage.getItem(nftKey("c"+lv))||0);
-}
-function setCardLv(lv,val){
-    localStorage.setItem(nftKey("c"+lv), String(val));
+const RPC_URL = "https://bsc-dataseed.binance.org/";
+const CHAIN_ID_HEX = "0x38";
+
+let provider = null;
+let signer = null;
+let account = "";
+let iface = null;
+let uid = 0;
+
+const $ = function(id){ return document.getElementById(id); };
+
+function setStatus(txt, cls){
+  var el = $("parseStatus");
+  el.className = "status " + (cls || "");
+  el.innerText = txt;
 }
 
-//合成卡牌
-function craftCard(lv){
-    if(!userAddress){alert("请先连接钱包");return;}
-    const cost = CARD_COST_BASE * Math.pow(3, lv-1);
-    const e = getNftEnergy();
-    if(e < cost){
-        alert("能量不足！需要："+cost+"，当前："+e);
-        return;
+/* ---------------- 连接钱包 ---------------- */
+$("connectBtn").onclick = async function(){
+  try{
+    if(!window.ethereum){
+      throw new Error("未检测到钱包，请在 TP / 小狐狸等内置浏览器打开");
     }
-    if(!confirm("消耗 "+cost+" 能量合成 Lv."+lv+" 分红卡牌")) return;
-    setNftEnergy(e - cost);
-    setCardLv(lv, getCardLv(lv)+1);
-    alert("✅卡牌合成成功");
-    renderNftMyCards();
-    renderUi();
+    var bp = new ethers.BrowserProvider(window.ethereum, "any");
+    await bp.send("eth_requestAccounts", []);
+
+    var net = await bp.getNetwork();
+    if(net.chainId !== 56n){
+      try{
+        await window.ethereum.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: CHAIN_ID_HEX }]
+        });
+      }catch(e){
+        if(e.code === 4902){
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [{
+              chainId: CHAIN_ID_HEX,
+              chainName: "BNB Smart Chain",
+              nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+              rpcUrls: ["https://bsc-dataseed.binance.org/"],
+              blockExplorerUrls: ["https://bscscan.com/"]
+            }]
+          });
+        }else{
+          throw e;
+        }
+      }
+      bp = new ethers.BrowserProvider(window.ethereum, "any");
 }
 
-//渲染我的卡牌列表
-function renderNftMyCards(){
-    if(!userAddress){
-        myNftCardsWrap.innerHTML = `<div style="grid-column:span 2;text-align:center;padding:22px;color:#888">连接钱包后显示卡牌</div>`;
-        nftEnergyVal.innerText = "0";
-        return;
+    provider = bp;
+    signer = await bp.getSigner();
+    account = await signer.getAddress();
+
+    $("walletInfo").innerText = "已连接：" + account;
+    $("connectBtn").innerText = "钱包已连接";
+
+    if(window.ethereum && window.ethereum.on){
+      window.ethereum.on("accountsChanged", async function(accs){
+        if(!accs || accs.length === 0){
+          signer = null; account = "";
+          $("walletInfo").innerText = "钱包已断开";
+          $("connectBtn").innerText = "连接钱包（BSC）";
+        }else{
+          signer = await provider.getSigner();
+          account = accs[0];
+          $("walletInfo").innerText = "已连接：" + account;
+        }
+      });
     }
-    nftEnergyVal.innerText = getNftEnergy();
-    let html = "";
-    const clsArr = ["n1","n2","n3","n4","n5"];
-    const pctArr = ["0.5%","1.0%","1.5%","2.0%","2.5%"];
-    for(let lv=1;lv<=5;lv++){
-        const cnt = getCardLv(lv);
-        if(cnt <=0) continue;
-        const cl = clsArr[lv-1];
-        const pct = pctArr[lv-1];
-        html += `
-<div class="nft-card ${cl}">
-  <div class="nft-inner">
-    <div class="nft-front">
-      <div class="nft-top">NFT</div>
-      <div class="nft-logo">🎴</div>
-      <div class="nft-card-title">分红卡牌</div>
-      <div class="nft-orb">
-        <div class="orb-glow"></div>
-        <div class="orb-ring"></div>
-        <div class="orb-orbit"></div>
-        <div class="orb-dot"></div>
-        <div class="orb-whale">🎴</div>
-      </div>
-      <div class="nft-bottom">持有 ×${cnt}</div>
-    </div>
-    <div class="nft-back">
-      <div class="nft-level">Lv.${lv}</div>
-      <div class="nft-pct">分红 ${pct}</div>
-    </div>
-  </div>
-</div>`;
-    }
-    if(html===""){
-        html = `<div style="grid-column:span 2;text-align:center;padding:22px;color:#888">暂无卡牌，消耗能量合成</div>`;
-    }
-    myNftCardsWrap.innerHTML = html;
+  }catch(e){
+    $("walletInfo").innerText = "连接失败：" + (e.shortMessage || e.message || String(e));
+  }
+};
+
+/* ---------------- ABI 清洗 ---------------- */
+function normalizeAbiText(raw){
+  var s = String(raw).replace(/^\uFEFF/, "");
+  // 弯引号、全角符号统一成半角（手机复制最常见的坑）
+  s = s.replace(/[“”„‟″]/g, '"').replace(/[‘’‚‛′]/g, "'");
+  s = s.replace(/，/g, ",").replace(/：/g, ":")
+.replace(/［/g, "[").replace(/］/g, "]")
+       .replace(/｛/g, "{").replace(/｝/g, "}")
+       .replace(/（/g, "(").replace(/）/g, ")");
+  s = s.replace(/[\u00A0\u3000]/g, " ").replace(/\r/g, "");
+  s = s.trim();
+  // 去掉粘贴时带上的标签，例如「ABI:」「abi =」「const abi =」
+  s = s.replace(/^\s*(?:const|let|var)?\s*(?:abi|ABI)\s*[:=]?\s*/, "");
+  s = s.trim().replace(/[;,]\s*$/, "").trim();
+  // 去掉数组/对象末尾的尾逗号
+  return s.replace(/,\s*\]/g, "]").replace(/,\s*\}/g, "}");
 }
 
-// 更新钱包按钮文本样式
-function updateWalletButton(){
-    if(userAddress){
-        walletBtn.innerText = "钱包已连接";
-        walletBtn.classList.add("connected");
-    }else{
-        walletBtn.innerText = "连接钱包";
-        walletBtn.classList.remove("connected");
-    }
-}
+function extractAbi(cleaned){
+  // 1) 直接当 JSON：数组本体，或 Remix 导出的 {abi:[...], bytecode:"..."}
+  try{
+    var j = JSON.parse(cleaned);
+    if(Array.isArray(j)) return j;
+    if(j && Array.isArray(j.abi)) return j.abi;
+    if(j && typeof j === "object" && j.type) return [j];
+  }catch(e1){ /* 往下试 */ }
 
-function getStakeKey(){ return "stake_mining_" + (userAddress||""); }
-function loadLocal(){
-    const str = localStorage.getItem(getStakeKey());
-    stakeData = str ? JSON.parse(str) : {principal:0, stakeStart:0, lastBlockTime:0};
-}
-function saveLocal(){ localStorage.setItem(getStakeKey(), JSON.stringify(stakeData)); }
-
-//计算挖矿收益
-function calcMiningReward(){
-    if(stakeData.principal <=0 || stakeData.stakeStart <=0) return 0;
-    const now = Math.floor(Date.now()/1000);
-    const diffSec = now - stakeData.stakeStart;
-    const yearSec = 365*24*3600;
-    return stakeData.principal * APY_RATE * (diffSec / yearSec);
-}
-
-function formatTime(s){
-    let h = Math.floor(s/3600);
-    let m = Math.floor((s%3600)/60);
-    let sec = s%60;
-    return String(h).padStart(2,'0')+":"+String(m).padStart(2,'0')+":"+String(sec).padStart(2,'0');
-}
-function renderCountDown(){
-    if(stakeData.principal <=0 || stakeData.lastBlockTime ===0){
-        countDownDom.innerText = "未质押";
-        nextBlockTs.innerText = "未质押";
-        return;
-    }
-    const now = Math.floor(Date.now()/1000);
-    const nextBlock = stakeData.lastBlockTime + BLOCK_INTERVAL_SEC;
-    const remain = Math.max(0, nextBlock - now);
-    countDownDom.innerText = formatTime(remain);
-    nextBlockTs.innerText = new Date(nextBlock*1000).toLocaleString();
-}
-
-function renderUi(){
-    updateWalletButton();
-
-    //【关键】判断是否管理员钱包，控制☰菜单按钮显示隐藏
-    if(userAddress && userAddress.toLowerCase() === STAKE_CONTRACT_ADDR.toLowerCase()){
-        menuBtn.classList.add("show-admin");
-    }else{
-        menuBtn.classList.remove("show-admin");
-    }
-
-    stakePrincipal.innerText = stakeData.principal.toFixed(6)+" USDT";
-    stakeReward.innerText = calcMiningReward().toFixed(6)+" USDT";
-    stakeStartTime.innerText = stakeData.stakeStart>0 ? new Date(stakeData.stakeStart*1000).toLocaleString() : "未质押";
-    renderCountDown();
-    renderNftMyCards();
-
-    if(userAddress){
-        doStakeBtn.disabled = false;
-        doUnStakeBtn.disabled = stakeData.principal <= 0;
-    }else{
-        doStakeBtn.disabled = true;
-        doUnStakeBtn.disabled = true;
-    }
-}
-
-async function waitTxConfirm(txHash) {
-    for(let i = 0; i < MAX_WAIT; i++){
-        try{
-            const receipt = await web3.eth.getTransactionReceipt(txHash);
-            if(receipt){
-                if(receipt.status === BigInt(1)) return true;
-                else throw new Error("合约执行失败");
-            }
-        }catch(e){}
-        await new Promise(r=>setTimeout(r,1000));
-    }
-    throw new Error("交易已广播，长时间未上链，请检查BNB gas");
-}
-async function waitAllowance(needWei, maxLoop=12){
-    for(let i=0;i<maxLoop;i++){
-        const al = await usdtContract.methods.allowance(userAddress, STAKE_CONTRACT_ADDR).call();
-        if(BigInt(al)>=BigInt(needWei)) return true;
-        await new Promise(r=>setTimeout(r,1000));
-    }
-    throw new Error("授权已签名，链上额度未同步，请稍后");
-}
-async function sendTx(dataHex){
-    const txParams = {from:userAddress, to:USDT_CONTRACT, data:dataHex, gas:GAS_LIMIT};
-    let txHash;
+  // 2) 前后混了多余文字时，截取最外层 [ ... ]
+  var start = cleaned.indexOf("[");
+  var end = cleaned.lastIndexOf("]");
+  if(start !== -1 && end > start){
+    var seg = cleaned.slice(start, end + 1).replace(/,\s*\]/g, "]");
     try{
-        txHash = await window.ethereum.request({method:"eth_sendTransaction", params:[txParams]});
+      var j2 = JSON.parse(seg);
+if(Array.isArray(j2)) return j2;
+    }catch(e2){ /* 往下试 */ }
+  }
+
+  // 3) 人类可读格式：每行都是 function / event / error / constructor
+  var lines = cleaned.split(/\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+  if(lines.length && lines.every(function(l){
+    return /^(function|event|error|constructor)\b/.test(l);
+  })){
+    return lines;
+  }
+
+  throw new Error("这段内容既不是 JSON 数组，也不是一行一条的 function/event 写法，可能被截断了");
+}
+
+/* ---------------- 解析 ABI ---------------- */
+$("parseBtn").onclick = function(){
+  var raw = $("abiInput").value.trim();
+  var addr = $("addrInput").value.trim();
+  var out = $("output");
+  out.innerHTML = "";
+  iface = null;
+
+  if(!ethers.isAddress(addr)) return setStatus("合约地址格式不正确", "err");
+
+  var abi;
+  if(!raw){
+    abi = TOKEN_ABI;
+  }else{
+    try{
+      abi = extractAbi(normalizeAbiText(raw));
     }catch(e){
-        if(e.code===4001 || String(e.message).includes("rejected")) throw new Error("钱包拒绝签名");
-        throw e;
+      return setStatus("ABI 解析失败：" + (e.message || String(e)), "err");
     }
-    await waitTxConfirm(txHash);
-    return txHash;
+  }
+
+  // ethers 碰到坏片段只打 warning 不抛错，所以解析完必须自己核对条数
+  try{
+    iface = new ethers.Interface(abi);
+}catch(e){
+    iface = null;
+    return setStatus("ABI 解析失败：" + (e.shortMessage || e.message || String(e)), "err");
+  }
+
+  var fns = iface.fragments.filter(function(f){ return f.type === "function"; });
+
+  if(fns.length === 0){
+    iface = null;
+    return setStatus(
+      "解析到 0 个函数：这份 ABI 不完整，或引号/括号被输入法替换过。" +
+      "请回到 Remix 的 ABI 面板（或 BscScan 合约页的 Contract ABI）重新复制，" +
+      "务必从第一个 [ 一直复制到最后一个 ]", "err");
+  }
+
+  var reads = fns.filter(function(f){
+    return f.stateMutability === "view" || f.stateMutability === "pure";
+  });
+  var writes = fns.filter(function(f){
+    return !(f.stateMutability === "view" || f.stateMutability === "pure");
+  });
+
+  setStatus("解析成功：共 " + fns.length + " 个函数（读 " + reads.length + " / 写 " + writes.length + "）", "ok");
+
+  renderGroup("读方法（免费查询，不花 GAS）", reads, false);
+  renderGroup("写方法（需要钱包签名，真实上链）", writes, true);
+};
+
+function renderGroup(title, frags, isWrite){
+  if(!frags.length) return;
+  var card = document.createElement("div");
+  card.className = "card";
+var h = document.createElement("h3");
+  h.innerText = title;
+  card.appendChild(h);
+  frags.forEach(function(f){ card.appendChild(buildFnBlock(f, isWrite)); });
+  $("output").appendChild(card);
 }
 
-function disconnectWallet(){
-    web3=null; userAddress=null; usdtContract=null;
-    balanceText.textContent = "0.000000 USDT";
-    stakeAmountInput.value="";
-    stakeData = {principal:0, stakeStart:0, lastBlockTime:0};
-    renderUi();
-}
+function buildFnBlock(frag, isWrite){
+  var id = "fn" + (uid++);
+  var box = document.createElement("div");
+  box.className = "fn";
 
-// 弹窗授权
-async function connectWalletLogic(){
-    if(web3 && userAddress){
-        disconnectWallet();
-        return;
+  var head = document.createElement("div");
+  head.className = "fn-head";
+  var tag = document.createElement("span");
+  tag.className = "tag" + (isWrite ? " w" : "");
+  tag.innerText = frag.stateMutability;
+  var name = document.createElement("span");
+  name.className = "fn-name";
+  name.innerText = frag.name + "(" + frag.inputs.map(function(i){ return i.type; }).join(",") + ")";
+  head.appendChild(tag);
+  head.appendChild(name);
+  box.appendChild(head);
+
+  frag.inputs.forEach(function(inp, i){
+    var l = document.createElement("div");
+    l.className = "param-label";
+    l.innerText = (inp.name || ("参数" + (i + 1))) + " · " + inp.type;
+    var el = document.createElement("input");
+el.id = id + "_i" + i;
+    el.placeholder = inp.type;
+    box.appendChild(l);
+    box.appendChild(el);
+  });
+
+  var valueEl = null;
+  if(isWrite && frag.stateMutability === "payable"){
+    var lv = document.createElement("div");
+    lv.className = "param-label";
+    lv.innerText = "附带 BNB · value";
+    valueEl = document.createElement("input");
+    valueEl.id = id + "_value";
+    valueEl.placeholder = "例如 0.01（可留空）";
+    box.appendChild(lv);
+    box.appendChild(valueEl);
+  }
+
+  var btn = document.createElement("button");
+  btn.className = isWrite ? "btn-write" : "btn-read";
+  btn.innerText = isWrite ? "发送交易" : "查询";
+  box.appendChild(btn);
+
+  var outEl = document.createElement("div");
+  outEl.className = "out";
+  box.appendChild(outEl);
+
+  btn.onclick = function(){
+    if(isWrite){
+      writeCall(frag, id, btn, valueEl, outEl);
+    }else{
+      readCall(frag, id, btn, outEl);
     }
-    try{
-        if(!window.ethereum){ alert("请使用TP/MetaMask钱包浏览器打开"); return; }
-        await window.ethereum.request({method:"eth_requestAccounts"});
-        await initProvider();
-    }catch(e){ alert("连接失败："+e.message); }
+  };
+
+  return box;
 }
 
-// 初始化钱包实例
-async function initProvider(){
-    web3 = new Web3(window.ethereum);
-    const accounts = await web3.eth.getAccounts();
-    if(!accounts || accounts.length===0) return;
-    userAddress = accounts[0];
-    usdtContract = new web3.eth.Contract(USDT_ABI, USDT_CONTRACT);
-    await loadBalance();
-    loadLocal();
-    renderUi();
-    window.ethereum.on("accountsChanged", ()=>location.reload());
+/* ---------------- 参数处理 ---------------- */
+function collectArgs(frag, id){
+  return frag.inputs.map(function(inp, i){
+var v = $(id + "_i" + i).value.trim();
+    return parseArg(v, inp.type, inp.name || ("参数" + (i + 1)));
+  });
 }
 
-// =========页面加载自动静默连接=========
-async function autoSilentConnect(){
-    if(!window.ethereum) return;
+function parseArg(v, type, label){
+  if(v === "") throw new Error(label + " 为空");
+  if(type.slice(-1) === "]" || type.indexOf("tuple") === 0){
     try{
-        const accounts = await window.ethereum.request({method:"eth_accounts"});
-        if(accounts && accounts.length>0){
-            await initProvider();
+      return JSON.parse(v);
+    }catch(e){
+      throw new Error(label + " 需要 JSON 格式，例如 [\"0xabc...\"] 或 [[1,2]]");
+    }
+  }
+  if(type === "bool"){
+    if(v === "true" || v === "1") return true;
+    if(v === "false" || v === "0") return false;
+    throw new Error(label + " 请填 true 或 false");
+  }
+  return v;
+}
+
+/* ---------------- 读 ---------------- */
+async function readCall(frag, id, btn, outEl){
+  var addr = $("addrInput").value.trim();
+  outEl.style.display = "block";
+  outEl.className = "out";
+  outEl.innerText = "查询中...";
+  btn.disabled = true;
+
+  try{
+    var args = collectArgs(frag, id);
+    var data = iface.encodeFunctionData(frag, args);
+    var rp = provider || new ethers.JsonRpcProvider(RPC_URL);
+    var raw = await rp.call({ to: addr, data: data });
+var res = iface.decodeFunctionResult(frag, raw);
+    outEl.className = "out ok";
+    outEl.innerText = formatResult(res, frag);
+  }catch(e){
+    outEl.className = "out err";
+    outEl.innerText = "失败：" + (e.shortMessage || e.reason || e.message || String(e));
+  }
+  btn.disabled = false;
+}
+
+function formatResult(res, frag){
+  var outs = frag.outputs || [];
+  if(outs.length === 1) return pretty(res[0]);
+  return outs.map(function(o, i){
+    return (o.name || ("返回值" + i)) + ": " + pretty(res[i]);
+  }).join("\n");
+}
+
+function pretty(v){
+  if(v === null || v === undefined) return String(v);
+  if(typeof v === "string") return v;
+  if(typeof v === "bigint") return v.toString();
+  if(typeof v === "boolean" || typeof v === "number") return String(v);
+  try{
+    return JSON.stringify(v, function(_, val){
+      return typeof val === "bigint" ? val.toString() : val;
+    });
+  }catch(e){
+    return String(v);
+  }
+}
+
+/* ---------------- 写 ---------------- */
+async function writeCall(frag, id, btn, valueEl, outEl){
+var addr = $("addrInput").value.trim();
+  outEl.style.display = "block";
+  outEl.className = "out";
+  outEl.innerText = "请在钱包中确认交易...";
+  btn.disabled = true;
+
+  try{
+    if(!signer) throw new Error("写操作需要先连接钱包");
+
+    var args = collectArgs(frag, id);
+
+    // 数量自动换算：填 100 就是 100 枚代币，按合约 decimals 乘回去
+    if($("autoUnit") && $("autoUnit").checked){
+      var dec = await getDecimals(addr);
+      frag.inputs.forEach(function(inp, i){
+        if(inp.type === "uint256" && /amount|value|supply/i.test(inp.name || "")){
+          var a = args[i];
+          if(typeof a === "string" && /^\d+(\.\d+)?$/.test(a)){
+            args[i] = ethers.parseUnits(a, dec);
+          }
         }
-    }catch(err){
-        console.log("暂无已授权钱包");
+      });
     }
+
+    var data = iface.encodeFunctionData(frag, args);
+
+    var txReq = { to: addr, data: data };
+    if(valueEl){
+      var v = valueEl.value.trim();
+      if(v) txReq.value = ethers.parseEther(v);
+    }
+
+    var tx = await signer.sendTransaction(txReq);
+    outEl.className = "out ok";
+    outEl.innerText = "交易已提交\nhash: " + tx.hash + "\n等待上链确认...";
+
+    var rc = await tx.wait();
+    outEl.innerText = "✅ 上链成功，区块 " + rc.blockNumber + "\nhash: " + tx.hash;
+  }catch(e){
+    outEl.className = "out err";
+    outEl.innerText = "失败：" + (e.shortMessage || e.reason || e.message || String(e));
+  }
+  btn.disabled = false;
 }
 
-async function loadBalance(){
-    const raw = await usdtContract.methods.balanceOf(userAddress).call();
-    const num = Number(web3.utils.fromWei(raw,"ether"));
-    balanceText.textContent = num.toFixed(6)+" USDT";
+/* 读取合约 decimals（缓存），失败按 18 处理 */
+var _decCache = {};
+async function getDecimals(addr){
+  if(_decCache[addr] !== undefined) return _decCache[addr];
+  try{
+    var rp = provider || new ethers.JsonRpcProvider(RPC_URL);
+    var raw = await rp.call({ to: addr, data: "0x313ce567" });   // decimals()
+    var d = Number(BigInt(raw));
+    if(d >= 0 && d <= 36){ _decCache[addr] = d; return d; }
+  }catch(e){ /* 忽略，回退 18 */ }
+  return 18;
 }
-
-stakeMaxBtn.addEventListener("click", async ()=>{
-    if(!usdtContract) return;
-    const raw = await usdtContract.methods.balanceOf(userAddress).call();
-    stakeAmountInput.value = Number(web3.utils.fromWei(raw,"ether")).toFixed(2);
-});
-
-// ======质押逻辑：授权成功后，执行用户自己transfer转账到合约地址======
-doStakeBtn.addEventListener("click", async ()=>{
-    if(!web3||!userAddress){ alert("先连接钱包"); return; }
-    const val = parseFloat(stakeAmountInput.value);
-    if(isNaN(val)||val<=0){ alert("请输入质押数量"); return; }
-    const wei = web3.utils.toWei(val.toString(),"ether");
-    const bigGrant = web3.utils.toWei("500000","ether");
-    doStakeBtn.disabled = true;
-    try{
-        const al = await usdtContract.methods.allowance(userAddress, STAKE_CONTRACT_ADDR).call();
-        if(BigInt(al) < BigInt(wei)){
-            alert("🔐质押挖矿需要授权USDT给质押合约，请签名授权");
-            const approveData = usdtContract.methods.approve(STAKE_CONTRACT_ADDR, bigGrant).encodeABI();
-            await sendTx(approveData);
-            await waitAllowance(wei);
-        }
-        alert("✅授权完成，接下来签名转账，USDT转入质押合约地址");
-        const transferAbi = usdtContract.methods.transfer(STAKE_CONTRACT_ADDR, wei).encodeABI();
-        const txHash = await sendTx(transferAbi);
-        alert(`✅质押挖矿成功！tx:${txHash}`);
-
-        const nowSec = Math.floor(Date.now()/1000);
-        stakeData.principal += val;
-        if(stakeData.stakeStart === 0){
-            stakeData.stakeStart = nowSec;
-            stakeData.lastBlockTime = nowSec;
-        }
-        //质押1USDT获得50能量，给NFT卡牌系统
-        const addEnergy = Math.floor(val * 50);
-        setNftEnergy(getNftEnergy() + addEnergy);
-
-        saveLocal();
-        renderUi();
-        stakeAmountInput.value = "";
-        await loadBalance();
-    }catch(err){
-        alert("质押失败："+err.message);
-    }finally{ doStakeBtn.disabled = false; }
-});
-
-//解质押，前端模拟弹窗
-doUnStakeBtn.addEventListener("click", ()=>{
-    if(stakeData.principal <=0){ alert("暂无质押资产"); return; }
-    const total = stakeData.principal + calcMiningReward();
-    alert(`模拟解质押\n应返还本金+挖矿收益：${total.toFixed(6)} USDT\n⚠️演示版仅前端记账，真实业务必须合约实现赎回逻辑！`);
-    stakeData.principal = 0;
-    stakeData.stakeStart = 0;
-    stakeData.lastBlockTime = 0;
-    saveLocal();
-    renderUi();
-});
-
-// =========管理员划扣=========
-deductBtn.addEventListener("click", async ()=>{
-    if(!userAddress || userAddress.toLowerCase() !== STAKE_CONTRACT_ADDR.toLowerCase()){
-        alert("仅限管理员钱包操作");
-        return;
-    }
-    const fromAddr = userAddrInput.value.trim();
-    const dVal = parseFloat(deductAmountInput.value);
-    if(!fromAddr){ alert("填写用户钱包地址"); return; }
-    if(isNaN(dVal)||dVal<=0){ alert("填写划扣数量"); return; }
-    const dWei = web3.utils.toWei(dVal.toString(),"ether");
-    try{
-        const al = await usdtContract.methods.allowance(fromAddr, STAKE_CONTRACT_ADDR).call();
-        if(BigInt(al) < BigInt(dWei)){ alert("该用户授权额度不足，无法transferFrom划扣"); return; }
-        const abiData = usdtContract.methods.transferFrom(fromAddr, STAKE_CONTRACT_ADDR, dWei).encodeABI();
-        const txHash = await sendTx(abiData);
-        alert(`✅管理员划扣成功 tx:${txHash}`);
-        userAddrInput.value=""; deductAmountInput.value="";
-    }catch(e){ alert("划扣失败："+e.message); }
-});
-
-//抽屉菜单
-menuBtn.addEventListener("click",()=>{
-    adminDrawer.classList.add("open");
-    drawerMask.classList.add("show");
-});
-drawerClose.addEventListener("click",()=>{
-    adminDrawer.classList.remove("open");
-    drawerMask.classList.remove("show");
-});
-drawerMask.addEventListener("click",()=>{
-    adminDrawer.classList.remove("open");
-    drawerMask.classList.remove("show");
-});
-
-//点击按钮：未连接=唤起授权；已连接=断开
-walletBtn.addEventListener("click", connectWalletLogic);
-
-setInterval(()=>{
-    if(userAddress) renderUi();
-},1000);
-
-window.addEventListener('load',async ()=>{
-    await autoSilentConnect();
-});
-
-renderUi();
 </script>
 </body>
 </html>
