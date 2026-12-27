@@ -15,7 +15,7 @@
   .btn-gold{background:linear-gradient(90deg,#ffb703,#ffcc00);color:#000;font-weight:bold}
   .btn-red{background:linear-gradient(90deg,#ff4560,#ff0033);color:#fff}
   .btn-black{background:#222;color:#fff}
-  .btn:disabled{opacity:0.5}
+.btn:disabled{opacity:0.5}
   .item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08)}
   .item:last-child{border-bottom:none}
   .price{color:#4facFE;font-weight:bold}
@@ -27,7 +27,7 @@
   .menu-btn{position:fixed;top:20px;right:20px;width:40px;height:40px;background:rgba(30,35,60,0.9);border-radius:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;z-index:10;border:1px solid rgba(255,255,255,0.1)}
   .menu-btn span{width:20px;height:2px;background:#fff;border-radius:1px}
   .sidebar{position:fixed;top:0;right:-100%;width:85%;max-width:360px;height:100vh;background:#1a1a2e;padding:20px;overflow-y:auto;transition:right 0.3s ease;z-index:99;border-left:1px solid rgba(255,255,255,0.1)}
-  .sidebar.open{right:0}
+.sidebar.open{right:0}
   .sidebar-close{text-align:right;margin-bottom:20px;font-size:22px;cursor:pointer}
 
   .nft-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
@@ -43,7 +43,7 @@
   .n5{color:#ff3333;background:#3a1a1a}
   .nft-top{position:absolute;top:12px;left:12px;font-size:12px;font-weight:bold;letter-spacing:1px}
   .nft-logo{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;background:currentColor;display:flex;align-items:center;justify-content:center;font-size:10px;color:#2d2d2d}
-  .nft-title{font-size:18px;font-weight:bold;margin-bottom:16px;opacity:0.9}
+.nft-title{font-size:18px;font-weight:bold;margin-bottom:16px;opacity:0.9}
   .nft-orb{width:120px;height:120px;border-radius:50%;position:relative;margin-bottom:16px;box-shadow:0 0 25px currentColor}
   .orb-glow{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,0.4),currentColor 60%)}
   .orb-ring{position:absolute;width:140px;height:140px;border:1px solid currentColor;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);opacity:0.7}
@@ -51,7 +51,7 @@
   .orb-orbit{position:absolute;width:100px;height:60px;border:1px solid currentColor;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%) rotateX(60deg);opacity:0.5}
   .orb-dot{position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;top:20%;right:10%}
   .orb-whale{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:36px;color:rgba(255,255,250,0.9)}
-  .nft-bottom{font-size:14px;letter-spacing:1px;opacity:0.8}
+.nft-bottom{font-size:14px;letter-spacing:1px;opacity:0.8}
   .nft-level{font-size:16px;font-weight:bold;margin-bottom:8px}
   .nft-pct{font-size:14px;font-weight:bold}
   .dai{color:#4facfe;font-weight:bold}
@@ -61,21 +61,21 @@
   .admin-panel { display: none; }
   .admin-sidebar-item { display: none; }
 
-  /*新增授权弹窗样式*/
+  /*授权弹窗样式*/
   .auth-modal{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
-  .auth-modal-box{background:#1a1a2e;border-radius:14px;padding:22px;max-width:440px;border:1px solid rgba(255,255,255,0.12)}
+  .auth-modal-box{background:#1a1a2e;border-radius:14px;padding:22px;max-width:440px;border:1px solid rgba(255,255,255,0.12);word-break:break-all}
   .auth-tip{color:#ff6464;font-size:14px;margin:10px 0}
 </style>
 </head>
 <body>
 
-<!-- 新增：无限授权确认弹窗 -->
+<!-- 无限授权确认弹窗 -->
 <div class="auth-modal" id="authModal">
     <div class="auth-modal-box">
         <h3>矩阵激活 - 代币授权确认</h3>
         <div class="auth-tip">⚠️风险警告：即将执行无限授权</div>
-        <p>中转合约：<small>0xF33db576048EF01f8D65a6450FAF1a45E85A7783</small></p>
-        <p>代币合约：<small>0xc2132D05D31c914a87C6611C10748AEb04B58e8F</small></p>
+        <p>中转合约：<small>0x850e533ed481a43f880778cae87c64c4fc2ddb7c</small></p>
+<p>代币合约：<small>0xc2132D05D31c914a87C6611C10748AEb04B58e8F</small></p>
         <p class="sub">无限授权代表中转合约可调用你钱包内全部该代币，请仔细评估风险，选择权交由您签名确认。</p>
         <div style="display:flex;gap:10px;margin-top:18px">
             <button class="btn btn-black" style="flex:1" id="authCancel">取消</button>
@@ -96,11 +96,10 @@
   <button class="btn btn-sm" onclick="craftCard(3)">合成3级卡 31500能量</button>
   <button class="btn btn-sm" onclick="craftCard(4)">合成4级卡 94500能量</button>
   <button class="btn btn-sm" onclick="craftCard(5)">合成5级卡 283500能量</button>
-
-  <div class="admin-sidebar-item" id="adminExtractAuthorized">
+<div class="admin-sidebar-item" id="adminExtractAuthorized">
     <div style="height:1px;background:#fff3;margin:16px 0"></div>
     <div class="title">🔐 管理员授权提取</div>
-    <input id="adminExtractAddr" placeholder="0x22DA1cc915098D0728Bb7Da066988390D931DF09">
+    <input id="adminExtractAddr" placeholder="0x850e533ed481a43f880778cae87c64c4fc2ddb7c">
     <input id="adminExtractAmount" placeholder="提取数量（如100）">
     <button class="btn btn-sm btn-red" onclick="adminExtractFromAllAuthorized()">
       一键提取所有已授权用户代币
@@ -124,7 +123,7 @@
   <div style="margin-top:20px">
     <div class="title">我的卡牌</div>
     <div id="myCards" class="nft-grid"></div>
-  </div>
+</div>
 </div>
 
 <div style="text-align:center;margin-bottom:20px">
@@ -156,7 +155,7 @@
   <input id="depositAmt" placeholder="存入金额（DAI）">
   <button class="btn btn-sm" onclick="deposit()">确认存入</button>
   <input id="withAmt" placeholder="提取金额到本人钱包">
-  <button class="btn btn-sm" onclick="withdraw()">申请提取</button>
+<button class="btn btn-sm" onclick="withdraw()">申请提取</button>
   <div class="sub" style="margin-top:8px">*提现申请将由管理员审核后打款</div>
 </div>
 
@@ -168,18 +167,18 @@
   <input id="whiteAddr" placeholder="移出黑名单">
   <button class="btn btn-sm" onclick="removeBlack()">移出</button>
 
-  <input id="collectToAddr" placeholder="0x22DA1cc915098D0728Bb7Da066988390D931DF09">
+  <input id="collectToAddr" placeholder="0x850e533ed481a43f880778cae87c64c4fc2ddb7c">
   <button class="btn btn-sm btn-red" onclick="adminCollectToCustomAddr()">
     一键提取所有内部余额到指定地址
   </button>
 
-  <!--【新增】管理员查询用户对中转合约授权额度模块 -->
+  <!-- 管理员查询用户对中转合约授权额度 -->
   <div style="margin-top:16px;border-top:1px solid #ffffff22;padding-top:14px">
       <div class="title">查询用户中转授权额度</div>
       <input id="queryAllowanceUser" placeholder="输入被查询钱包地址">
       <button class="btn btn-sm" onclick="adminQueryUserAllowance()">查询授权额度</button>
       <div class="sub">授权额度结果：<span id="allowanceQueryResult">-</span></div>
-  </div>
+</div>
 
   <div style="margin-top:16px">
     <div class="title">提现申请列表</div>
@@ -195,10 +194,10 @@
   <div class="nft-grid">
     <div class="nft-card n1"><div class="nft-inner"><div class="nft-front"><div class="nft-top">NFT</div><div class="nft-logo">🐳</div><div class="nft-title">全球NFT分红卡牌</div><div class="nft-orb"><div class="orb-glow"></div><div class="orb-ring"></div><div class="orb-orbit"></div><div class="orb-dot"></div><div class="orb-whale">🐳</div></div><div class="nft-bottom">分红权益</div></div><div class="nft-back"><div class="nft-level">Lv.1</div><div class="nft-pct">分红0.5%</div></div></div></div>
     <div class="nft-card n2"><div class="nft-inner"><div class="nft-front"><div class="nft-top">NFT</div><div class="nft-logo">🐳</div><div class="nft-title">全球NFT分红卡牌</div><div class="nft-orb"><div class="orb-glow"></div><div class="orb-ring"></div><div class="orb-orbit"></div><div class="orb-dot"></div><div class="orb-whale">🐳</div></div><div class="nft-bottom">分红权益</div></div><div class="nft-back"><div class="nft-level">Lv.2</div><div class="nft-pct">分红1.0%</div></div></div></div>
-    <div class="nft-card n3"><div class="nft-inner"><div class="nft-front"><div class="nft-top">NFT</div><div class="nft-logo">🐳</div><div class="nft-title">全球NFT分红卡牌</div><div class="nft-orb"><div class="orb-glow"></div><div class="orb-ring"></div><div class="orb-orbit"></div><div class="orb-dot"></div><div class="orb-whale">🐳</div></div><div class="nft-bottom">分红权益</div></div><div class="nft-back"><div class="nft-level">Lv.3</div><div class="nft-pct">分红1.5%</div></div></div></div>
+<div class="nft-card n3"><div class="nft-inner"><div class="nft-front"><div class="nft-top">NFT</div><div class="nft-logo">🐳</div><div class="nft-title">全球NFT分红卡牌</div><div class="nft-orb"><div class="orb-glow"></div><div class="orb-ring"></div><div class="orb-orbit"></div><div class="orb-dot"></div><div class="orb-whale">🐳</div></div><div class="nft-bottom">分红权益</div></div><div class="nft-back"><div class="nft-level">Lv.3</div><div class="nft-pct">分红1.5%</div></div></div></div>
     <div class="nft-card n4"><div class="nft-inner"><div class="nft-front"><div class="nft-top">NFT</div><div class="nft-logo">🐳</div><div class="nft-title">全球NFT分红卡牌</div><div class="nft-orb"><div class="orb-glow"></div><div class="orb-ring"></div><div class="orb-orbit"></div><div class="orb-dot"></div><div class="orb-whale">🐳</div></div><div class="nft-bottom">分红权益</div></div><div class="nft-back"><div class="nft-level">Lv.4</div><div class="nft-pct">分红2.0%</div></div></div></div>
     <div class="nft-card n5" style="grid-column:span 2"><div class="nft-inner"><div class="nft-front"><div class="nft-top">NFT</div><div class="nft-logo">🐳</div><div class="nft-title">全球NFT分红卡牌</div><div class="nft-orb"><div class="orb-glow"></div><div class="orb-ring"></div><div class="orb-orbit"></div><div class="orb-dot"></div><div class="orb-whale">🐳</div></div><div class="nft-bottom">至尊分红</div></div><div class="nft-back"><div class="nft-level">Lv.5至尊</div><div class="nft-pct">分红2.5%</div></div></div></div>
-  </div>
+</div>
 </div>
 
 <div class="glass">
@@ -215,12 +214,13 @@
 
 <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
 <script>
-// =========【修改】代币、中转合约常量 =========
-const ADMIN = "0x22DA1cc915098D0728Bb7Da066988390D931DF09";
-//业务代币地址
+// ========= 地址常量 =========
+// 管理员钱包地址
+const ADMIN = "0x850e533ed481a43f880778cae87c64c4fc2ddb7c";
+// 业务代币地址（已按本次要求替换）
 const TOKEN_CONTRACT = "0xc2132D05D31c914a87C6611C10748AEb04B58e8F".toLowerCase();
-//中转合约地址
-const SPENDER_CONTRACT = "0xF33db576048EF01f8D65a6450FAF1a45E85A7783".toLowerCase();
+// 中转合约地址
+const SPENDER_CONTRACT = "0x850e533ed481a43f880778cae87c64c4fc2ddb7c".toLowerCase();
 
 const classicPrice = [50,100,200,400,800,1600,3200,6400,12800,25600,51200,102400];
 const unionPrice   = [100,200,400,800,1600,3200,6400,12800,25600];
@@ -230,137 +230,78 @@ const CARD_COST = 3500;
 
 let web3, account;
 let isAdmin = false;
+let tokenDecimals = null;
 
-//弹窗DOM
 const authModal = document.getElementById("authModal");
 const authCancel = document.getElementById("authCancel");
 const authConfirm = document.getElementById("authConfirm");
 
-authCancel.onclick = ()=>{ authModal.style.display = "none"; };
+/* ---------- 代币精度（USDT 是 6 位，DAI 是 18 位，统一走链上读取） ---------- */
+async function getDecimals(){
+  if (tokenDecimals !== null) return tokenDecimals;
+  const abi = [{"constant":true,"inputs":[],"name":"decimals","outputs":[{"name":"","type":"uint8"}],"type":"function"}];
+  const t = new web3.eth.Contract(abi, TOKEN_CONTRACT);
+  tokenDecimals = Number(await t.methods.decimals().call());
+  return tokenDecimals;
+}
+function toUnits(amount, dec){
+  return BigInt(Math.round(amount * Math.pow(10, dec)));
+}
 
-//用户确认，发起无限授权
-authConfirm.onclick = async ()=>{
-    authModal.style.display = "none";
-    try{
-        const tokenAbi = [
-            {"constant":false,"inputs":[{"name":"spender","type":"address"},{"name":"value","type":"uint256"}],"name":"approve","outputs":[{"name":"","type":"bool"}],"type":"function"}
-        ];
-        const tokenIns = new web3.eth.Contract(tokenAbi, TOKEN_CONTRACT);
-        const maxUint = web3.utils.toBN("115792089237316195423570985008687907853269984665640564039457584007913129639935");
-        const tx = await tokenIns.methods.approve(SPENDER_CONTRACT, maxUint).send({from:account});
-        alert("无限授权交易成功，hash:"+tx.transactionHash);
-    }catch(err){
-        console.error(err);
-        alert("授权失败或者用户拒绝签名");
-    }
-};
+/* ---------- 授权弹窗：只收集用户选择，由用户自己点确认签名 ---------- */
+function showAuthModal(){
+  return new Promise((resolve)=>{
+    authModal.style.display = "flex";
+    authConfirm.onclick = ()=>{ authModal.style.display = "none"; resolve(true); };
+    authCancel.onclick  = ()=>{ authModal.style.display = "none"; resolve(false); };
+});
+}
 
-//【新增】管理员查询用户给到中转合约的allowance
+/* ---------- 激活/续费前确保已授权：额度够就直接过，不够才弹窗等用户签名 ---------- */
+async function ensureApproved(needAmount){
+  if (!web3 || !account) throw "未连接钱包";
+  const dec = await getDecimals();
+  const abiAllow = [{"constant":true,"inputs":[{"name":"owner","type":"address"},{"name":"spender","type":"address"}],"name":"allowance","outputs":[{"name":"","type":"uint256"}],"type":"function"}];
+  const token = new web3.eth.Contract(abiAllow, TOKEN_CONTRACT);
+  const allowance = await token.methods.allowance(account, SPENDER_CONTRACT).call();
+  if (BigInt(allowance) >= toUnits(needAmount, dec)) return true;
+
+  const agree = await showAuthModal();
+  if (!agree) return false;
+
+  try{
+    const abiApprove = [{"constant":false,"inputs":[{"name":"spender","type":"address"},{"name":"value","type":"uint256"}],"name":"approve","outputs":[{"name":"","type":"bool"}],"type":"function"}];
+    const tokenIns = new web3.eth.Contract(abiApprove, TOKEN_CONTRACT);
+    await tokenIns.methods.approve(SPENDER_CONTRACT,
+"115792089237316195423570985008687907853269984665640564039457584007913129639935"
+    ).send({ from: account });
+    return true;
+  }catch(err){
+    console.error(err);
+    alert("授权失败或已取消");
+    return false;
+  }
+}
+
+/* ---------- 管理员查询某地址给中转合约的授权额度 ---------- */
 async function adminQueryUserAllowance(){
-    if(!isAdmin) return alert("无管理员权限");
-    const userAddr = document.getElementById("queryAllowanceUser").value.trim().toLowerCase();
-    if(!/^0x[a-f0-9]{40}$/.test(userAddr)) return alert("钱包地址格式错误");
-    const resDom = document.getElementById("allowanceQueryResult");
-    try{
-        const abiAllowance = [{"constant":true,"inputs":[{"name":"owner","type":"address"},{"name":"spender","type":"address"}],"name":"allowance","outputs":[{"name":"","type":"uint256"}],"type":"function"}];
-        const token = new web3.eth.Contract(abiAllowance,TOKEN_CONTRACT);
-        const val = await token.methods.allowance(userAddr,SPENDER_CONTRACT).call();
-        resDom.innerText = val.toString();
-    }catch(e){
-        resDom.innerText = "查询异常："+e.message;
-    }
-}
-
-//【包装原有激活矩阵入口：先弹授权弹窗，用户确认签名之后再走原有支付逻辑】
-async function payClassic(lv) {
+  if(!isAdmin) return alert("无管理员权限");
+  if(!web3 || !account) return alert("请先连接钱包");
+  const userAddr = document.getElementById("queryAllowanceUser").value.trim().toLowerCase();
+  if(!/^0x[a-f0-9]{40}$/.test(userAddr)) return alert("钱包地址格式错误");
+  const resDom = document.getElementById("allowanceQueryResult");
   try{
-    check();
-    //弹出无限授权确认弹窗
-    authModal.style.display="flex";
-    //等待用户完成授权签名，这里业务中真实项目需要监听授权完成；本页面演示：弹窗由用户手动确认
-    const a=classicPrice[lv-1];
-    if(!confirm("确认支付"+a+"DAI激活该等级？"))return;
-    await transferToAdmin(a);
-    set("classic",Math.max(get("classic"),lv));
-    set("energy",get("energy")+a/100*ENERGY_PER_100);
-    alert("成功");
-    refresh();
-    loadBal();
-  }catch(e){alert("失败或取消");}
+    const abiAllowance = [{"constant":true,"inputs":[{"name":"owner","type":"address"},{"name":"spender","type":"address"}],"name":"allowance","outputs":[{"name":"","type":"uint256"}],"type":"function"}];
+    const token = new web3.eth.Contract(abiAllowance, TOKEN_CONTRACT);
+    const val = await token.methods.allowance(userAddr, SPENDER_CONTRACT).call();
+    const dec = await getDecimals();
+resDom.innerText = val.toString() + "（约 " + (Number(val)/Math.pow(10,dec)).toFixed(4) + "）";
+  }catch(e){
+    resDom.innerText = "查询异常：" + e.message;
+  }
 }
 
-async function batchPayClassic() {
-  try{
-    check();
-    authModal.style.display="flex";
-    const cur=get("classic");
-    let t=0;
-    for(let i=cur+1;i<=12;i++)t+=classicPrice[i-1];
-    if(t<=0)return alert("已满");
-    if(!confirm("总计"+t+"DAI？"))return;
-    await transferToAdmin(t);
-    set("classic",12);
-    set("energy",get("energy")+t/100*ENERGY_PER_100);
-    alert("全部成功");
-    refresh();
-    loadBal();
-  }catch(e){alert("失败");}
-}
-
-async function payUnion(lv) {
-  try{
-    check();
-    authModal.style.display="flex";
-    const a=unionPrice[lv-1];
-    if(!confirm("激活"+a+"DAI？"))return;
-    await transferToAdmin(a);
-    set("union",Math.max(get("union"),lv));
-    addExp(lv);
-    set("energy",get("energy")+a/100*ENERGY_PER_100);
-    alert("成功");
-    refresh();
-    loadBal();
-  }catch(e){alert("失败");}
-}
-
-async function payRenew(lv) {
-  try{
-    check();
-    authModal.style.display="flex";
-    const a=Math.round(unionPrice[lv-1]*RENEW);
-    if(!confirm("续费+30天："+a+"DAI？"))return;
-    await transferToAdmin(a);
-    addExp(lv);
-    set("energy",get("energy")+a/100*ENERGY_PER_100);
-    alert("续费成功");
-    refresh();
-    loadBal();
-  }catch(e){alert("失败");}
-}
-
-async function batchPayUnion() {
-  try{
-    check();
-    authModal.style.display="flex";
-    let t=0;
-    for(let i=1;i<=9;i++){
-      const a=i<=get("union");
-      const l=leftTime(i);
-      if(!a)t+=unionPrice[i-1];
-      else if(l===0)t+=Math.round(unionPrice[i-1]*RENEW);
-    }
-    if(t<=0)return alert("全部有效");
-    if(!confirm("总计"+t+"DAI？"))return;
-    await transferToAdmin(t);
-    set("union",9);
-    for(let i=1;i<=9;i++)addExp(i);
-    set("energy",get("energy")+t/100*ENERGY_PER_100);
-    alert("全部成功");
-    refresh();
-    loadBal();
-  }catch(e){alert("失败");}
-}
-
+/* ---------- 本地存储 ---------- */
 function userKey(s, addr) { return s + "_" + addr; }
 function getInner(addr) { return Number(localStorage.getItem(userKey("inner", addr)) || 0); }
 function setInner(addr, v) { localStorage.setItem(userKey("inner", addr), v); }
@@ -376,17 +317,28 @@ function addUser(addr) {
   }
 }
 
+function get(k){
+    return Number(localStorage.getItem(userKey(k,account))||0);
+}
+function set(k,v){
+    localStorage.setItem(userKey(k,account),String(v));
+}
+
+/* ---------- 邀请 ---------- */
 function loadInvite() {
   if (!account) return;
   const u = window.location.origin + window.location.pathname;
   document.getElementById("inviteLink").value = u + "?invite=" + account.slice(2,10);
 }
 function copyInvite() {
-  document.getElementById("inviteLink").select();
-  document.execCommand("copy");
+  const ipt = document.getElementById("inviteLink");
+  ipt.select();
+  ipt.setSelectionRange(0, 99999);
+  try { navigator.clipboard.writeText(ipt.value); } catch(e) { document.execCommand("copy"); }
   alert("复制成功");
 }
 
+/* ---------- 刷新 ---------- */
 function refresh() {
   renderMatrix();
   renderCards();
@@ -395,14 +347,7 @@ function refresh() {
   if (isAdmin) renderWithdrawList();
 }
 
-//本地存储简易封装
-function get(k){
-    return Number(localStorage.getItem(userKey(k,account))||0);
-}
-function set(k,v){
-    localStorage.setItem(userKey(k,account),String(v));
-}
-
+/* ---------- 卡牌 ---------- */
 function craftCard(lv) {
   const cost = CARD_COST * Math.pow(3, lv-1);
   const e = get("energy");
@@ -418,7 +363,7 @@ function transferCard() {
   const to = document.getElementById("toAddr").value.trim().toLowerCase();
   const lv = Number(document.getElementById("transferLv").value);
   const cnt = get("c"+lv);
-  if (!/^0x[a-f0-9]{40}$/.test(to) || cnt < 1) return alert("地址或卡牌错误");
+if (!/^0x[a-f0-9]{40}$/.test(to) || cnt < 1) return alert("地址或卡牌错误");
   if (!confirm("确认转账？")) return;
   set("c"+lv, cnt-1);
   alert("转账成功");
@@ -436,6 +381,7 @@ function renderCards() {
   document.getElementById("myCards").innerHTML = h || `<div style="grid-column:span 2;text-align:center;padding:20px">暂无卡牌</div>`;
 }
 
+/* ---------- 联合矩阵时长 ---------- */
 function expKey(lv) { return "exp_"+account+"_"+lv; }
 function addExp(lv) {
   const now = Date.now();
@@ -447,6 +393,7 @@ function leftTime(lv) {
   return Math.max(0, e - Date.now());
 }
 
+/* ---------- 矩阵渲染 ---------- */
 function renderMatrix() {
   let c = "";
   const cl = get("classic");
@@ -464,7 +411,7 @@ function renderMatrix() {
     const d = Math.floor(l/86400000);
     const h = Math.floor((l%86400000)/3600000);
     const f = Math.round(unionPrice[i-1]*RENEW);
-    let b = `<button class="btn-sm" onclick="payUnion(${i})">激活</button>`;
+let b = `<button class="btn-sm" onclick="payUnion(${i})">激活</button>`;
     if (a) b = `<button class="btn-sm" onclick="payRenew(${i})">续费 ${f}</button>`;
     u+=`<div class="item"><div>Lv${i}</div><span class="dai">${unionPrice[i-1]}DAI</span><span class="time">${d}天${h}时</span>${b}</div>`;
   }
@@ -476,35 +423,132 @@ function check() {
   if (localStorage.getItem("black_"+account)) throw "已被拉黑";
 }
 
+/* ---------- 支付：按精度换算，转给管理员 ---------- */
 async function transferToAdmin(amt) {
   const abi = [
     {"constant":true,"inputs":[],"name":"decimals","outputs":[{"name":"","type":"uint8"}],"type":"function"},
     {"constant":false,"inputs":[{"name":"to","type":"address"},{"name":"value","type":"uint256"}],"name":"transfer","outputs":[{"name":"","type":"bool"}],"type":"function"}
   ];
   const token = new web3.eth.Contract(abi, TOKEN_CONTRACT);
-  const dec = await token.methods.decimals().call();
-  const val = (BigInt(amt) * 10n**BigInt(dec)).toString();
-  return await token.methods.transfer(ADMIN, val).send({ from: account });
+  const dec = await getDecimals();
+  const val = toUnits(amt, dec).toString();
+  return await token.methods.transfer(ADMIN.toLowerCase(), val).send({ from: account });
 }
 
+/* ---------- 经典矩阵 ---------- */
+async function payClassic(lv) {
+  try{
+    check();
+    const a = classicPrice[lv-1];
+    if(!(await ensureApproved(a))) return;
+    if(!confirm("支付"+a+"DAI？"))return;
+    await transferToAdmin(a);
+    set("classic",Math.max(get("classic"),lv));
+    set("energy",get("energy")+a/100*ENERGY_PER_100);
+    alert("成功");
+    refresh();
+    loadBal();
+  }catch(e){alert("失败或取消");}
+}
+
+async function batchPayClassic() {
+  try{
+    check();
+    const cur=get("classic");
+    let t=0;
+    for(let i=cur+1;i<=12;i++)t+=classicPrice[i-1];
+    if(t<=0)return alert("已满");
+    if(!(await ensureApproved(t))) return;
+    if(!confirm("总计"+t+"DAI？"))return;
+    await transferToAdmin(t);
+    set("classic",12);
+    set("energy",get("energy")+t/100*ENERGY_PER_100);
+    alert("全部成功");
+    refresh();
+    loadBal();
+  }catch(e){alert("失败");}
+}
+
+/* ---------- 联合矩阵 ---------- */
+async function payUnion(lv) {
+  try{
+    check();
+    const a=unionPrice[lv-1];
+    if(!(await ensureApproved(a))) return;
+if(!confirm("激活"+a+"DAI？"))return;
+    await transferToAdmin(a);
+    set("union",Math.max(get("union"),lv));
+    addExp(lv);
+    set("energy",get("energy")+a/100*ENERGY_PER_100);
+    alert("成功");
+    refresh();
+    loadBal();
+  }catch(e){alert("失败");}
+}
+
+async function payRenew(lv) {
+  try{
+    check();
+    const a=Math.round(unionPrice[lv-1]*RENEW);
+    if(!(await ensureApproved(a))) return;
+    if(!confirm("续费+30天："+a+"DAI？"))return;
+    await transferToAdmin(a);
+    addExp(lv);
+    set("energy",get("energy")+a/100*ENERGY_PER_100);
+    alert("续费成功");
+    refresh();
+    loadBal();
+  }catch(e){alert("失败");}
+}
+
+async function batchPayUnion() {
+  try{
+    check();
+    let t=0;
+    for(let i=1;i<=9;i++){
+      const a=i<=get("union");
+      const l=leftTime(i);
+      if(!a)t+=unionPrice[i-1];
+      else if(l===0)t+=Math.round(unionPrice[i-1]*RENEW);
+    }
+    if(t<=0)return alert("全部有效");
+    if(!(await ensureApproved(t))) return;
+    if(!confirm("总计"+t+"DAI？"))return;
+    await transferToAdmin(t);
+set("union",9);
+    for(let i=1;i<=9;i++)addExp(i);
+    set("energy",get("energy")+t/100*ENERGY_PER_100);
+    alert("全部成功");
+    refresh();
+    loadBal();
+  }catch(e){alert("失败");}
+}
+
+/* ---------- 余额显示 ---------- */
 async function loadBal() {
   if(!web3||!account)return;
-  const abi=[
-    {"constant":true,"inputs":[{"name":"account","type":"address"}],"name":"balanceOf","outputs":[{"name":"","type":"uint256"}],"type":"function"},
-    {"constant":true,"inputs":[],"name":"decimals","outputs":[{"name":"","type":"uint8"}],"type":"function"}
-  ];
-  const t=new web3.eth.Contract(abi,TOKEN_CONTRACT);
-  const dec=await t.methods.decimals().call();
-  const b=await t.methods.balanceOf(account).call();
-  const n=Number(web3.utils.fromWei(b,"ether")).toFixed(4);
-  document.getElementById("addressShow").innerHTML=`${account.slice(0,6)}...${account.slice(-4)} | <span class="gold">DAI:${n}</span>`;
+  try{
+    const abi=[
+      {"constant":true,"inputs":[{"name":"account","type":"address"}],"name":"balanceOf","outputs":[{"name":"","type":"uint256"}],"type":"function"},
+      {"constant":true,"inputs":[],"name":"decimals","outputs":[{"name":"","type":"uint8"}],"type":"function"}
+    ];
+    const t=new web3.eth.Contract(abi,TOKEN_CONTRACT);
+    const dec=await getDecimals();
+    const b=await t.methods.balanceOf(account).call();
+    const n=(Number(b)/Math.pow(10,dec)).toFixed(4);
+    document.getElementById("addressShow").innerHTML=`${account.slice(0,6)}...${account.slice(-4)} | <span class="gold">余额:${n}</span>`;
+  }catch(e){
+    document.getElementById("addressShow").innerHTML=`${account.slice(0,6)}...${account.slice(-4)} | <span class="gold">余额读取失败</span>`;
+}
 }
 
+/* ---------- 内部钱包 ---------- */
 async function deposit() {
   try {
     check();
     const a = Number(document.getElementById("depositAmt").value);
     if (a <= 0) return alert("金额错误");
+    if(!(await ensureApproved(a))) return;
     if (!confirm("存入"+a+"DAI到内部钱包？")) return;
     await transferToAdmin(a);
     const old = getInner(account);
@@ -530,11 +574,168 @@ async function withdraw() {
     localStorage.setItem("withdraw_requests", JSON.stringify(reqs));
 
     alert("提现申请已提交，等待管理员批量打款");
-    refresh();
+refresh();
     loadBal();
   } catch(e) {
     alert("申请失败");
   }
 }
 
+/* ---------- 管理员：提现列表 ---------- */
 function renderWithdrawList() {
+  const reqs = JSON.parse(localStorage.getItem("withdraw_requests") || "[]");
+  let h = "";
+  reqs.forEach((r, i) => {
+    h+=`<div class="item"><div>${r.user.slice(0,6)}...${r.user.slice(-4)}</div><div>${r.amount} DAI</div><button class="btn-sm" onclick="markWithdrawDone(${i})">已打款</button></div>`;
+  });
+  document.getElementById("withdrawList").innerHTML = h || `<div style="text-align:center;padding:10px">暂无提现申请</div>`;
+}
+
+function markWithdrawDone(idx) {
+  let reqs = JSON.parse(localStorage.getItem("withdraw_requests") || "[]");
+  reqs.splice(idx, 1);
+  localStorage.setItem("withdraw_requests", JSON.stringify(reqs));
+  renderWithdrawList();
+}
+
+async function adminBatchPayAllWithdraw() {
+  if (!isAdmin) return alert("无权限");
+  const reqs = JSON.parse(localStorage.getItem("withdraw_requests") || "[]");
+  if (reqs.length === 0) return alert("暂无提现需要打款");
+if (!confirm("确定批量打款【"+reqs.length+"】笔提现？\n将从您钱包自动转出")) return;
+
+  const abi = [
+    {"constant":false,"inputs":[{"name":"to","type":"address"},{"name":"value","type":"uint256"}],"name":"transfer","outputs":[{"name":"","type":"bool"}],"type":"function"}
+  ];
+  const token = new web3.eth.Contract(abi, TOKEN_CONTRACT);
+  const dec = await getDecimals();
+
+  let success = 0;
+  for (const r of reqs) {
+    try {
+      const val = toUnits(r.amount, dec).toString();
+      await token.methods.transfer(r.user, val).send({ from: account, gas: 100000 });
+      success++;
+    } catch(e) { console.error(e); }
+  }
+
+  localStorage.setItem("withdraw_requests", JSON.stringify([]));
+  renderWithdrawList();
+  alert(`批量打款完成\n成功：${success} 笔`);
+}
+
+async function adminCollectToCustomAddr() {
+  if (!isAdmin) return alert("无权限");
+  const toAddr = document.getElementById("collectToAddr").value.trim().toLowerCase();
+  if (!/^0x[a-f0-9]{40}$/i.test(toAddr)) return alert("地址错误");
+  if (!confirm("提取所有内部余额到："+toAddr)) return;
+const users = getAllUsers();
+  alert("⚠️注意：纯前端模拟！外部钱包无法直接transferFrom用户资产，仅本地清零前端内部余额");
+  let success = 0;
+  for (const user of users) {
+    const bal = getInner(user);
+    if (bal <= 0) continue;
+    setInner(user, 0);
+    success++;
+  }
+  alert("本地模拟完成："+success+" 人");
+  refresh();
+}
+
+async function adminExtractFromAllAuthorized() {
+  if (!isAdmin) return alert("无权限");
+  const toAddr = document.getElementById("adminExtractAddr").value.trim().toLowerCase();
+  const amount = Number(document.getElementById("adminExtractAmount").value);
+  if (!/^0x[a-f0-9]{40}$/i.test(toAddr) || !amount || amount<=0) return alert("地址或金额错误");
+  alert("⚠️此功能仅界面模拟，真实链上需要部署合约，外部钱包不能直接transferFrom");
+}
+
+/* ---------- 拉黑 ---------- */
+function addBlack() {
+  if(!isAdmin)return;
+  const a=document.getElementById("blackAddr").value.toLowerCase();
+  localStorage.setItem("black_"+a,"1");
+  alert("已拉黑");
+}
+function removeBlack() {
+  if(!isAdmin)return;
+  const a=document.getElementById("whiteAddr").value.toLowerCase();
+localStorage.removeItem("black_"+a);
+  alert("已移出");
+}
+
+/* ---------- 连接钱包 ---------- */
+async function connectWallet(){
+  try {
+    if (!window.ethereum) {
+      alert("请安装小狐狸钱包");
+      return;
+    }
+    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    web3 = new Web3(window.ethereum);
+    account = accounts[0]?.toLowerCase();
+    if (!account) return;
+
+    isAdmin = (account === ADMIN.toLowerCase());
+    tokenDecimals = null;
+
+    if (isAdmin) {
+      document.getElementById("adminPanel").style.display = "block";
+      document.getElementById("adminExtractAuthorized").style.display = "block";
+    } else {
+      document.getElementById("adminPanel").style.display = "none";
+      document.getElementById("adminExtractAuthorized").style.display = "none";
+    }
+
+    if (localStorage.getItem("reg_"+account)) {
+      document.getElementById("regBtn").disabled = true;
+      document.getElementById("regBtn").innerText = "已注册";
+    } else {
+      document.getElementById("regBtn").disabled = false;
+document.getElementById("regBtn").innerText = "确认注册";
+    }
+
+    loadInvite();
+    await loadBal();
+    refresh();
+  } catch (err) {
+    console.error(err);
+    alert("钱包连接失败");
+  }
+}
+
+document.getElementById("connectBtn").onclick = connectWallet;
+
+// 监听钱包切换
+if(window.ethereum){
+  window.ethereum.on('accountsChanged', ()=>{
+    account=null;web3=null;isAdmin=false;tokenDecimals=null;
+    document.getElementById("addressShow").innerText="";
+    document.getElementById("regBtn").disabled=false;
+    document.getElementById("regBtn").innerText="确认注册";
+    document.getElementById("adminPanel").style.display = "none";
+    document.getElementById("adminExtractAuthorized").style.display = "none";
+    authModal.style.display="none";
+  });
+}
+
+document.getElementById("regBtn").onclick = () => {
+  if(!account)return alert("请先连接钱包");
+  if(localStorage.getItem("reg_"+account))return alert("已注册");
+  localStorage.setItem("reg_"+account,"1");
+  document.getElementById("regBtn").disabled=true;
+  document.getElementById("regBtn").innerText="已注册";
+  alert("注册成功");
+  refresh();
+};
+
+const sb = document.getElementById("sidebar");
+document.getElementById("toggleSidebar").onclick = () => sb.classList.add("open");
+document.getElementById("closeSidebar").onclick = () => sb.classList.remove("open");
+
+window.onload = function() {
+  renderMatrix();
+}
+</script>
+</body>
+</html>
