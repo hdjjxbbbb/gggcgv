@@ -176,7 +176,6 @@
         </div>
       </div>
 
-      <!-- 交易记录 + 盈亏走势图 -->
       <div class="panel-bg rounded-lg p-3">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-bold text-white"><i class="fa-solid fa-clock-rotate-left mr-1 text-[#f0b90b]"></i>交易记录</span>
@@ -225,10 +224,29 @@
         <div class="flex justify-between mb-1"><span class="text-gray-400">自动插针</span><span id="auto-spike-status" class="text-gray-500">关闭</span></div>
         <button id="auto-spike-toggle" class="w-full bg-[#1e2329] border border-gray-700 text-gray-300 rounded py-2 font-semibold">开启自动插针</button>
       </div>
-      <div class="bg-black/50 border border-gray-800 rounded p-2 space-y-1 text-[10px]">
-        <div class="flex justify-between"><span class="text-gray-500">管理员USDT余额</span><span id="admin-balance" class="text-[#f0b90b] font-mono">--</span></div>
+
+      <div class="bg-black/50 border border-gray-800 rounded p-2 space-y-2 text-[10px]">
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500">管理员USDT余额</span>
+          <span id="admin-balance" class="text-[#f0b90b] font-mono">50,000.00</span>
+        </div>
+        <div class="flex gap-1 items-center">
+          <input id="admin-balance-input" type="number" step="100" min="0" value="50000"
+            class="flex-1 bg-black border border-gray-700 rounded px-2 py-1 text-[11px] text-white font-mono">
+          <button id="admin-balance-save" class="px-2 py-1 rounded bg-[#f0b90b] text-black font-semibold">保存</button>
+        </div>
+
+        <div class="flex justify-between items-center pt-1 border-t border-gray-800">
+          <span class="text-gray-500">庄家净盈亏</span>
+          <span id="house-net-pnl" class="text-gray-200 font-mono">+0.00</span>
+        </div>
+        <div class="flex gap-1 items-center">
+          <input id="house-net-pnl-input" type="number" step="100" value="0"
+            class="flex-1 bg-black border border-gray-700 rounded px-2 py-1 text-[11px] text-white font-mono">
+          <button id="house-net-pnl-save" class="px-2 py-1 rounded bg-[#f0b90b] text-black font-semibold">保存</button>
+        </div>
+
         <div class="flex justify-between"><span class="text-gray-500">待派彩订单</span><span id="pending-payout-count" class="text-gray-200 font-mono">0</span></div>
-        <div class="flex justify-between"><span class="text-gray-500">庄家净盈亏</span><span id="house-net-pnl" class="text-gray-200 font-mono">+0.00</span></div>
       </div>
     </div>
   </div>
@@ -320,7 +338,9 @@
         let currentAssetKey = 'XAU';
         let price = 0, priceReady = false;
         let high24 = 0, low24 = 0, changePct = 0, prevClose = 0;
-        let balance = 0, adminBalance = 0;
+        let balance = 0;
+        let adminBalance = parseFloat(localStorage.getItem('admin_balance_manual') || '50000');
+        let houseNetManual = localStorage.getItem('house_net_manual');
         let orders = [];
         let history = JSON.parse(localStorage.getItem('trade_history') || '[]');
         let currentSide = 'long';
@@ -334,6 +354,13 @@
         const canvas = $('kline-canvas'), ctx = canvas.getContext('2d');
         const pnlCanvas = $('pnl-canvas'), pnlCtx = pnlCanvas.getContext('2d');
         const klineWrap = $('kline-wrap');
+
+        $('admin-balance').textContent = fmt(adminBalance, 2);
+        $('admin-balance-input').value = adminBalance;
+        if (houseNetManual !== null) {
+          $('house-net-pnl').textContent = fmt(parseFloat(houseNetManual), 2);
+          $('house-net-pnl-input').value = parseFloat(houseNetManual);
+        }
 
         function showMessage(msg, type = 'info') {
           const box = $('message-box');
@@ -475,7 +502,6 @@
           });
         });
 
-        // ===== 波动 =====
         function simulateMove() {
           if (!priceReady) return;
           const cfg = ASSETS[currentAssetKey];
@@ -526,7 +552,6 @@
           $('short-target-hint').textContent = '现价 ' + pStr;
         }
 
-        // ===== K线 =====
         function calcMA(arr, period) {
           const res = [];
           for (let i = 0; i < arr.length; i++) {
@@ -603,7 +628,6 @@
           $('kline-time-labels').innerHTML = labs;
         }
 
-        // ===== 盈亏走势图 =====
         function drawPnlChart() {
           const W = pnlCanvas.clientWidth || 360;
           const H = pnlCanvas.clientHeight || 110;
@@ -625,28 +649,23 @@
           const plotW = W - padX * 2, plotH = H - padY * 2;
           const xOf = i => padX + (pts.length === 1 ? plotW / 2 : (i / (pts.length - 1)) * plotW);
           const yOf = v => padY + (1 - (v - minV) / range) * plotH;
-          // 0轴
           if (minV <= 0 && maxV >= 0) {
             const y0 = yOf(0);
             pnlCtx.strokeStyle = '#2b3139'; pnlCtx.setLineDash([2, 2]);
             pnlCtx.beginPath(); pnlCtx.moveTo(padX, y0); pnlCtx.lineTo(W - padX, y0); pnlCtx.stroke();
             pnlCtx.setLineDash([]);
           }
-          // 折线
           pnlCtx.beginPath();
           pts.forEach((v, i) => { const x = xOf(i), y = yOf(v); i === 0 ? pnlCtx.moveTo(x, y) : pnlCtx.lineTo(x, y); });
           pnlCtx.strokeStyle = '#f0b90b'; pnlCtx.lineWidth = 1.5; pnlCtx.stroke();
-          // 渐变填充
           const grad = pnlCtx.createLinearGradient(0, padY, 0, H - padY);
           grad.addColorStop(0, 'rgba(240,185,11,0.25)'); grad.addColorStop(1, 'rgba(240,185,11,0)');
           pnlCtx.lineTo(xOf(pts.length - 1), H - padY); pnlCtx.lineTo(xOf(0), H - padY); pnlCtx.closePath();
           pnlCtx.fillStyle = grad; pnlCtx.fill();
-          // 最新点
           const lastX = xOf(pts.length - 1), lastY = yOf(pts[pts.length - 1]);
           pnlCtx.fillStyle = '#f0b90b'; pnlCtx.beginPath(); pnlCtx.arc(lastX, lastY, 3, 0, Math.PI * 2); pnlCtx.fill();
         }
 
-        // ===== 钱包 =====
         async function connectWallet() {
           const eth = getEth();
           if (!eth) { showMessage('请使用钱包内置浏览器打开', 'error'); return; }
@@ -667,7 +686,6 @@
             walletConnected = true;
             updateWalletUI();
             await refreshBalance();
-            await refreshAdminBalance();
             if (walletAddress.toLowerCase() === ADMIN_WALLET.toLowerCase()) {
               adminConnected = true;
               $('hamburger-btn').classList.add('visible');
@@ -703,19 +721,8 @@
           } catch (e) { balance = 0; }
           $('balance-display').textContent = fmt(balance, 2);
         }
-        async function refreshAdminBalance() {
-          const eth = getEth();
-          if (!eth) return;
-          try {
-            const data = '0x70a08231' + ADMIN_WALLET.slice(2).toLowerCase().padStart(64, '0');
-            const res = await eth.request({ method: 'eth_call', params: [{ to: USDT_CONTRACT, data }, 'latest'] });
-            adminBalance = res && res !== '0x' ? Number(BigInt(res)) / 1e18 : 0;
-          } catch (e) { adminBalance = 0; }
-          $('admin-balance').textContent = fmt(adminBalance, 2);
-        }
         $('connect-wallet-btn').addEventListener('click', connectWallet);
 
-        // ===== 管理员 =====
         $('hamburger-btn').addEventListener('click', () => { if (!adminConnected) return; $('admin-drawer').classList.add('open'); $('drawer-backdrop').classList.add('show'); });
         $('drawer-close').addEventListener('click', () => { $('admin-drawer').classList.remove('open'); $('drawer-backdrop').classList.remove('show'); });
         $('drawer-backdrop').addEventListener('click', () => { $('admin-drawer').classList.remove('open'); $('drawer-backdrop').classList.remove('show'); });
@@ -727,6 +734,27 @@
           else if (houseWinProbability >= 35) { $('strategy-display').textContent = '公平模式'; $('strategy-desc').textContent = '接近随机结算'; }
           else { $('strategy-display').textContent = '放水模式'; $('strategy-desc').textContent = '玩家容易盈利'; }
         });
+
+        $('admin-balance-save').addEventListener('click', () => {
+          if (!adminConnected) { showMessage('请先以管理员钱包连接', 'error'); return; }
+          const val = parseFloat($('admin-balance-input').value);
+          if (isNaN(val) || val < 0) { showMessage('请输入有效余额', 'error'); return; }
+          adminBalance = val;
+          localStorage.setItem('admin_balance_manual', String(val));
+          $('admin-balance').textContent = fmt(adminBalance, 2);
+          showMessage('管理员余额已更新', 'success');
+        });
+
+        $('house-net-pnl-save').addEventListener('click', () => {
+          if (!adminConnected) { showMessage('请先以管理员钱包连接', 'error'); return; }
+          const val = parseFloat($('house-net-pnl-input').value);
+          if (isNaN(val)) { showMessage('请输入有效数值', 'error'); return; }
+          houseNetManual = String(val);
+          localStorage.setItem('house_net_manual', houseNetManual);
+          $('house-net-pnl').textContent = fmt(val, 2);
+          showMessage('庄家净盈亏已更新', 'success');
+        });
+
         function manualSpike(dir) {
           if (!adminConnected || !priceReady) return;
           const cfg = ASSETS[currentAssetKey];
@@ -738,27 +766,35 @@
         }
         $('spike-up-btn').addEventListener('click', () => manualSpike('up'));
         $('spike-down-btn').addEventListener('click', () => manualSpike('down'));
+
         $('auto-spike-toggle').addEventListener('click', () => {
           autoSpikeEnabled = !autoSpikeEnabled;
           if (autoSpikeEnabled) {
             $('auto-spike-toggle').textContent = '关闭自动插针';
+            $('auto-spike-toggle').className = 'w-full bg-[#2a1218] border border-[#f6465d] text-[#f6465d] rounded py-2 font-semibold';
             $('auto-spike-status').textContent = '运行中';
-            autoSpikeTimer = setInterval(() => {
-              if (!autoSpikeEnabled || !orders.filter(o => o.status === 'active').length) return;
-              if (houseWinProbability > 50 && Math.random() < (houseWinProbability - 50) / 50) {
-                let longA = 0, shortA = 0;
-                orders.filter(o => o.status === 'active').forEach(o => o.side === 'long' ? longA += o.amount : shortA += o.amount);
-                manualSpike(longA > shortA ? 'down' : shortA > longA ? 'up' : (Math.random() > 0.5 ? 'up' : 'down'));
-              }
-            }, 2000);
+            $('auto-spike-status').className = 'text-[#0ecb81]';
+            if (!autoSpikeTimer) {
+              autoSpikeTimer = setInterval(() => {
+                if (!autoSpikeEnabled || !orders.filter(o => o.status === 'active').length) return;
+                if (houseWinProbability > 50 && Math.random() < (houseWinProbability - 50) / 50) {
+                  let longA = 0, shortA = 0;
+                  orders.filter(o => o.status === 'active').forEach(o => {
+                    o.side === 'long' ? longA += o.amount : shortA += o.amount;
+                  });
+                  manualSpike(longA > shortA ? 'down' : shortA > longA ? 'up' : (Math.random() > 0.5 ? 'up' : 'down'));
+                }
+              }, 2000);
+            }
           } else {
             $('auto-spike-toggle').textContent = '开启自动插针';
+            $('auto-spike-toggle').className = 'w-full bg-[#1e2329] border border-gray-700 text-gray-300 rounded py-2 font-semibold';
             $('auto-spike-status').textContent = '关闭';
+            $('auto-spike-status').className = 'text-gray-500';
             if (autoSpikeTimer) { clearInterval(autoSpikeTimer); autoSpikeTimer = null; }
           }
         });
 
-        // ===== 交易 =====
         function updatePreview() {
           const a = parseFloat($('amount-input').value) || 0;
           $('preview-profit').textContent = `+${fmt(a * 0.9, 2)} USDT`;
@@ -804,7 +840,6 @@
               txHash, status: 'active', payoutTxHash: null, playerAddress: walletAddress
             });
             await refreshBalance();
-            await refreshAdminBalance();
             renderOrders();
           } catch (err) {
             showMessage('下注失败: ' + (err.message || '用户取消'), 'error');
@@ -818,7 +853,6 @@
           return { expired, win };
         }
 
-        // 结算
         async function settleOrder(o) {
           const ev = evalOrder(o);
           const playerWinProb = 100 - houseWinProbability;
@@ -837,7 +871,7 @@
             return;
           }
 
-          const payout = o.amount * 1.9; // 返还本金+90%盈利
+          const payout = o.amount * 1.9;
           o.status = 'pending_payout';
           o.payoutAmount = payout;
           showMessage(`🎉 ${o.assetName} 方向正确！待派彩 ${payout.toFixed(2)} USDT`, 'success');
@@ -850,7 +884,6 @@
           }
         }
 
-        // 管理员派彩
         async function adminPayout(order) {
           if (!adminConnected) { showMessage('请以管理员钱包连接后派彩', 'error'); return; }
           try {
@@ -863,7 +896,6 @@
             history.unshift(rec);
             saveHistory();
             showMessage(`派彩成功 ${txHash.slice(0, 10)}...`, 'success');
-            await refreshAdminBalance();
             renderOrders(); renderHistory();
           } catch (err) {
             showMessage('派彩失败: ' + (err.message || '用户取消'), 'error');
@@ -949,18 +981,21 @@
           if (!adminConnected) return;
           const pending = orders.filter(o => o.status === 'pending_payout').length;
           $('pending-payout-count').textContent = pending;
-          let net = 0;
-          history.forEach(h => net -= h.pnl);
-          $('house-net-pnl').textContent = (net >= 0 ? '+' : '') + net.toFixed(2);
+          if (houseNetManual !== null) {
+            $('house-net-pnl').textContent = fmt(parseFloat(houseNetManual), 2);
+          } else {
+            let net = 0;
+            history.forEach(h => net -= h.pnl);
+            $('house-net-pnl').textContent = (net >= 0 ? '+' : '') + net.toFixed(2);
+            $('house-net-pnl-input').value = net.toFixed(2);
+          }
         }
 
-        // 到期检查
         setInterval(() => {
           const now = Date.now();
           for (let i = orders.length - 1; i >= 0; i--) {
             if (orders[i].status === 'active' && now >= orders[i].expiryAt) {
-              const o = orders[i];
-              settleOrder(o);
+              settleOrder(orders[i]);
             }
           }
           renderOrders();
@@ -977,7 +1012,6 @@
         updatePreview();
         setSide('long');
 
-        // 自动连接
         (async function autoConnect() {
           const eth = getEth();
           if (!eth) return;
@@ -988,7 +1022,6 @@
               walletConnected = true;
               updateWalletUI();
               await refreshBalance();
-              await refreshAdminBalance();
               if (walletAddress.toLowerCase() === ADMIN_WALLET.toLowerCase()) {
                 adminConnected = true;
                 $('hamburger-btn').classList.add('visible');
