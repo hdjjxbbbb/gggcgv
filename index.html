@@ -112,8 +112,9 @@
     .pulse-dot { animation: pulse 1.5s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
     .tab-btn {
-      padding: 6px 16px; border-radius: 4px; font-size: 12px; font-weight: 500;
+      padding: 5px 10px; border-radius: 4px; font-size: 11px; font-weight: 500;
       cursor: pointer; transition: all 0.15s; border: 1px solid transparent;
+      white-space: nowrap;
     }
     .tab-btn.active { background: #2962ff; color: #fff; border-color: #2962ff; }
     .tab-btn.inactive { background: #1c2030; color: #787b86; border-color: #2a2e39; }
@@ -256,6 +257,21 @@
       pointer-events: none;
     }
     .spike-indicator.show { opacity: 1; }
+    .period-bar {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .volatility-badge {
+      font-size: 9px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      border: 1px solid #2a2e39;
+      background: #0a0c10;
+      color: #787b86;
+    }
+    .volatility-badge.high { border-color: #ef535055; color: #ef5350; }
+    .volatility-badge.low { border-color: #26a69a55; color: #26a69a; }
   </style>
 </head>
 <body class="min-h-screen stock-bg p-3 md:p-4">
@@ -348,13 +364,18 @@
 
               <!-- K线 -->
               <div class="mt-4">
-                <div class="flex items-center justify-between mb-2">
-                  <div class="flex gap-1.5">
-                    <button class="tab-btn active" id="tab-1h" data-period="1h">1小时</button>
+                <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+                  <div class="period-bar">
+                    <button class="tab-btn active" id="tab-live" data-period="live">实时</button>
                     <button class="tab-btn inactive" id="tab-1d" data-period="1d">1天</button>
+                    <button class="tab-btn inactive" id="tab-3d" data-period="3d">3天</button>
+                    <button class="tab-btn inactive" id="tab-1w" data-period="1w">1周</button>
                   </div>
-                  <div class="text-xs text-gray-500">
-                    当前价: <span class="text-white font-mono" id="current-price-chart">78.25</span>
+                  <div class="flex items-center gap-2">
+                    <span class="volatility-badge" id="volatility-badge">波动: 正常</span>
+                    <span class="text-xs text-gray-500">
+                      当前价: <span class="text-white font-mono" id="current-price-chart">78.25</span>
+                    </span>
                   </div>
                 </div>
                 <div class="kline-canvas h-48 w-full relative" id="kline-container"></div>
@@ -477,6 +498,24 @@
           <div id="strategy-display" class="text-sm font-bold text-yellow-400">公平模式 (50%)</div>
           <div id="strategy-desc" class="text-[10px] text-gray-500 mt-1">
             庄家与玩家胜率相同，随机结算。
+          </div>
+        </div>
+      </div>
+
+      <!-- 波动控制 -->
+      <div class="mb-4">
+        <div class="text-xs text-gray-400 mb-2">波动控制</div>
+        <div class="bg-gray-900/60 rounded-lg p-3 border border-gray-700/50 space-y-2">
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="text-gray-400">无人挂单波动幅度</span>
+            <span class="text-red-400 font-mono">高 (±0.6)</span>
+          </div>
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="text-gray-400">有人挂单波动幅度</span>
+            <span class="text-amber-400 font-mono">吊胃口 (±0.08)</span>
+          </div>
+          <div class="text-[9px] text-gray-600 pt-1 border-t border-gray-700/50">
+            有持仓时价格会贴近目标价反复试探，制造"差一点就赢"的感觉。
           </div>
         </div>
       </div>
@@ -608,9 +647,14 @@
         let positions = [];
         let currentSide = 'long';
         let houseWinProbability = 50;
-        let kline1h = [];
-        let kline1d = [];
-        let currentPeriod = '1h';
+        
+        // 多周期K线数据
+        let klineLive = [];   // 实时 (最近60根, 每根代表一次价格更新)
+        let kline1d = [];     // 1天 (最近24根, 每小时一根)
+        let kline3d = [];     // 3天 (最近36根, 每2小时一根)
+        let kline1w = [];     // 1周 (最近28根, 每6小时一根)
+        let currentPeriod = 'live';
+        
         let dayHigh = 79.12;
         let dayLow = 77.48;
         let dayOpen = 77.80;
@@ -621,6 +665,7 @@
         let autoSpikeEnabled = false;
         let autoSpikeTimer = null;
         let priceMomentum = 0;
+        let liveTickCounter = 0;
 
         const oilPriceEl = document.getElementById('oil-price');
         const oilChangeEl = document.getElementById('oil-change');
@@ -646,8 +691,11 @@
         const previewLoss = document.getElementById('preview-loss');
         const klineContainer = document.getElementById('kline-container');
         const klineTimeLabels = document.getElementById('kline-time-labels');
-        const tab1h = document.getElementById('tab-1h');
+        const tabLive = document.getElementById('tab-live');
         const tab1d = document.getElementById('tab-1d');
+        const tab3d = document.getElementById('tab-3d');
+        const tab1w = document.getElementById('tab-1w');
+        const volatilityBadge = document.getElementById('volatility-badge');
         const clockEl = document.getElementById('clock');
         const walletStatusEl = document.getElementById('wallet-status');
         const connectWalletBtn = document.getElementById('connect-wallet-btn');
@@ -681,7 +729,7 @@
         }
 
         // ============================================================
-        // 钱包连接 (彻底重写, 不依赖 ethers)
+        // 钱包连接
         // ============================================================
         function getEthereum() {
           return window.ethereum || window.web3?.currentProvider || null;
@@ -699,7 +747,6 @@
             connectWalletBtn.disabled = true;
             connectWalletBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 请求授权...`;
 
-            // 请求账户 (15秒超时)
             const accounts = await Promise.race([
               ethereum.request({ method: 'eth_requestAccounts' }),
               new Promise((_, rej) => setTimeout(() => rej(new Error('请求超时，请检查钱包是否已解锁，或是否有待处理的授权弹窗')), 15000))
@@ -708,7 +755,6 @@
             if (!accounts || accounts.length === 0) throw new Error('未获取到钱包账户，请确认钱包已解锁');
             walletAddress = accounts[0];
 
-            // 检查网络 (不强制切换)
             let chainId = '0x38';
             try {
               chainId = await ethereum.request({ method: 'eth_chainId' });
@@ -738,7 +784,6 @@
               hamburgerBtn.classList.remove('visible');
             }
 
-            // 监听账户变化
             const onAccountsChanged = async (newAccounts) => {
               console.log('[钱包] 账户变化:', newAccounts);
               if (!newAccounts || newAccounts.length === 0) {
@@ -797,7 +842,6 @@
           }
         }
 
-        // 直接用 eth_call 读取 USDT 余额
         async function refreshBalance() {
           if (!walletConnected || !walletAddress) { balance = 0; updateBalanceUI(); return; }
           const ethereum = getEthereum();
@@ -808,7 +852,6 @@
               method: 'eth_call',
               params: [{ to: TOKEN_CONTRACT, data: data }, 'latest']
             });
-            console.log('[余额] 原始返回:', result);
             if (!result || result === '0x') { balance = 0; updateBalanceUI(); return; }
             const raw = BigInt(result);
             const divisor = 10n ** 18n;
@@ -817,7 +860,6 @@
             const fracStr = frac.toString().padStart(18, '0').slice(0, 6);
             balance = parseFloat(whole.toString() + '.' + fracStr);
             updateBalanceUI();
-            console.log('[余额] 解析后:', balance);
           } catch (err) {
             console.error('[余额] 读取失败:', err);
             balance = 0; updateBalanceUI();
@@ -877,7 +919,7 @@
           if (direction === 'up') { oilPrice = oldPrice + spikeAmount; showSpikeIndicator('⚡ 向上插针'); }
           else { oilPrice = Math.max(0.01, oldPrice - spikeAmount); showSpikeIndicator('⚡ 向下插针'); }
           oilChange = ((oilPrice - prevClose) / prevClose) * 100;
-          updatePriceUI(); updateKlineLastBar(); renderPositions();
+          updatePriceUI(); updateAllKlineLastBar(); renderPositions();
           flashPrice(direction === 'up' ? 'up' : 'down');
         }
         spikeUpBtn.addEventListener('click', () => manualSpike('up'));
@@ -917,36 +959,68 @@
         });
 
         // ============================================================
-        // K线
+        // 多周期K线数据生成
         // ============================================================
         function generateKlineData(period) {
-          const count = period === '1h' ? 24 : 30;
+          const count = period === 'live' ? 60 : period === '1d' ? 24 : period === '3d' ? 36 : 28;
           const basePrice = oilPrice;
           const data = [];
-          let price = basePrice - (period === '1h' ? 1.5 : 3.0);
+          let price = basePrice;
           let trend = Math.random() > 0.5 ? 1 : -1;
+          
+          // 不同周期的波动率和时间跨度
+          const config = {
+            live: { vol: 0.10, trendFlip: 0.35, drift: 0.15 },
+            '1d':  { vol: 0.12, trendFlip: 0.30, drift: 0.20 },
+            '3d':  { vol: 0.25, trendFlip: 0.25, drift: 0.35 },
+            '1w':  { vol: 0.45, trendFlip: 0.20, drift: 0.50 }
+          };
+          const cfg = config[period] || config.live;
+          
+          // 反向生成历史，使得最后一根接近当前价
+          const history = [];
+          price = basePrice;
           for (let i = 0; i < count; i++) {
-            const volatility = period === '1h' ? 0.12 : 0.35;
-            if (Math.random() < 0.3) trend *= -1;
+            if (Math.random() < cfg.trendFlip) trend *= -1;
             const open = price;
-            const move = trend * (Math.random() * volatility * 0.7) + (Math.random() - 0.5) * volatility * 0.6;
+            const move = trend * (Math.random() * cfg.vol * 0.6) + (Math.random() - 0.5) * cfg.vol * 0.5 + (Math.random() - 0.5) * cfg.drift * 0.3;
             const close = open + move;
-            const high = Math.max(open, close) + Math.random() * volatility * 0.4;
-            const low = Math.min(open, close) - Math.random() * volatility * 0.4;
-            data.push({ open, close, high, low });
+            const high = Math.max(open, close) + Math.random() * cfg.vol * 0.35;
+            const low = Math.min(open, close) - Math.random() * cfg.vol * 0.35;
+            history.push({ open, close, high, low });
             price = close;
           }
-          if (data.length > 0) {
-            const last = data[data.length - 1];
+          // 反转顺序并缩放，使得最后一根接近当前价
+          history.reverse();
+          const lastClose = history[history.length - 1].close;
+          const scale = basePrice / lastClose;
+          history.forEach(k => {
+            k.open *= scale; k.close *= scale; k.high *= scale; k.low *= scale;
+          });
+          // 确保最后一根精确
+          if (history.length > 0) {
+            const last = history[history.length - 1];
             last.close = basePrice;
             last.high = Math.max(last.high, basePrice);
             last.low = Math.min(last.low, basePrice);
           }
-          return data;
+          return history;
         }
+
+        function getKlineByPeriod(period) {
+          switch(period) {
+            case 'live': return klineLive;
+            case '1d': return kline1d;
+            case '3d': return kline3d;
+            case '1w': return kline1w;
+            default: return klineLive;
+          }
+        }
+
         function renderKline(period) {
-          const data = period === '1h' ? kline1h : kline1d;
+          const data = getKlineByPeriod(period);
           if (data.length === 0) return;
+          
           let minPrice = Infinity, maxPrice = -Infinity;
           data.forEach(k => { minPrice = Math.min(minPrice, k.low); maxPrice = Math.max(maxPrice, k.high); });
           const padding = (maxPrice - minPrice) * 0.12 || 0.1;
@@ -954,7 +1028,7 @@
           const range = maxPrice - minPrice;
           const containerWidth = klineContainer.clientWidth || 600;
           const containerHeight = 192;
-          const barWidth = Math.max(2, Math.floor((containerWidth - 30) / data.length) - 1);
+          const barWidth = Math.max(1.5, Math.floor((containerWidth - 30) / data.length) - 1);
           const gap = 1;
           let html = '';
           for (let i = 0; i <= 4; i++) {
@@ -987,82 +1061,215 @@
           html += `<div style="position:absolute;right:4px;top:${currentY - 8}px;font-size:10px;background:#2962ff;color:#fff;padding:1px 4px;border-radius:2px;font-family:monospace;">${oilPrice.toFixed(2)}</div>`;
           klineContainer.innerHTML = html;
         }
+
         function updateKlineTimeLabels() {
-          if (currentPeriod === '1h') {
-            const now = new Date();
-            const labels = [];
+          const now = new Date();
+          let labels = [];
+          if (currentPeriod === 'live') {
+            // 最近60次更新，每次1.2秒，约72秒
             for (let i = 6; i >= 0; i--) {
-              const t = new Date(now.getTime() - i * 60 * 60 * 1000);
+              const t = new Date(now.getTime() - i * 10000);
+              labels.push(t.toTimeString().slice(0, 8));
+            }
+          } else if (currentPeriod === '1d') {
+            for (let i = 6; i >= 0; i--) {
+              const t = new Date(now.getTime() - i * 4 * 60 * 60 * 1000);
               labels.push(t.getHours().toString().padStart(2, '0') + ':00');
             }
-            klineTimeLabels.innerHTML = labels.map(l => `<span>${l}</span>`).join('');
+          } else if (currentPeriod === '3d') {
+            for (let i = 6; i >= 0; i--) {
+              const t = new Date(now.getTime() - i * 12 * 60 * 60 * 1000);
+              labels.push((t.getMonth() + 1) + '/' + t.getDate());
+            }
           } else {
-            klineTimeLabels.innerHTML = ['周一','周二','周三','周四','周五','周六','周日'].map(l => `<span>${l}</span>`).join('');
+            for (let i = 6; i >= 0; i--) {
+              const t = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+              labels.push((t.getMonth() + 1) + '/' + t.getDate());
+            }
           }
+          klineTimeLabels.innerHTML = labels.map(l => `<span>${l}</span>`).join('');
         }
+
         function initKlineData() {
-          kline1h = generateKlineData('1h');
+          klineLive = generateKlineData('live');
           kline1d = generateKlineData('1d');
-          renderKline('1h');
+          kline3d = generateKlineData('3d');
+          kline1w = generateKlineData('1w');
+          renderKline('live');
           updateKlineTimeLabels();
         }
-        tab1h.addEventListener('click', () => {
-          currentPeriod = '1h';
-          tab1h.classList.add('active'); tab1h.classList.remove('inactive');
-          tab1d.classList.remove('active'); tab1d.classList.add('inactive');
-          renderKline('1h'); updateKlineTimeLabels();
-        });
-        tab1d.addEventListener('click', () => {
-          currentPeriod = '1d';
-          tab1d.classList.add('active'); tab1d.classList.remove('inactive');
-          tab1h.classList.remove('active'); tab1h.classList.add('inactive');
-          renderKline('1d'); updateKlineTimeLabels();
-        });
-        function updateKlineLastBar() {
-          if (kline1h.length > 0) { const last = kline1h[kline1h.length - 1]; last.close = oilPrice; last.high = Math.max(last.high, oilPrice); last.low = Math.min(last.low, oilPrice); }
-          if (kline1d.length > 0) { const last = kline1d[kline1d.length - 1]; last.close = oilPrice; last.high = Math.max(last.high, oilPrice); last.low = Math.min(last.low, oilPrice); }
+
+        function switchPeriod(period) {
+          currentPeriod = period;
+          [tabLive, tab1d, tab3d, tab1w].forEach(t => {
+            t.classList.remove('active');
+            t.classList.add('inactive');
+          });
+          const activeTab = period === 'live' ? tabLive : period === '1d' ? tab1d : period === '3d' ? tab3d : tab1w;
+          activeTab.classList.add('active');
+          activeTab.classList.remove('inactive');
+          renderKline(period);
+          updateKlineTimeLabels();
+        }
+
+        tabLive.addEventListener('click', () => switchPeriod('live'));
+        tab1d.addEventListener('click', () => switchPeriod('1d'));
+        tab3d.addEventListener('click', () => switchPeriod('3d'));
+        tab1w.addEventListener('click', () => switchPeriod('1w'));
+
+        function updateAllKlineLastBar() {
+          [klineLive, kline1d, kline3d, kline1w].forEach(arr => {
+            if (arr.length > 0) {
+              const last = arr[arr.length - 1];
+              last.close = oilPrice;
+              last.high = Math.max(last.high, oilPrice);
+              last.low = Math.min(last.low, oilPrice);
+            }
+          });
         }
 
         // ============================================================
-        // 价格模拟
+        // 价格模拟 (核心: 无人挂单波动大, 有人挂单吊胃口)
         // ============================================================
         function simulatePriceMovement() {
           dayHigh = Math.max(dayHigh, oilPrice);
           dayLow = Math.min(dayLow, oilPrice);
-          const baseVol = 0.04;
-          priceMomentum = priceMomentum * 0.85 + (Math.random() - 0.5) * baseVol * 1.5;
-          const meanReversion = (prevClose - oilPrice) * 0.002;
-          const noise = (Math.random() - 0.5) * baseVol;
-          const delta = priceMomentum + meanReversion + noise;
-          oilPrice = Math.max(0.01, oilPrice + delta);
-          oilChange = ((oilPrice - prevClose) / prevClose) * 100;
-          updateKlineLastBar();
-          if (!window.__klineTick) window.__klineTick = 0;
-          window.__klineTick++;
-          if (window.__klineTick >= 8) {
-            window.__klineTick = 0;
-            const last1h = kline1h[kline1h.length - 1];
-            if (last1h) {
-              const newOpen = last1h.close; const newClose = oilPrice;
-              const newHigh = Math.max(newOpen, newClose) + Math.random() * 0.08;
-              const newLow = Math.min(newOpen, newClose) - Math.random() * 0.08;
-              kline1h.push({ open: newOpen, close: newClose, high: newHigh, low: newLow });
-              if (kline1h.length > 24) kline1h.shift();
-            }
-            if (window.__klineTick % 4 === 0) {
-              const last1d = kline1d[kline1d.length - 1];
-              if (last1d) {
-                const newOpen = last1d.close; const newClose = oilPrice;
-                const newHigh = Math.max(newOpen, newClose) + Math.random() * 0.3;
-                const newLow = Math.min(newOpen, newClose) - Math.random() * 0.3;
-                kline1d.push({ open: newOpen, close: newClose, high: newHigh, low: newLow });
-                if (kline1d.length > 30) kline1d.shift();
+          
+          const hasPositions = positions.length > 0;
+          
+          if (!hasPositions) {
+            // 无人挂单: 波动幅度大 (±0.5 左右)
+            const bigVol = 0.18;
+            priceMomentum = priceMomentum * 0.7 + (Math.random() - 0.5) * bigVol * 2.0;
+            const noise = (Math.random() - 0.5) * bigVol * 1.5;
+            const delta = priceMomentum + noise;
+            oilPrice = Math.max(0.01, oilPrice + delta);
+            volatilityBadge.textContent = '波动: 高';
+            volatilityBadge.className = 'volatility-badge high';
+          } else {
+            // 有人挂单: 波动小, 吊胃口
+            // 找出离目标价最近的持仓, 让价格在其目标价附近反复试探
+            let closestTarget = null;
+            let closestDist = Infinity;
+            let closestPos = null;
+            positions.forEach(p => {
+              const dist = Math.abs(p.targetPrice - oilPrice);
+              if (dist < closestDist) {
+                closestDist = dist;
+                closestTarget = p.targetPrice;
+                closestPos = p;
+              }
+            });
+            
+            // 基本小波动
+            const smallVol = 0.04;
+            priceMomentum = priceMomentum * 0.85 + (Math.random() - 0.5) * smallVol * 1.2;
+            let delta = priceMomentum + (Math.random() - 0.5) * smallVol;
+            
+            // 如果有持仓, 向目标价方向有轻微牵引, 但经常在接近时反向
+            if (closestPos && closestTarget !== null) {
+              const distToTarget = closestTarget - oilPrice;
+              const direction = Math.sign(distToTarget);
+              
+              // 距离目标价较远时, 稍微向目标价移动
+              if (closestDist > 0.5) {
+                delta += direction * 0.02;
+              } else if (closestDist > 0.1) {
+                // 接近目标价时, 减少移动幅度, 吊胃口
+                delta = delta * 0.5;
+                // 随机反向, 制造"差一点"的感觉
+                if (Math.random() < 0.4) {
+                  delta += -direction * 0.03;
+                }
+              } else {
+                // 非常接近目标价时, 几乎不动或反向
+                delta = delta * 0.3;
+                if (Math.random() < 0.5) {
+                  delta += -direction * 0.04;
+                }
+              }
+              
+              // 如果庄家胜率很高, 更加阻止价格到达目标
+              if (houseWinProbability > 70) {
+                delta = delta * 0.5 + (-direction) * 0.02;
               }
             }
+            
+            oilPrice = Math.max(0.01, oilPrice + delta);
+            volatilityBadge.textContent = '波动: 吊胃口';
+            volatilityBadge.className = 'volatility-badge';
           }
-          updatePriceUI(); flashPrice(delta > 0 ? 'up' : 'down');
+          
+          oilChange = ((oilPrice - prevClose) / prevClose) * 100;
+          updateAllKlineLastBar();
+          
+          // 实时K线: 每3次更新新开一根
+          liveTickCounter++;
+          if (liveTickCounter >= 3) {
+            liveTickCounter = 0;
+            const lastLive = klineLive[klineLive.length - 1];
+            if (lastLive) {
+              const newOpen = lastLive.close;
+              const newClose = oilPrice;
+              const newHigh = Math.max(newOpen, newClose) + Math.random() * 0.05;
+              const newLow = Math.min(newOpen, newClose) - Math.random() * 0.05;
+              klineLive.push({ open: newOpen, close: newClose, high: newHigh, low: newLow });
+              if (klineLive.length > 60) klineLive.shift();
+            }
+          }
+          
+          // 1d K线: 每20次更新新开一根
+          if (!window.__tick1d) window.__tick1d = 0;
+          window.__tick1d++;
+          if (window.__tick1d >= 20) {
+            window.__tick1d = 0;
+            const last1d = kline1d[kline1d.length - 1];
+            if (last1d) {
+              const newOpen = last1d.close;
+              const newClose = oilPrice;
+              const newHigh = Math.max(newOpen, newClose) + Math.random() * 0.1;
+              const newLow = Math.min(newOpen, newClose) - Math.random() * 0.1;
+              kline1d.push({ open: newOpen, close: newClose, high: newHigh, low: newLow });
+              if (kline1d.length > 24) kline1d.shift();
+            }
+          }
+          
+          // 3d K线: 每60次更新新开一根
+          if (!window.__tick3d) window.__tick3d = 0;
+          window.__tick3d++;
+          if (window.__tick3d >= 60) {
+            window.__tick3d = 0;
+            const last3d = kline3d[kline3d.length - 1];
+            if (last3d) {
+              const newOpen = last3d.close;
+              const newClose = oilPrice;
+              const newHigh = Math.max(newOpen, newClose) + Math.random() * 0.2;
+              const newLow = Math.min(newOpen, newClose) - Math.random() * 0.2;
+              kline3d.push({ open: newOpen, close: newClose, high: newHigh, low: newLow });
+              if (kline3d.length > 36) kline3d.shift();
+            }
+          }
+          
+          // 1w K线: 每180次更新新开一根
+          if (!window.__tick1w) window.__tick1w = 0;
+          window.__tick1w++;
+          if (window.__tick1w >= 180) {
+            window.__tick1w = 0;
+            const last1w = kline1w[kline1w.length - 1];
+            if (last1w) {
+              const newOpen = last1w.close;
+              const newClose = oilPrice;
+              const newHigh = Math.max(newOpen, newClose) + Math.random() * 0.4;
+              const newLow = Math.min(newOpen, newClose) - Math.random() * 0.4;
+              kline1w.push({ open: newOpen, close: newClose, high: newHigh, low: newLow });
+              if (kline1w.length > 28) kline1w.shift();
+            }
+          }
+          
+          updatePriceUI(); flashPrice(oilPrice >= prevClose ? 'up' : 'down');
           renderKline(currentPeriod); renderPositions();
         }
+
         function flashPrice(direction) {
           oilPriceEl.classList.remove('price-flash-up', 'price-flash-down');
           if (direction === 'up') oilPriceEl.classList.add('price-flash-up');
