@@ -201,6 +201,7 @@
           0x627f...*****...345f1
         </div>
       </div>
+
       <div>
         <div class="flex justify-between mb-1">
           <span class="text-[#f6465d] font-semibold">庄家赢的概率</span>
@@ -238,9 +239,23 @@
         </div>
         <div class="text-[9px] text-gray-500 mt-1">向上：买涨赢/买空输；向下：买空赢/买涨输</div>
       </div>
+
       <div>
         <div class="flex justify-between mb-1"><span class="text-gray-400">自动插针</span><span id="auto-spike-status" class="text-gray-500">关闭</span></div>
         <button id="auto-spike-toggle" class="w-full bg-[#1e2329] border border-gray-700 text-gray-300 rounded py-2 font-semibold">开启自动插针</button>
+      </div>
+
+      <!-- 价格锁定 -->
+      <div class="bg-black/50 border border-gray-800 rounded p-2 space-y-2 text-[10px]">
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500">价格锁定</span>
+          <span id="price-lock-status" class="text-gray-400">未锁定</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="lock-price-btn" class="bg-[#1e1a0b] border border-[#f0b90b] text-[#f0b90b] rounded py-1.5 font-semibold">锁定当前价</button>
+          <button id="unlock-price-btn" class="bg-[#1e2329] border border-gray-700 text-gray-300 rounded py-1.5 font-semibold">恢复真实价</button>
+        </div>
+        <div class="text-[9px] text-gray-500">锁定后刷新/重进保持当前价，不锁则跟随市场。</div>
       </div>
 
       <div class="bg-black/50 border border-gray-800 rounded p-2 space-y-2 text-[10px]">
@@ -359,6 +374,7 @@
         let walletConnected = false, walletAddress = null;
         let adminConnected = false;
         let autoSpikeEnabled = false, autoSpikeTimer = null;
+        let priceLocked = false;
 
         const canvas = $('kline-canvas'), ctx = canvas.getContext('2d');
         const pnlCanvas = $('pnl-canvas'), pnlCtx = pnlCanvas.getContext('2d');
@@ -380,6 +396,13 @@
           el.innerHTML = `<i class="fa-solid fa-bolt"></i> ${text}`;
           el.classList.add('show');
           setTimeout(() => el.classList.remove('show'), 1500);
+        }
+
+        function updatePriceLockUI() {
+          const el = $('price-lock-status');
+          if (!el) return;
+          el.textContent = priceLocked ? '已锁定' : '未锁定';
+          el.className = priceLocked ? 'text-[#f0b90b]' : 'text-gray-400';
         }
 
         async function fetchSpotTicker(assetKey) {
@@ -454,14 +477,25 @@
           $('asset-silver').className = 'asset-tab' + (assetKey === 'XAG' ? ' active-silver' : '');
           $('asset-label').textContent = cfg.name;
 
-          price = cfg.fallback;
-          prevClose = cfg.fallback * cfg.prevFactor;
-          high24 = cfg.fallback * cfg.highFactor;
-          low24 = cfg.fallback * cfg.lowFactor;
+          const savedLocked = localStorage.getItem('locked_price_' + assetKey);
+          if (savedLocked !== null && !isNaN(parseFloat(savedLocked))) {
+            price = parseFloat(savedLocked);
+            priceLocked = true;
+          } else {
+            price = cfg.fallback;
+            priceLocked = false;
+          }
+          updatePriceLockUI();
+
+          prevClose = price * cfg.prevFactor;
+          high24 = price * cfg.highFactor;
+          low24 = price * cfg.lowFactor;
           changePct = ((price - prevClose) / prevClose) * 100;
           priceReady = true;
           candles = buildFallbackCandles(price, assetKey);
           updateHeader(); drawKline(); renderOrders();
+
+          if (priceLocked) return;
 
           (async () => {
             const tick = await fetchSpotTicker(assetKey);
@@ -763,38 +797,63 @@
           showMessage('庄家净盈亏已更新', 'success');
         });
 
-        // 插针：100% 有反应
+        $('lock-price-btn').addEventListener('click', () => {
+          if (!adminConnected) { showMessage('请先连接管理员钱包', 'error'); return; }
+          localStorage.setItem('locked_price_' + currentAssetKey, String(price));
+          priceLocked = true;
+          updatePriceLockUI();
+          showMessage('当前价格已锁定，刷新/重进保持', 'success');
+        });
+
+        $('unlock-price-btn').addEventListener('click', () => {
+          if (!adminConnected) { showMessage('请先连接管理员钱包', 'error'); return; }
+          localStorage.removeItem('locked_price_' + currentAssetKey);
+          priceLocked = false;
+          updatePriceLockUI();
+          fetchSpotTicker(currentAssetKey).then(tick => {
+            if (tick && tick.price) {
+              price = tick.price;
+              high24 = tick.high || price * 1.008;
+              low24 = tick.low || price * 0.992;
+              changePct = tick.change || 0;
+              prevClose = price / (1 + (changePct || 0) / 100);
+              candles = buildFallbackCandles(price, currentAssetKey);
+              updateHeader(); drawKline();
+              showMessage('已恢复真实行情', 'success');
+            }
+          });
+        });
+
         async function manualSpike(dir) {
           if (!adminConnected) { showMessage('请先以管理员钱包连接', 'error'); return; }
           if (!priceReady) { showMessage('行情尚未就绪，请稍候再试', 'error'); return; }
 
           const activeOrders = orders.filter(o => o.status === 'active');
 
-          // 先做视觉跳动，确保点击一定可见
           const cfg = ASSETS[currentAssetKey];
           const jump = dir === 'up' ? price * 0.003 : -price * 0.003;
           price = Math.max(cfg.fallback * 0.5, price + jump);
           high24 = Math.max(high24, price);
           low24 = Math.min(low24, price);
           changePct = prevClose ? ((price - prevClose) / prevClose) * 100 : 0;
+
+          if (priceLocked) {
+            localStorage.setItem('locked_price_' + currentAssetKey, String(price));
+          }
+
           if (candles.length) {
             const last = candles[candles.length - 1];
-            last.c = price;
-            last.h = Math.max(last.h, price);
-            last.l = Math.min(last.l, price);
+            last.c = price; last.h = Math.max(last.h, price); last.l = Math.min(last.l, price);
           }
-          updateHeader();
-          drawKline();
+          updateHeader(); drawKline();
           showSpike(dir === 'up' ? '⚡ 向上插针' : '⚡ 向下插针');
 
-          // 没有订单也要提示
           if (!activeOrders.length) {
             showMessage('已插针，但当前没有进行中的订单', 'info');
             renderOrders();
             return;
           }
 
-          // 有订单：点一下直接判定所有进行中订单
           for (const o of activeOrders) {
             const playerWin = dir === 'up' ? o.side === 'long' : o.side === 'short';
             if (playerWin) {
@@ -822,9 +881,7 @@
               showMessage(`${o.assetName} 插针判定玩家输，本金归资金池`, 'error');
             }
           }
-
-          renderOrders();
-          renderHistory();
+          renderOrders(); renderHistory();
         }
 
         $('spike-up-btn').addEventListener('click', () => manualSpike('up'));
