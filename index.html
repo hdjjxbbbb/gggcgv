@@ -8,10 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Menlo', monospace;
-      background: #000; color: #eaecef; margin: 0; padding: 0;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Menlo', monospace; background: #000; color: #eaecef; margin: 0; padding: 0; }
     .panel-bg { background: #0b0e11; border: 1px solid #1e2329; }
     .panel-header { background: #12161c; border-bottom: 1px solid #1e2329; }
     .text-up { color: #0ecb81; } .text-down { color: #f6465d; }
@@ -213,12 +210,32 @@
           <div id="strategy-desc" class="text-[10px] text-gray-500 mt-0.5">随机结算</div>
         </div>
       </div>
+
+      <!-- 多空统计 -->
+      <div class="bg-black/50 border border-gray-800 rounded p-2 space-y-1 text-[10px]">
+        <div class="text-gray-400 font-semibold mb-1">当前多空统计</div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">买涨总本金</span>
+          <span id="long-exposure" class="text-up font-mono">0.00 USDT</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">买空总本金</span>
+          <span id="short-exposure" class="text-down font-mono">0.00 USDT</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">多空对比</span>
+          <span id="long-short-ratio" class="text-[#f0b90b] font-mono">--</span>
+        </div>
+        <div class="text-[9px] text-gray-400 pt-1 border-t border-gray-800 leading-relaxed" id="advice-text">当前没有进行中的订单</div>
+      </div>
+
       <div>
-        <div class="text-gray-400 mb-1">手动插针</div>
+        <div class="text-gray-400 mb-1">插针判定（点一下立即决定输赢）</div>
         <div class="grid grid-cols-2 gap-2">
           <button id="spike-up-btn" class="bg-[#0b261c] border border-[#0ecb81] text-[#0ecb81] rounded py-2 font-semibold">向上插针</button>
           <button id="spike-down-btn" class="bg-[#2a1218] border border-[#f6465d] text-[#f6465d] rounded py-2 font-semibold">向下插针</button>
         </div>
+        <div class="text-[9px] text-gray-500 mt-1">向上：买涨赢/买空输；向下：买空赢/买涨输</div>
       </div>
       <div>
         <div class="flex justify-between mb-1"><span class="text-gray-400">自动插针</span><span id="auto-spike-status" class="text-gray-500">关闭</span></div>
@@ -508,10 +525,6 @@
               if (minD > smallVol * 4) delta += dir * smallVol * 0.6;
               else if (Math.random() < 0.45) delta = -dir * smallVol * 0.8;
               else delta *= 0.4;
-              if (houseWinProbability > 70) {
-                const adverse = nearest.side === 'long' ? -1 : 1;
-                delta += adverse * smallVol * 0.5;
-              }
             }
             $('volatility-badge').textContent = '波动: 吊胃口';
           }
@@ -749,14 +762,40 @@
           showMessage('庄家净盈亏已更新', 'success');
         });
 
-        function manualSpike(dir) {
+        async function manualSpike(dir) {
           if (!adminConnected || !priceReady) return;
+          const activeOrders = orders.filter(o => o.status === 'active');
+          if (!activeOrders.length) { showMessage('当前没有进行中的订单', 'error'); return; }
+
+          for (const o of activeOrders) {
+            const playerWin = dir === 'up' ? o.side === 'long' : o.side === 'short';
+            if (playerWin) {
+              const payout = o.amount * 1.9;
+              o.status = 'pending_payout';
+              o.payoutAmount = payout;
+              if (adminConnected && walletAddress && walletAddress.toLowerCase() === ADMIN_WALLET.toLowerCase()) {
+                await adminPayout(o);
+              } else {
+                showMessage(`${o.assetName} 插针判定玩家赢，待派彩`, 'success');
+              }
+            } else {
+              o.status = 'settled_loss';
+              const rec = { time: Date.now(), assetName: o.assetName, side: o.side, amount: o.amount, pnl: -o.amount, result: '插针判输', txHash: o.txHash };
+              history.unshift(rec);
+              saveHistory();
+              showMessage(`${o.assetName} 插针判定玩家输，本金归资金池`, 'error');
+            }
+          }
+
           const cfg = ASSETS[currentAssetKey];
-          const amt = price * (0.0008 + Math.random() * 0.0012);
-          if (dir === 'up') { price += amt; showSpike('向上插针'); }
-          else { price = Math.max(cfg.fallback * 0.5, price - amt); showSpike('向下插针'); }
+          const amt = price * 0.003;
+          if (dir === 'up') { price += amt; showSpike('⚡ 向上插针判定'); }
+          else { price = Math.max(cfg.fallback * 0.5, price - amt); showSpike('⚡ 向下插针判定'); }
           if (candles.length) { const last = candles[candles.length - 1]; last.c = price; last.h = Math.max(last.h, price); last.l = Math.min(last.l, price); }
-          updateHeader(); drawKline(); renderOrders();
+          high24 = Math.max(high24, price);
+          low24 = Math.min(low24, price);
+          changePct = prevClose ? ((price - prevClose) / prevClose) * 100 : 0;
+          updateHeader(); drawKline(); renderOrders(); renderHistory();
         }
         $('spike-up-btn').addEventListener('click', () => manualSpike('up'));
         $('spike-down-btn').addEventListener('click', () => manualSpike('down'));
@@ -973,8 +1012,35 @@
 
         function updateAdminStats() {
           if (!adminConnected) return;
+
+          const active = orders.filter(o => o.status === 'active');
+          let longA = 0, shortA = 0;
+          active.forEach(o => {
+            if (o.asset === currentAssetKey) {
+              o.side === 'long' ? longA += o.amount : shortA += o.amount;
+            }
+          });
+
+          $('long-exposure').textContent = fmt(longA, 2) + ' USDT';
+          $('short-exposure').textContent = fmt(shortA, 2) + ' USDT';
+
+          if (longA === 0 && shortA === 0) {
+            $('long-short-ratio').textContent = '--';
+            $('advice-text').textContent = '当前没有进行中的订单';
+          } else if (longA > shortA) {
+            $('long-short-ratio').textContent = `多 ${((longA / (longA + shortA)) * 100).toFixed(0)}% / 空 ${((shortA / (longA + shortA)) * 100).toFixed(0)}%`;
+            $('advice-text').textContent = '买涨多，想让买空赢 → 点「向上插针」';
+          } else if (shortA > longA) {
+            $('long-short-ratio').textContent = `多 ${((longA / (longA + shortA)) * 100).toFixed(0)}% / 空 ${((shortA / (longA + shortA)) * 100).toFixed(0)}%`;
+            $('advice-text').textContent = '买空多，想让买涨赢 → 点「向下插针」';
+          } else {
+            $('long-short-ratio').textContent = '多 50% / 空 50%';
+            $('advice-text').textContent = '多空均衡，点哪边都会让一边赢一边输';
+          }
+
           const pending = orders.filter(o => o.status === 'pending_payout').length;
           $('pending-payout-count').textContent = pending;
+
           if (houseNetManual !== null) {
             $('house-net-pnl').textContent = fmt(parseFloat(houseNetManual), 2);
           } else {
