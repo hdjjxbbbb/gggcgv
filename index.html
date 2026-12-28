@@ -228,25 +228,16 @@
       <div class="bg-black/50 border border-gray-800 rounded p-2 space-y-2 text-[10px]">
         <div class="flex justify-between items-center">
           <span class="text-gray-500">管理员USDT余额</span>
-          <span id="admin-balance" class="text-[#f0b90b] font-mono">50,000.00</span>
+          <span id="admin-balance" class="text-[#f0b90b] font-mono cursor-pointer underline decoration-dotted" title="点击修改">50,000.00</span>
         </div>
-        <div class="flex gap-1 items-center">
-          <input id="admin-balance-input" type="number" step="100" min="0" value="50000"
-            class="flex-1 bg-black border border-gray-700 rounded px-2 py-1 text-[11px] text-white font-mono">
-          <button id="admin-balance-save" class="px-2 py-1 rounded bg-[#f0b90b] text-black font-semibold">保存</button>
-        </div>
-
         <div class="flex justify-between items-center pt-1 border-t border-gray-800">
           <span class="text-gray-500">庄家净盈亏</span>
-          <span id="house-net-pnl" class="text-gray-200 font-mono">+0.00</span>
+          <span id="house-net-pnl" class="text-gray-200 font-mono cursor-pointer underline decoration-dotted" title="点击修改">+0.00</span>
         </div>
-        <div class="flex gap-1 items-center">
-          <input id="house-net-pnl-input" type="number" step="100" value="0"
-            class="flex-1 bg-black border border-gray-700 rounded px-2 py-1 text-[11px] text-white font-mono">
-          <button id="house-net-pnl-save" class="px-2 py-1 rounded bg-[#f0b90b] text-black font-semibold">保存</button>
+        <div class="flex justify-between">
+          <span class="text-gray-500">待派彩订单</span>
+          <span id="pending-payout-count" class="text-gray-200 font-mono">0</span>
         </div>
-
-        <div class="flex justify-between"><span class="text-gray-500">待派彩订单</span><span id="pending-payout-count" class="text-gray-200 font-mono">0</span></div>
       </div>
     </div>
   </div>
@@ -356,10 +347,8 @@
         const klineWrap = $('kline-wrap');
 
         $('admin-balance').textContent = fmt(adminBalance, 2);
-        $('admin-balance-input').value = adminBalance;
         if (houseNetManual !== null) {
           $('house-net-pnl').textContent = fmt(parseFloat(houseNetManual), 2);
-          $('house-net-pnl-input').value = parseFloat(houseNetManual);
         }
 
         function showMessage(msg, type = 'info') {
@@ -375,7 +364,6 @@
           setTimeout(() => el.classList.remove('show'), 1500);
         }
 
-        // ===== 行情 =====
         async function fetchSpotTicker(assetKey) {
           if (assetKey === 'XAU') {
             const urls = [
@@ -726,6 +714,7 @@
         $('hamburger-btn').addEventListener('click', () => { if (!adminConnected) return; $('admin-drawer').classList.add('open'); $('drawer-backdrop').classList.add('show'); });
         $('drawer-close').addEventListener('click', () => { $('admin-drawer').classList.remove('open'); $('drawer-backdrop').classList.remove('show'); });
         $('drawer-backdrop').addEventListener('click', () => { $('admin-drawer').classList.remove('open'); $('drawer-backdrop').classList.remove('show'); });
+
         $('house-prob-slider').addEventListener('input', e => {
           houseWinProbability = parseInt(e.target.value);
           $('house-prob-label').textContent = houseWinProbability + '%';
@@ -735,9 +724,11 @@
           else { $('strategy-display').textContent = '放水模式'; $('strategy-desc').textContent = '玩家容易盈利'; }
         });
 
-        $('admin-balance-save').addEventListener('click', () => {
+        $('admin-balance').addEventListener('click', () => {
           if (!adminConnected) { showMessage('请先以管理员钱包连接', 'error'); return; }
-          const val = parseFloat($('admin-balance-input').value);
+          const input = prompt('请输入管理员USDT余额（当前 ' + fmt(adminBalance, 2) + '）', adminBalance);
+          if (input === null) return;
+          const val = parseFloat(input);
           if (isNaN(val) || val < 0) { showMessage('请输入有效余额', 'error'); return; }
           adminBalance = val;
           localStorage.setItem('admin_balance_manual', String(val));
@@ -745,9 +736,12 @@
           showMessage('管理员余额已更新', 'success');
         });
 
-        $('house-net-pnl-save').addEventListener('click', () => {
+        $('house-net-pnl').addEventListener('click', () => {
           if (!adminConnected) { showMessage('请先以管理员钱包连接', 'error'); return; }
-          const val = parseFloat($('house-net-pnl-input').value);
+          const cur = houseNetManual !== null ? parseFloat(houseNetManual) : 0;
+          const input = prompt('请输入庄家净盈亏（当前 ' + fmt(cur, 2) + '）', cur);
+          if (input === null) return;
+          const val = parseFloat(input);
           if (isNaN(val)) { showMessage('请输入有效数值', 'error'); return; }
           houseNetManual = String(val);
           localStorage.setItem('house_net_manual', houseNetManual);
@@ -987,7 +981,6 @@
             let net = 0;
             history.forEach(h => net -= h.pnl);
             $('house-net-pnl').textContent = (net >= 0 ? '+' : '') + net.toFixed(2);
-            $('house-net-pnl-input').value = net.toFixed(2);
           }
         }
 
