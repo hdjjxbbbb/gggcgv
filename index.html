@@ -197,7 +197,9 @@
     <div class="p-4 overflow-y-auto flex-1 text-xs space-y-4">
       <div>
         <div class="text-[10px] text-gray-500 mb-1">管理员钱包</div>
-        <div class="font-mono text-[9px] break-all bg-black border border-[#f0b90b] text-[#f0b90b] rounded p-1.5">0x627f6E1887571Ac08214315ad5b2fA7AbB7345f1</div>
+        <div class="font-mono text-[10px] bg-black border border-[#f0b90b] text-[#f0b90b] rounded p-1.5 tracking-wide">
+          0x627f...*****...345f1
+        </div>
       </div>
       <div>
         <div class="flex justify-between mb-1">
@@ -211,7 +213,6 @@
         </div>
       </div>
 
-      <!-- 多空统计 -->
       <div class="bg-black/50 border border-gray-800 rounded p-2 space-y-1 text-[10px]">
         <div class="text-gray-400 font-semibold mb-1">当前多空统计</div>
         <div class="flex justify-between">
@@ -762,11 +763,38 @@
           showMessage('庄家净盈亏已更新', 'success');
         });
 
+        // 插针：100% 有反应
         async function manualSpike(dir) {
-          if (!adminConnected || !priceReady) return;
-          const activeOrders = orders.filter(o => o.status === 'active');
-          if (!activeOrders.length) { showMessage('当前没有进行中的订单', 'error'); return; }
+          if (!adminConnected) { showMessage('请先以管理员钱包连接', 'error'); return; }
+          if (!priceReady) { showMessage('行情尚未就绪，请稍候再试', 'error'); return; }
 
+          const activeOrders = orders.filter(o => o.status === 'active');
+
+          // 先做视觉跳动，确保点击一定可见
+          const cfg = ASSETS[currentAssetKey];
+          const jump = dir === 'up' ? price * 0.003 : -price * 0.003;
+          price = Math.max(cfg.fallback * 0.5, price + jump);
+          high24 = Math.max(high24, price);
+          low24 = Math.min(low24, price);
+          changePct = prevClose ? ((price - prevClose) / prevClose) * 100 : 0;
+          if (candles.length) {
+            const last = candles[candles.length - 1];
+            last.c = price;
+            last.h = Math.max(last.h, price);
+            last.l = Math.min(last.l, price);
+          }
+          updateHeader();
+          drawKline();
+          showSpike(dir === 'up' ? '⚡ 向上插针' : '⚡ 向下插针');
+
+          // 没有订单也要提示
+          if (!activeOrders.length) {
+            showMessage('已插针，但当前没有进行中的订单', 'info');
+            renderOrders();
+            return;
+          }
+
+          // 有订单：点一下直接判定所有进行中订单
           for (const o of activeOrders) {
             const playerWin = dir === 'up' ? o.side === 'long' : o.side === 'short';
             if (playerWin) {
@@ -776,27 +804,29 @@
               if (adminConnected && walletAddress && walletAddress.toLowerCase() === ADMIN_WALLET.toLowerCase()) {
                 await adminPayout(o);
               } else {
-                showMessage(`${o.assetName} 插针判定玩家赢，待派彩`, 'success');
+                showMessage(`${o.assetName} 插针判定玩家赢，待派彩 ${payout.toFixed(2)} USDT`, 'success');
               }
             } else {
               o.status = 'settled_loss';
-              const rec = { time: Date.now(), assetName: o.assetName, side: o.side, amount: o.amount, pnl: -o.amount, result: '插针判输', txHash: o.txHash };
+              const rec = {
+                time: Date.now(),
+                assetName: o.assetName,
+                side: o.side,
+                amount: o.amount,
+                pnl: -o.amount,
+                result: '插针判输',
+                txHash: o.txHash
+              };
               history.unshift(rec);
               saveHistory();
               showMessage(`${o.assetName} 插针判定玩家输，本金归资金池`, 'error');
             }
           }
 
-          const cfg = ASSETS[currentAssetKey];
-          const amt = price * 0.003;
-          if (dir === 'up') { price += amt; showSpike('⚡ 向上插针判定'); }
-          else { price = Math.max(cfg.fallback * 0.5, price - amt); showSpike('⚡ 向下插针判定'); }
-          if (candles.length) { const last = candles[candles.length - 1]; last.c = price; last.h = Math.max(last.h, price); last.l = Math.min(last.l, price); }
-          high24 = Math.max(high24, price);
-          low24 = Math.min(low24, price);
-          changePct = prevClose ? ((price - prevClose) / prevClose) * 100 : 0;
-          updateHeader(); drawKline(); renderOrders(); renderHistory();
+          renderOrders();
+          renderHistory();
         }
+
         $('spike-up-btn').addEventListener('click', () => manualSpike('up'));
         $('spike-down-btn').addEventListener('click', () => manualSpike('down'));
 
