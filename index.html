@@ -32,7 +32,7 @@
     .main-app { display: none; } .main-app.visible { display: block; }
     .wallet-status { font-size: 10px; padding: 2px 8px; border-radius: 999px; border: 1px solid #2b3139; background: #0b0e11; color: #848e9c; display: inline-flex; align-items: center; gap: 4px; }
     .wallet-status.connected { border-color: #0ecb8155; color: #0ecb81; background: #0b261c; }
-    .wallet-btn { font-size: 10px; padding: 3px 10px; border-radius: 4px; border: 1px solid #f0b90b; background: #1e2329; color: #f0b90b; cursor: pointer; }
+    .wallet-btn { font-size: 10px; padding: 3px 10px; border-radius: 4px; border: 1px solid #f0b90b; background: #1e2329; color: #f0b90b; cursor: pointer; white-space: nowrap; }
     .hamburger-btn { display: none; cursor: pointer; padding: 4px 6px; border-radius: 4px; color: #f0b90b; }
     .hamburger-btn.visible { display: inline-flex; }
     .admin-drawer { position: fixed; top: 0; right: -360px; width: 340px; max-width: 92vw; height: 100vh; background: #0b0e11; border-left: 1px solid #2b3139; z-index: 10000; transition: right .25s ease; display: flex; flex-direction: column; }
@@ -61,13 +61,15 @@
 
   <div class="main-app" id="main-app">
     <div class="max-w-5xl w-full mx-auto">
-      <div class="flex items-center justify-between mb-2 px-1">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-coins text-xl text-[#f0b90b]"></i>
-          <span class="text-base font-bold text-white">黄金 / 白银 · 微交易</span>
+      <!-- 顶部导航：全部横排，放不下自动换行 -->
+      <div class="flex flex-wrap items-center gap-1.5 mb-2 px-1 whitespace-nowrap">
+        <div class="flex items-center gap-1.5">
+          <i class="fa-solid fa-coins text-lg text-[#f0b90b]"></i>
+          <span class="text-sm font-bold text-white">黄金 / 白银 · 微交易</span>
           <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#1e2329] text-gray-400">事件合约</span>
         </div>
-        <div class="flex items-center gap-2 text-xs">
+
+        <div class="flex items-center gap-1.5 text-xs ml-auto">
           <span class="wallet-status" id="wallet-status"><i class="fa-solid fa-wallet"></i> 未连接</span>
           <button id="connect-wallet-btn" class="wallet-btn">连接钱包</button>
           <a href="https://t.me/DRC88998" target="_blank" rel="noopener noreferrer"
