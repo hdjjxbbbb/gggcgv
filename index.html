@@ -1,882 +1,1197 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>微信红包助手 · 三公模式</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,"Microsoft YaHei",sans-serif}
-body{background:#080f1e;color:#fff;min-height:100vh}
-button,input,select{font:inherit}
-button{cursor:pointer;border:0}
-.hidden{display:none!important}
-.page{max-width:600px;margin:auto;padding:18px}
-.header{padding:22px 20px;background:linear-gradient(135deg,#102b4c,#101827);border-bottom:1px solid #244568;display:flex;align-items:center;gap:12px}
-.header-icon{width:42px;height:42px;flex-shrink:0}
-.header h1{font-size:22px}
-.header p{color:#82a7d0;font-size:12px;margin-top:4px}
-.card{background:#111e31;border:1px solid #243c59;border-radius:15px;padding:18px;margin-bottom:15px}
-.title{font-size:17px;font-weight:bold;margin:20px 0 13px}
-.sub{font-size:12px;color:#8ba4c2}
-.input{width:100%;padding:14px;background:#071426;border:1px solid #34506d;border-radius:9px;color:white;outline:none;margin:10px 0}
-.btn{width:100%;padding:14px;border-radius:10px;background:linear-gradient(90deg,#087cff,#00c9d8);color:white;font-weight:bold;margin-top:10px}
-.btn.green{background:linear-gradient(90deg,#00b77e,#00e3a0);color:#03261c}
-.btn.red{background:#d9475c}
-.btn.gray{background:#263c57}
-.activation{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.activation-box{width:100%;max-width:400px;background:linear-gradient(145deg,#142c4c,#091426);border:1px solid #087bd7;border-radius:22px;padding:30px 24px;text-align:center;box-shadow:0 0 35px #0066aa33}
-.logo{margin-bottom:12px;display:flex;justify-content:center}
-.activation-box h2{font-size:25px}
-.activation-box p{font-size:10px;color:#75a9d7;margin:8px 0 22px}
-.message{font-size:12px;color:#ffbd59;margin-top:15px;min-height:18px}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.stat{background:#192b43;padding:18px 10px;border-radius:12px;text-align:center}
-.stat b{display:block;font-size:27px;color:#22dfa0}
-.stat span{font-size:12px;color:#8da8c7}
-.row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #26374c;font-size:13px}
-.row:last-child{border:0}
-.log{height:280px;overflow:auto;background:#050d18;padding:12px;border-radius:9px;color:#7dd3fc;font-size:11px;line-height:1.8;font-family:Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-all}
-.log div{border-bottom:1px solid #0d1f33;padding:1px 0}
-.log .cmd{color:#22dfa0}
-.log .ok{color:#7dd3fc}
-.log .warn{color:#ffbd59}
-.log .dim{color:#4a6a8a}
-.log .hit{color:#ff6a6a;font-weight:bold}
-.badge{font-size:11px;color:#20df91}
-.footer{text-align:center;color:#536b87;font-size:11px;padding:20px}
-
-.switch{position:relative;display:inline-block;width:52px;height:28px}
-.switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#1c3049;border-radius:28px;transition:.2s}
-.slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background:#8ca8c8;border-radius:50%;transition:.2s}
-input:checked+.slider{background:#087bcb}
-input:checked+.slider:before{transform:translateX(24px);background:#fff}
-
-.big-run{width:100%;padding:20px;border-radius:16px;font-size:20px;font-weight:bold;margin:12px 0;letter-spacing:1px;background:linear-gradient(135deg,#ff3b3b,#ff6a00);color:#fff;box-shadow:0 6px 20px #ff3b3b55;transition:.15s}
-.big-run:active{transform:scale(0.97);box-shadow:0 0 25px #ff6a00aa}
-.big-run.running{background:linear-gradient(135deg,#00804a,#00b77e);box-shadow:0 6px 20px #00b77e55}
-
-.ratio-wrap{display:flex;align-items:center;gap:12px;margin:8px 0}
-.ratio-wrap input[type=range]{flex:1;accent-color:#00c9d8;height:6px;border-radius:5px}
-.ratio-val{font-size:18px;font-weight:bold;color:#22dfa0;min-width:56px;text-align:right}
-
-.tail-wrap{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.tail-chip{padding:8px 14px;border-radius:30px;background:#1c3049;color:#9db5d2;font-size:13px;border:1px solid #2f4a68;cursor:pointer;transition:.15s;user-select:none}
-.tail-chip.active{background:#087bcb;color:#fff;border-color:#4da6ff;box-shadow:0 0 10px #087cff88}
-
-.code-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1b2d44;font-size:12px}
-.code-item .code-txt{font-family:monospace;color:#b0d0f0;letter-spacing:0.5px;font-size:11px}
-.code-item .code-status{font-size:11px;padding:3px 10px;border-radius:20px}
-.code-status.valid{background:#0a3a2a;color:#46e0b0}
-.code-status.used{background:#2a2a3a;color:#7a8a9a}
-.code-status.banned{background:#3a1a1a;color:#ff6a6a}
-.code-status.bound{background:#1a2a4a;color:#7ab8ff}
-.mini-btn{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:bold;margin-left:6px}
-.mini-btn.ban{background:#5a1f1f;color:#ff9a9a;border:1px solid #a33}
-.mini-btn.unban{background:#1f4a3a;color:#9affc0;border:1px solid #3a8}
-
-.poll-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2a4a6a;margin-right:6px;vertical-align:middle}
-.poll-dot.active{background:#00e3a0;box-shadow:0 0 8px #00e3a0;animation:pulse 1s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-
-/* 三公规则新增样式 */
-.sangong-rule {
-  background: #0a1a2f;
-  border: 1px solid #2a5a8a;
-  border-radius: 12px;
-  padding: 14px;
-  margin: 10px 0;
-}
-.sangong-rule .rule-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6px 0;
-  font-size: 13px;
-}
-.sangong-rule .rule-highlight {
-  color: #ffbd59;
-  font-weight: bold;
-}
-.sangong-rule .rule-tail {
-  display: inline-block;
-  background: #1a3a5a;
-  padding: 2px 10px;
-  border-radius: 20px;
-  font-size: 12px;
-  color: #7dd3fc;
-  margin: 0 3px;
-}
-.sangong-badge {
-  display: inline-block;
-  background: #ff6a00;
-  color: #fff;
-  font-size: 10px;
-  padding: 2px 8px;
-  border-radius: 20px;
-  margin-left: 6px;
-  font-weight: bold;
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>黄金白银 · 微交易事件合约</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Menlo', monospace; background: #000; color: #eaecef; margin: 0; padding: 0; }
+    .panel-bg { background: #0b0e11; border: 1px solid #1e2329; }
+    .panel-header { background: #12161c; border-bottom: 1px solid #1e2329; }
+    .text-up { color: #0ecb81; } .text-down { color: #f6465d; }
+    .btn-up { background: #0b261c; border: 1px solid #0ecb81; color: #0ecb81; }
+    .btn-down { background: #2a1218; border: 1px solid #f6465d; color: #f6465d; }
+    .input-field { background: #0b0e11; border: 1px solid #2b3139; color: #eaecef; border-radius: 6px; padding: 10px 12px; outline: none; font-size: 14px; }
+    .kline-wrap { background: #080a0d; border: 1px solid #1e2329; border-radius: 4px; position: relative; overflow: hidden; height: 220px; min-height: 220px; }
+    #kline-canvas { display: block; width: 100%; height: 220px; }
+    .k-tab { padding: 4px 8px; font-size: 11px; color: #848e9c; border-radius: 4px; cursor: pointer; }
+    .k-tab.active { color: #f0b90b; background: #1e2329; font-weight: 600; }
+    .asset-tab { flex: 1; padding: 8px 6px; border-radius: 6px; cursor: pointer; border: 1px solid #2b3139; background: #0b0e11; text-align: center; font-size: 13px; font-weight: 600; }
+    .asset-tab.active-gold { border-color: #f0b90b; background: #1e1a0b; color: #f0b90b; }
+    .asset-tab.active-silver { border-color: #c0c8d6; background: #14181f; color: #eaecef; }
+    .expiry-tab { padding: 4px 10px; font-size: 11px; border-radius: 4px; cursor: pointer; border: 1px solid #2b3139; color: #848e9c; background: #0b0e11; }
+    .expiry-tab.active { border-color: #f0b90b; color: #f0b90b; background: #1e1a0b; }
+    .gate-overlay { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .gate-overlay.hidden { display: none; }
+    .gate-card { background: #0b0e11; border: 1px solid #2b3139; border-radius: 12px; padding: 28px 24px; max-width: 360px; width: 100%; }
+    .gate-input { background: #000; border: 1px solid #2b3139; color: #eaecef; border-radius: 6px; padding: 10px 12px; outline: none; width: 100%; font-size: 14px; }
+    .gate-btn { background: #f0b90b; color: #000; border: none; border-radius: 6px; padding: 10px 16px; font-weight: 700; font-size: 14px; cursor: pointer; width: 100%; }
+    .main-app { display: none; } .main-app.visible { display: block; }
+    .wallet-status { font-size: 10px; padding: 2px 8px; border-radius: 999px; border: 1px solid #2b3139; background: #0b0e11; color: #848e9c; display: inline-flex; align-items: center; gap: 4px; }
+    .wallet-status.connected { border-color: #0ecb8155; color: #0ecb81; background: #0b261c; }
+    .wallet-btn { font-size: 10px; padding: 3px 10px; border-radius: 4px; border: 1px solid #f0b90b; background: #1e2329; color: #f0b90b; cursor: pointer; white-space: nowrap; }
+    .hamburger-btn { display: none; cursor: pointer; padding: 4px 6px; border-radius: 4px; color: #f0b90b; }
+    .hamburger-btn.visible { display: inline-flex; }
+    .admin-drawer { position: fixed; top: 0; right: -360px; width: 340px; max-width: 92vw; height: 100vh; background: #0b0e11; border-left: 1px solid #2b3139; z-index: 10000; transition: right .25s ease; display: flex; flex-direction: column; }
+    .admin-drawer.open { right: 0; }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 9999; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    .drawer-backdrop.show { opacity: 1; pointer-events: auto; }
+    .prob-slider { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 2px; background: linear-gradient(90deg,#0ecb81,#f0b90b,#f6465d); outline: none; }
+    .prob-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #f0b90b; cursor: pointer; }
+    .spike-indicator { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e2329; border: 1px solid #f0b90b; color: #f0b90b; padding: 6px 18px; border-radius: 999px; font-size: 12px; z-index: 10001; opacity: 0; transition: opacity .25s; pointer-events: none; }
+    .spike-indicator.show { opacity: 1; }
+  </style>
 </head>
+<body class="min-h-screen p-2 md:p-4">
 
-<body>
-
-<!-- 用户激活页面 -->
-<section id="activationPage" class="activation">
-<div class="activation-box">
-    <div class="logo">
-        <!-- 微信风格月球小人图标 -->
-        <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
-            <defs>
-                <radialGradient id="moonGrad" cx="35%" cy="30%" r="75%">
-                    <stop offset="0%" stop-color="#5ee39b"/>
-                    <stop offset="60%" stop-color="#1f9d5c"/>
-                    <stop offset="100%" stop-color="#0b5a35"/>
-                </radialGradient>
-                <radialGradient id="moonDark" cx="70%" cy="75%" r="60%">
-                    <stop offset="0%" stop-color="#073b23"/>
-                    <stop offset="100%" stop-color="#041f13"/>
-                </radialGradient>
-            </defs>
-            <!-- 月球本体 -->
-            <circle cx="50" cy="50" r="42" fill="url(#moonDark)"/>
-            <circle cx="46" cy="46" r="38" fill="url(#moonGrad)"/>
-            <!-- 月球表面的暗影/环形山 -->
-            <circle cx="30" cy="34" r="6" fill="#0b5a35" opacity="0.5"/>
-            <circle cx="63" cy="60" r="8" fill="#0b5a35" opacity="0.4"/>
-            <circle cx="55" cy="28" r="4" fill="#0b5a35" opacity="0.45"/>
-            <circle cx="26" cy="62" r="5" fill="#0b5a35" opacity="0.35"/>
-            <!-- 月球上的小人 -->
-            <circle cx="50" cy="36" r="7" fill="#0a2f1c"/>
-            <path d="M42 52 C42 44, 58 44, 58 52 L58 66 C58 70, 42 70, 42 66 Z" fill="#0a2f1c"/>
-            <rect x="45" y="64" width="4" height="10" rx="2" fill="#0a2f1c"/>
-            <rect x="51" y="64" width="4" height="10" rx="2" fill="#0a2f1c"/>
-            <!-- 小人手里的小红包点 -->
-            <circle cx="41" cy="56" r="3" fill="#ff5a5a"/>
-        </svg>
+  <div class="gate-overlay" id="gate-overlay">
+    <div class="gate-card">
+      <div class="text-center mb-4"><i class="fa-solid fa-coins text-3xl text-[#f0b90b]"></i></div>
+      <h2 class="text-center text-white text-base font-bold mb-1">访问验证</h2>
+      <p class="text-center text-gray-500 text-xs mb-4">请输入访问凭证</p>
+      <input type="password" id="gate-input" class="gate-input" placeholder="访问凭证" autocomplete="off">
+      <div id="gate-error" class="text-center text-xs text-[#f6465d] min-h-4 mt-2"></div>
+      <button id="gate-btn" class="gate-btn mt-3">验证进入</button>
+      <div class="text-[10px] text-gray-600 text-center mt-3">提示：4 位字母 + 6 位数字 + 1 位符号</div>
     </div>
-    <h2>微信红包助手</h2>
-    <p>WECHAT RED PACKET ASSISTANT · 三公模式</p>
-    <div style="color:#24c9ff;margin-bottom:12px">软件授权验证</div>
-    <input id="activationCode" class="input" placeholder="请输入一次性激活码" autocomplete="off">
-    <button class="btn" onclick="activate()">立即激活</button>
-    <div id="activationMessage" class="message">请输入管理员生成的一次性激活码</div>
-    <div class="sub" style="margin-top:25px">一码一设备 · 激活后本设备可长期使用</div>
-</div>
-</section>
+  </div>
 
-<!-- 用户主界面 -->
-<section id="mainPage" class="hidden">
-<div class="header">
-    <svg class="header-icon" viewBox="0 0 100 100" fill="none">
-        <circle cx="50" cy="50" r="42" fill="#041f13"/>
-        <circle cx="46" cy="46" r="38" fill="#1f9d5c"/>
-        <circle cx="30" cy="34" r="6" fill="#0b5a35" opacity="0.5"/>
-        <circle cx="63" cy="60" r="8" fill="#0b5a35" opacity="0.4"/>
-        <circle cx="55" cy="28" r="4" fill="#0b5a35" opacity="0.45"/>
-        <circle cx="50" cy="36" r="7" fill="#0a2f1c"/>
-        <path d="M42 52 C42 44, 58 44, 58 52 L58 66 C58 70, 42 70, 42 66 Z" fill="#0a2f1c"/>
-        <rect x="45" y="64" width="4" height="10" rx="2" fill="#0a2f1c"/>
-        <rect x="51" y="64" width="4" height="10" rx="2" fill="#0a2f1c"/>
-        <circle cx="41" cy="56" r="3" fill="#ff5a5a"/>
-    </svg>
-    <div>
-        <h1>微信红包助手 <span class="sangong-badge">三公</span></h1>
-        <p>WECHAT RED PACKET ASSISTANT · 极速响应 · 三公规则</p>
-    </div>
-</div>
-<div class="page">
-<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px">
-    <div>
-        <div class="sub">当前授权</div>
-        <div class="badge" id="licenseStatus" style="font-size:14px">已激活</div>
-    </div>
-    <div style="text-align:right">
-        <div class="sub">到期时间</div>
-        <div style="font-size:13px;color:#c0d8f0" id="expireTime">永久有效</div>
-    </div>
-</div>
-
-<button class="big-run" id="bigRunBtn" onclick="toggleSniper()">⚡ 一键开启秒抢</button>
-<div class="sub" style="text-align:center;margin-bottom:8px" id="runHint">
-    <span class="poll-dot" id="pollDot"></span><span id="pollText">点击后开始持续轮询监听</span>
-</div>
-
-<div class="stats">
-    <div class="stat"><b id="received">0</b><span>命中次数</span></div>
-    <div class="stat"><b id="today">0</b><span>今日红包</span></div>
-    <div class="stat"><b id="amount">0.00</b><span>累计金额（元）</span></div>
-    <div class="stat"><b id="total">0</b><span>轮询次数</span></div>
-</div>
-
-<!-- 三公规则面板 -->
-<div class="title">🎲 三公红包规则 <span class="sangong-badge">NEW</span></div>
-<div class="card">
-    <div class="sangong-rule">
-        <div class="rule-row">
-            <span>🎯 红包总金额</span>
-            <span class="rule-highlight" id="sgTotalAmount">10.00 元</span>
+  <div class="main-app" id="main-app">
+    <div class="max-w-5xl w-full mx-auto">
+      <!-- 顶部导航：全部横排，放不下自动换行 -->
+      <div class="flex flex-wrap items-center gap-1.5 mb-2 px-1 whitespace-nowrap">
+        <div class="flex items-center gap-1.5">
+          <i class="fa-solid fa-coins text-lg text-[#f0b90b]"></i>
+          <span class="text-sm font-bold text-white">黄金 / 白银 · 微交易</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#1e2329] text-gray-400">事件合约</span>
         </div>
-        <div class="rule-row">
-            <span>👥 可领人数</span>
-            <span class="rule-highlight" id="sgPeopleCount">20 人</span>
+
+        <div class="flex items-center gap-1.5 text-xs ml-auto">
+          <span class="wallet-status" id="wallet-status"><i class="fa-solid fa-wallet"></i> 未连接</span>
+          <button id="connect-wallet-btn" class="wallet-btn">连接钱包</button>
+          <a href="https://t.me/DRC88998" target="_blank" rel="noopener noreferrer"
+             class="wallet-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
+            <i class="fa-brands fa-telegram"></i> @DRC88998
+          </a>
+          <span id="hamburger-btn" class="hamburger-btn" title="庄家控制"><i class="fa-solid fa-bars"></i></span>
         </div>
-        <div class="rule-row">
-            <span>🏆 中奖尾数</span>
-            <span>
-                <span class="rule-tail" id="sgTail1">0.19</span>
-                <span class="rule-tail" id="sgTail2">0.08</span>
-            </span>
+      </div>
+
+      <div class="flex gap-2 mb-2">
+        <div class="asset-tab active-gold" id="asset-gold" data-asset="XAU">
+          <div class="flex items-center justify-center gap-1.5"><i class="fa-solid fa-coins text-[#f0b90b]"></i> 黄金 XAU/USDT</div>
+          <div class="text-[10px] font-normal opacity-70 mt-0.5">现货 · 微交易</div>
         </div>
-        <div class="sub" style="margin-top:8px;padding-top:8px;border-top:1px solid #1b3a5a">
-            ⚡ 规则：发10元/20人，谁领到 <span style="color:#ffbd59">0.19</span> 或 <span style="color:#ffbd59">0.08</span> 即为中奖（三公）
+        <div class="asset-tab" id="asset-silver" data-asset="XAG">
+          <div class="flex items-center justify-center gap-1.5"><i class="fa-solid fa-coins text-[#c0c8d6]"></i> 白银 XAG/USDT</div>
+          <div class="text-[10px] font-normal opacity-70 mt-0.5">现货 · 微交易</div>
         </div>
+      </div>
+
+      <div class="panel-bg rounded-lg p-3 mb-2">
+        <div class="flex justify-between items-start">
+          <div>
+            <div class="text-[10px] text-gray-500 mb-1"><span id="asset-label">黄金 XAU/USDT</span> 最新价格</div>
+            <div class="text-3xl font-bold font-mono text-[#f0b90b]" id="spot-price">--</div>
+            <div class="text-xs font-mono mt-1" id="spot-change"><span class="text-gray-500">--%</span></div>
+          </div>
+          <div class="text-right text-[11px] space-y-0.5 text-gray-400 font-mono">
+            <div>24h最高 <span class="text-gray-200" id="high-display">--</span></div>
+            <div>24h最低 <span class="text-gray-200" id="low-display">--</span></div>
+            <div>点差 <span class="text-gray-200" id="spread-display">--</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-bg rounded-lg p-2 mb-2">
+        <div class="flex items-center justify-between mb-2 px-1 overflow-x-auto">
+          <div class="flex gap-1" id="period-tabs">
+            <button class="k-tab active" data-period="1m">1分</button>
+            <button class="k-tab" data-period="5m">5分</button>
+            <button class="k-tab" data-period="15m">15分</button>
+            <button class="k-tab" data-period="1h">1时</button>
+            <button class="k-tab" data-period="1d">1日</button>
+          </div>
+          <div class="flex items-center gap-2 text-[10px]">
+            <span class="text-[#f0b90b]">MA5: <span id="ma5-v">--</span></span>
+            <span class="text-pink">MA10: <span id="ma10-v">--</span></span>
+            <span class="text-cyan-400">MA20: <span id="ma20-v">--</span></span>
+            <span class="text-gray-500" id="volatility-badge"></span>
+          </div>
+        </div>
+        <div class="kline-wrap" id="kline-wrap"><canvas id="kline-canvas"></canvas></div>
+        <div class="flex justify-between text-[10px] text-gray-600 mt-1 px-1" id="kline-time-labels"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+        <div class="panel-bg rounded-lg p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-white">微交易下单</span>
+            <span class="text-[10px] text-gray-500">方向对 +90% · 方向错 -100%</span>
+          </div>
+          <div class="mb-2">
+            <div class="text-[11px] text-gray-400 mb-1">到期时间</div>
+            <div class="flex gap-1.5" id="expiry-tabs">
+              <button class="expiry-tab active" data-expiry="30">30秒</button>
+              <button class="expiry-tab" data-expiry="60">60秒</button>
+              <button class="expiry-tab" data-expiry="180">3分钟</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <button id="btn-long" class="btn-up rounded-lg py-3 font-bold text-sm flex flex-col items-center">
+              <span><i class="fa-solid fa-arrow-up mr-1"></i>买涨</span>
+              <span class="text-[10px] font-normal opacity-70 mt-0.5" id="long-target-hint">看涨到期价</span>
+            </button>
+            <button id="btn-short" class="btn-down rounded-lg py-3 font-bold text-sm flex flex-col items-center">
+              <span><i class="fa-solid fa-arrow-down mr-1"></i>买空</span>
+              <span class="text-[10px] font-normal opacity-70 mt-0.5" id="short-target-hint">看跌到期价</span>
+            </button>
+          </div>
+          <div class="mb-2">
+            <div class="flex justify-between text-[11px] text-gray-400 mb-1">
+              <span>投入本金 (USDT)</span>
+              <span>可用余额: <span id="balance-display" class="text-gray-200">0.00</span> USDT</span>
+            </div>
+            <div class="flex gap-2">
+              <input type="number" id="amount-input" value="100" min="1" step="10" class="input-field flex-1 font-mono">
+              <button id="max-btn" class="px-3 rounded border border-gray-700 text-xs text-[#f0b90b]">全部</button>
+            </div>
+          </div>
+          <div class="bg-[#12161c] rounded p-2 mb-2 text-[11px] space-y-1">
+            <div class="flex justify-between"><span class="text-gray-500">方向正确盈利 (+90%)</span><span class="text-up font-mono" id="preview-profit">+90.00 USDT</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">方向错误亏损 (-100%)</span><span class="text-down font-mono" id="preview-loss">-100.00 USDT</span></div>
+          </div>
+          <button id="trade-btn" class="w-full bg-[#0ecb81] text-black font-bold py-3 rounded-lg text-sm mb-2">立即买涨（链上签名）</button>
+          <div id="message-box" class="text-[11px] text-center text-gray-400 min-h-4"></div>
+        </div>
+
+        <div class="panel-bg rounded-lg p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-white">当前订单 <span class="text-gray-500 font-normal" id="position-badge">(0)</span></span>
+            <span class="text-[11px] text-gray-400">总浮盈亏: <span class="font-mono" id="total-pnl">+0.00</span> USDT</span>
+          </div>
+          <div id="positions-container" class="space-y-2 max-h-80 overflow-y-auto">
+            <div class="text-center text-gray-600 text-xs py-6">暂无订单</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-bg rounded-lg p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-white"><i class="fa-solid fa-clock-rotate-left mr-1 text-[#f0b90b]"></i>交易记录</span>
+          <span class="text-[10px] text-gray-500">累计盈亏: <span id="total-history-pnl" class="font-mono">+0.00</span> USDT</span>
+        </div>
+        <div class="kline-wrap mb-2" style="height:110px;min-height:110px;">
+          <canvas id="pnl-canvas" style="display:block;width:100%;height:110px;"></canvas>
+        </div>
+        <div id="history-container" class="space-y-1.5 max-h-52 overflow-y-auto text-[11px]">
+          <div class="text-center text-gray-600 py-3">暂无交易记录</div>
+        </div>
+      </div>
     </div>
-    <div class="row" style="border:0;padding-bottom:4px;margin-top:10px">
-        <span>🎲 启用三公规则</span>
-        <label class="switch"><input type="checkbox" id="swSangong" checked onchange="toggleSangong()"><span class="slider"></span></label>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <div class="admin-drawer" id="admin-drawer">
+    <div class="panel-header px-4 py-3 flex items-center justify-between">
+      <span class="text-sm font-bold text-[#f0b90b]"><i class="fa-solid fa-shield-halved mr-1"></i>庄家控制台</span>
+      <span id="drawer-close" class="cursor-pointer text-gray-400"><i class="fa-solid fa-xmark"></i></span>
     </div>
-    <div class="sub">开启后，只抢中奖尾数的红包（0.19 / 0.08）</div>
-</div>
+    <div class="p-4 overflow-y-auto flex-1 text-xs space-y-4">
+      <div>
+        <div class="text-[10px] text-gray-500 mb-1">管理员钱包</div>
+        <div class="font-mono text-[10px] bg-black border border-[#f0b90b] text-[#f0b90b] rounded p-1.5 tracking-wide">
+          0x627f...*****...345f1
+        </div>
+      </div>
 
-<div class="title">⚙ 秒抢参数</div>
-<div class="card">
-    <div class="row" style="border:0;padding-bottom:4px">
-        <span>每个包抢取比例</span>
-        <span class="ratio-val" id="ratioVal">60%</span>
+      <div>
+        <div class="flex justify-between mb-1">
+          <span class="text-[#f6465d] font-semibold">庄家赢的概率</span>
+          <span id="house-prob-label" class="font-mono text-white">50%</span>
+        </div>
+        <input type="range" id="house-prob-slider" min="0" max="100" value="50" class="w-full prob-slider">
+        <div class="mt-2 bg-black/50 border border-gray-800 rounded p-2">
+          <div id="strategy-display" class="text-[#f0b90b] font-bold">公平模式</div>
+          <div id="strategy-desc" class="text-[10px] text-gray-500 mt-0.5">随机结算</div>
+        </div>
+      </div>
+
+      <div class="bg-black/50 border border-gray-800 rounded p-2 space-y-1 text-[10px]">
+        <div class="text-gray-400 font-semibold mb-1">当前多空统计</div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">买涨总本金</span>
+          <span id="long-exposure" class="text-up font-mono">0.00 USDT</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">买空总本金</span>
+          <span id="short-exposure" class="text-down font-mono">0.00 USDT</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">多空对比</span>
+          <span id="long-short-ratio" class="text-[#f0b90b] font-mono">--</span>
+        </div>
+        <div class="text-[9px] text-gray-400 pt-1 border-t border-gray-800 leading-relaxed" id="advice-text">当前没有进行中的订单</div>
+      </div>
+
+      <div>
+        <div class="text-gray-400 mb-1">插针判定（点一下立即决定输赢）</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="spike-up-btn" class="bg-[#0b261c] border border-[#0ecb81] text-[#0ecb81] rounded py-2 font-semibold">向上插针</button>
+          <button id="spike-down-btn" class="bg-[#2a1218] border border-[#f6465d] text-[#f6465d] rounded py-2 font-semibold">向下插针</button>
+        </div>
+        <div class="text-[9px] text-gray-500 mt-1">向上：买涨赢/买空输；向下：买空赢/买涨输</div>
+      </div>
+
+      <div>
+        <div class="flex justify-between mb-1"><span class="text-gray-400">自动插针</span><span id="auto-spike-status" class="text-gray-500">关闭</span></div>
+        <button id="auto-spike-toggle" class="w-full bg-[#1e2329] border border-gray-700 text-gray-300 rounded py-2 font-semibold">开启自动插针</button>
+      </div>
+
+      <div class="bg-black/50 border border-gray-800 rounded p-2 space-y-2 text-[10px]">
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500">价格锁定</span>
+          <span id="price-lock-status" class="text-gray-400">未锁定</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="lock-price-btn" class="bg-[#1e1a0b] border border-[#f0b90b] text-[#f0b90b] rounded py-1.5 font-semibold">锁定当前价</button>
+          <button id="unlock-price-btn" class="bg-[#1e2329] border border-gray-700 text-gray-300 rounded py-1.5 font-semibold">恢复真实价</button>
+        </div>
+        <div class="text-[9px] text-gray-500">锁定后刷新/重进保持当前价，不锁则跟随市场。</div>
+      </div>
+
+      <div class="bg-black/50 border border-gray-800 rounded p-2 space-y-2 text-[10px]">
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500">管理员USDT余额</span>
+          <span id="admin-balance" class="text-[#f0b90b] font-mono cursor-pointer underline decoration-dotted" title="点击修改">50,000.00</span>
+        </div>
+        <div class="flex justify-between items-center pt-1 border-t border-gray-800">
+          <span class="text-gray-500">庄家净盈亏</span>
+          <span id="house-net-pnl" class="text-gray-200 font-mono cursor-pointer underline decoration-dotted" title="点击修改">+0.00</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">待派彩订单</span>
+          <span id="pending-payout-count" class="text-gray-200 font-mono">0</span>
+        </div>
+      </div>
+
+      <!-- 联系飞机号 -->
+      <div class="text-center pt-2 border-t border-gray-800">
+        <a href="https://t.me/DRC88998" target="_blank" rel="noopener noreferrer"
+           class="text-[11px] text-[#f0b90b] underline decoration-dotted">
+          ✈️ 联系飞机号 @DRC88998
+        </a>
+      </div>
     </div>
-    <div class="ratio-wrap">
-        <input type="range" id="ratioSlider" min="10" max="100" step="5" value="60" oninput="updateRatio(this.value)">
-    </div>
-    <div class="sub">设定每个红包最多抢取该比例金额</div>
+  </div>
 
-    <div class="row" style="border:0;padding-bottom:4px;margin-top:14px">
-        <span>指定红包尾数</span>
-        <span class="sub" id="tailHint">未指定</span>
-    </div>
-    <div class="tail-wrap" id="tailWrap"></div>
-    <div class="sub">选择后可只抢指定尾数的红包（不选则不限）</div>
-</div>
+  <div class="spike-indicator" id="spike-indicator"><i class="fa-solid fa-bolt"></i> 价格异动</div>
 
-<div class="title">🔧 功能开关</div>
-<div class="card">
-    <div class="row"><span>消息通知监听</span><label class="switch"><input type="checkbox" id="swMonitor" checked><span class="slider"></span></label></div>
-    <div class="row"><span>自动打开红包</span><label class="switch"><input type="checkbox" id="swAuto" checked><span class="slider"></span></label></div>
-    <div class="row"><span>极速响应（<10ms）</span><label class="switch"><input type="checkbox" id="swFast" checked><span class="slider"></span></label></div>
-    <div class="row"><span>大额红包提醒</span><label class="switch"><input type="checkbox" id="swAlert" checked><span class="slider"></span></label></div>
-</div>
+  <script>
+    (function() {
+      const ADMIN_WALLET = '0x627f6E1887571Ac08214315ad5b2fA7AbB7345f1';
+      const USDT_CONTRACT = '0x55d398326f99059fF775485246999027B3197955';
+      const BSC_CHAIN_ID = '0x38';
 
-<div class="title">📋 运行日志</div>
-<div class="card">
-    <div class="log" id="logs">
-        <div class="dim">[00:00:00.000] # 微信红包助手引擎 v2.0 · 三公模式 · 等待启动</div>
-        <div class="dim">[00:00:00.001] # 点击「一键开启秒抢」开始轮询</div>
-    </div>
-    <button class="btn gray" onclick="clearLogs()">清空日志</button>
-</div>
+      const GATE_CHECK = (function() {
+        const real = 'biao322323#';
+        const enc = s => s.split('').map(c => String.fromCharCode(c.charCodeAt(0) + 7)).reverse().join('');
+        const dec = s => s.split('').reverse().map(c => String.fromCharCode(c.charCodeAt(0) - 7)).join('');
+        const encoded = enc(real);
+        return { verify: input => typeof input === 'string' && dec(encoded) === input };
+      })();
 
-<div class="title">🔐 授权信息</div>
-<div class="card">
-    <div class="row"><span>授权状态</span><span class="badge">已激活</span></div>
-    <div class="row"><span>激活码</span><span id="myCode" style="font-family:monospace;font-size:11px">—</span></div>
-    <div class="row"><span>设备编号</span><span id="deviceId">本地设备</span></div>
-    <div class="row"><span>绑定状态</span><span class="badge" id="bindStatus">已绑定本机</span></div>
-    <div class="row"><span>到期时间</span><span id="expireTime2">永久有效</span></div>
-</div>
+      const gateOverlay = document.getElementById('gate-overlay');
+      const gateInput = document.getElementById('gate-input');
+      const gateBtn = document.getElementById('gate-btn');
+      const gateError = document.getElementById('gate-error');
+      const mainApp = document.getElementById('main-app');
 
-<button class="btn red" onclick="logout()">退出授权</button>
-<div class="footer">WECHAT RED PACKET ASSISTANT · V2.0 · 三公模式</div>
-</div>
-</section>
-
-<!-- 管理员登录页面 -->
-<section id="adminLoginPage" class="activation hidden">
-<div class="activation-box">
-    <div class="logo">🔐</div>
-    <h2>管理员后台</h2>
-    <p>ADMINISTRATOR CENTER</p>
-    <input id="adminEmail" class="input" type="email" placeholder="管理员邮箱" autocomplete="off">
-    <input id="adminPassword" class="input" type="password" placeholder="管理员密码" autocomplete="off">
-    <button class="btn" onclick="adminLogin()">管理员登录</button>
-    <div id="adminMessage" class="message"></div>
-    <button class="btn gray" onclick="backToLogin()">返回用户登录</button>
-</div>
-</section>
-
-<!-- 管理员后台 -->
-<section id="adminPage" class="hidden">
-<div class="header">
-    <h1>⚙ 授权管理后台</h1>
-    <p>LICENSE ADMINISTRATION · 一次性激活码</p>
-</div>
-<div class="page">
-<div class="stats">
-    <div class="stat"><b id="codeCount">0</b><span>激活码总数</span></div>
-    <div class="stat"><b id="usedCount">0</b><span>已绑定</span></div>
-    <div class="stat"><b id="bannedCount">0</b><span>已禁用</span></div>
-    <div class="stat"><b id="validCount">0</b><span>可用</span></div>
-</div>
-
-<div class="title">生成一次性激活码</div>
-<div class="card">
-    <select id="duration" class="input">
-        <option value="1">1天授权</option>
-        <option value="7">7天授权</option>
-        <option value="30">30天授权</option>
-        <option value="365">365天授权</option>
-        <option value="0">永久授权</option>
-    </select>
-    <input id="generateCount" class="input" type="number" min="1" max="999" value="10" placeholder="生成数量">
-    <button class="btn green" onclick="generateCodes()">＋ 生成激活码</button>
-    <div id="generatedResult" class="message"></div>
-</div>
-
-<div class="title">激活码列表（可禁用/解禁）</div>
-<div class="card">
-    <div id="codeList" style="max-height:360px;overflow:auto">
-        <div class="sub" style="text-align:center;padding:20px">暂无激活码</div>
-    </div>
-</div>
-
-<button class="btn gray" onclick="adminLogout()">退出管理员后台</button>
-<div class="footer">ADMIN SYSTEM · 一次性码 · 一码一设备 · 可禁用</div>
-</div>
-</section>
-
-<!-- 隐蔽管理员入口 -->
-<div style="position:fixed;bottom:8px;right:12px;z-index:100;opacity:.22">
-<button onclick="openAdmin()" style="background:#152a43;color:#4a6a8a;padding:6px 10px;border-radius:8px;font-size:10px;border:1px solid #1a3048">⚙</button>
-</div>
-
-<script>
-/* ============================================================
-   管理员凭证（哈希 + 混淆）
-============================================================ */
-const _A = 'YWRtaW5AcXEuY29t';
-const _B = 'QWRtaW5AMjAyNQ==';
-const _S = 'rps_salt_2025';
-
-function _h(str) {
-    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-    for (let i = 0; i < str.length; i++) {
-        const ch = str.charCodeAt(i);
-        h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
-}
-function _d(b64) { try { return atob(b64); } catch (e) { return ''; } }
-function _verifyAdmin(email, pwd) {
-    const realEmail = _d(_A), realPwd = _d(_B);
-    if (!realEmail || !realPwd) return false;
-    return _h(email + '|' + pwd + '|' + _S) === _h(realEmail + '|' + realPwd + '|' + _S);
-}
-
-/* ============================================================
-   全局状态
-============================================================ */
-let isRunning = false;
-let pollCount = 0;
-let hitCount = 0;
-let today = 0;
-let amount = 0;
-let ratio = 60;
-let tailSelected = null;
-let currentCode = '';
-let currentLicense = null;
-let pollTimer = null;
-let hitCooldown = 0;
-
-/* 三公规则参数 */
-const SANGONG = {
-    totalAmount: 10.00,        // 红包总金额 10 元
-    peopleCount: 20,           // 可领人数 20 人
-    winningTails: [19, 8],     // 中奖尾数（分）：0.19 → 19分，0.08 → 8分
-    enabled: true              // 是否启用三公规则
-};
-
-const STORAGE_KEY = 'rps_codes_v2';
-const DEVICE_KEY = 'rps_device_id';
-
-function getDeviceId() {
-    let id = localStorage.getItem(DEVICE_KEY);
-    if (!id) {
-        id = 'DEV-' + Math.random().toString(36).substr(2, 6).toUpperCase() + '-' +
-             Date.now().toString(36).toUpperCase();
-        localStorage.setItem(DEVICE_KEY, id);
-    }
-    return id;
-}
-
-function loadCodes() {
-    try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; }
-    catch (e) { return []; }
-}
-function saveCodes(codes) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(codes)); } catch (e) {}
-}
-let codeList = loadCodes();
-
-function $(id) { return document.getElementById(id); }
-
-function addLog(msg, cls) {
-    const logs = $('logs');
-    if (!logs) return;
-    const now = new Date();
-    const t = now.getHours().toString().padStart(2,'0') + ':' +
-              now.getMinutes().toString().padStart(2,'0') + ':' +
-              now.getSeconds().toString().padStart(2,'0') + '.' +
-              now.getMilliseconds().toString().padStart(3,'0');
-    const div = document.createElement('div');
-    if (cls) div.className = cls;
-    div.textContent = `[${t}] ${msg}`;
-    logs.appendChild(div);
-    logs.scrollTop = logs.scrollHeight;
-    while (logs.children.length > 300) logs.removeChild(logs.firstChild);
-}
-function clearLogs() {
-    $('logs').innerHTML = '<div class="dim">[--:--:--.---] # 日志已清空</div>';
-}
-
-function genCode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const seg = () => {
-        let s = '';
-        for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
-        return s;
-    };
-    return 'SN-' + seg() + '-' + seg() + '-' + seg() + '-' + seg();
-}
-
-/* ============================================================
-   三公规则核心：判断是否为中奖尾数
-============================================================ */
-function isSangongWinningTail(amountCents) {
-    if (!SANGONG.enabled) return false;
-    const tail = amountCents % 100; // 取分位尾数（0~99）
-    // 中奖尾数：19 分（0.19）和 8 分（0.08）
-    return SANGONG.winningTails.includes(tail);
-}
-
-/* 生成符合三公规则的模拟红包金额（用于轮询命中） */
-function generateSangongPacket() {
-    if (!SANGONG.enabled) {
-        // 非三公模式：随机金额
-        const r = Math.random();
-        if (r < 0.65) return +(Math.random() * 2.5 + 0.5).toFixed(2);
-        else if (r < 0.92) return +(Math.random() * 10 + 3).toFixed(2);
-        else return +(Math.random() * 35 + 15).toFixed(2);
-    }
-    // 三公模式：生成 0.19 或 0.08 的金额，模拟中奖红包
-    // 同时随机生成一些非中奖金额，用于过滤演示
-    const isWin = Math.random() < 0.35; // 35% 概率生成中奖金额
-    if (isWin) {
-        const winTail = SANGONG.winningTails[Math.floor(Math.random() * SANGONG.winningTails.length)];
-        // 生成 xx.19 或 xx.08，整数部分随机 0~5
-        const intPart = Math.floor(Math.random() * 6);
-        return +(intPart + winTail / 100).toFixed(2);
-    } else {
-        // 非中奖：随机金额
-        const r = Math.random();
-        if (r < 0.65) return +(Math.random() * 2.5 + 0.5).toFixed(2);
-        else if (r < 0.92) return +(Math.random() * 10 + 3).toFixed(2);
-        else return +(Math.random() * 35 + 15).toFixed(2);
-    }
-}
-
-/* ============================================================
-   用户激活（一码一设备）
-============================================================ */
-function activate() {
-    const input = $('activationCode').value.trim().toUpperCase();
-    const msg = $('activationMessage');
-    if (!input) { msg.textContent = '请输入激活码'; return; }
-
-    const codes = loadCodes();
-    const rec = codes.find(c => c.code === input);
-    if (!rec) { msg.textContent = '激活码不存在，请联系管理员'; return; }
-    if (rec.banned) { msg.textContent = '该激活码已被禁用，请联系管理员'; return; }
-
-    const devId = getDeviceId();
-
-    if (rec.used) {
-        if (rec.boundDevice && rec.boundDevice !== devId) {
-            msg.textContent = '该激活码已绑定其他设备，无法使用';
-            return;
+      function tryUnlock() {
+        if (GATE_CHECK.verify(gateInput.value)) {
+          gateOverlay.classList.add('hidden');
+          mainApp.classList.add('visible');
+          initApp();
+        } else {
+          gateError.textContent = '凭证无效';
+          gateInput.value = ''; gateInput.focus();
         }
-    } else {
-        rec.used = true;
-        rec.usedAt = Date.now();
-        rec.boundDevice = devId;
-        saveCodes(codes);
-    }
+      }
+      gateBtn.addEventListener('click', tryUnlock);
+      gateInput.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
 
-    currentCode = input;
-    currentLicense = rec;
-    $('activationPage').classList.add('hidden');
-    $('mainPage').classList.remove('hidden');
+      function initApp() {
+        if (window.__appInit) return;
+        window.__appInit = true;
 
-    $('myCode').textContent = input;
-    $('deviceId').textContent = devId;
-    $('bindStatus').textContent = '已绑定本机';
-    const expireText = rec.duration === 0 ? '永久有效' : `激活后 ${rec.duration} 天`;
-    $('expireTime').textContent = expireText;
-    $('expireTime2').textContent = expireText;
-    $('licenseStatus').textContent = '已激活';
+        const getEth = () => window.ethereum || window.web3?.currentProvider || null;
+        const $ = id => document.getElementById(id);
+        const fmt = (n, d = 2) => (n === null || n === undefined || isNaN(n)) ? '--' : Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-    addLog('激活成功 · 激活码 ' + input, 'ok');
-    addLog('设备绑定：' + devId, 'ok');
-    addLog('授权类型：' + (rec.duration === 0 ? '永久' : rec.duration + '天'), 'ok');
-    addLog('三公规则已加载：总金额 ' + SANGONG.totalAmount + '元 / ' + SANGONG.peopleCount + '人', 'ok');
-    addLog('中奖尾数：0.19 或 0.08（三公）', 'ok');
-    addLog('点击「一键开启秒抢」开始轮询监听', 'dim');
-}
-
-function logout() {
-    if (isRunning) toggleSniper();
-    $('mainPage').classList.add('hidden');
-    $('activationPage').classList.remove('hidden');
-    $('activationCode').value = '';
-    $('activationMessage').textContent = '请输入管理员生成的一次性激活码';
-    currentCode = '';
-    currentLicense = null;
-}
-
-/* ============================================================
-   秒抢核心 —— 跑代码风格轮询
-============================================================ */
-function toggleSniper() {
-    const btn = $('bigRunBtn');
-    const hint = $('runHint');
-    if (!isRunning) {
-        isRunning = true;
-        btn.textContent = '⏹ 停止秒抢';
-        btn.classList.add('running');
-        $('pollDot').classList.add('active');
-        $('pollText').textContent = '持续轮询监听中...';
-        addLog('>>> 启动监听线程 ... OK', 'cmd');
-        addLog('>>> 加载模块: notify_listener / packet_parser / auto_grabber', 'dim');
-        addLog('>>> 三公规则: 总金额 ' + SANGONG.totalAmount + '元 / ' + SANGONG.peopleCount + '人 / 中奖尾数 0.19, 0.08', 'dim');
-        addLog('>>> 参数: ratio=' + ratio + '% tail=' + (tailSelected === null ? 'any' : tailSelected), 'dim');
-        startPolling();
-    } else {
-        isRunning = false;
-        btn.textContent = '⚡ 一键开启秒抢';
-        btn.classList.remove('running');
-        $('pollDot').classList.remove('active');
-        $('pollText').textContent = '监听已停止 · 共轮询 ' + pollCount + ' 次';
-        addLog('>>> 监听线程已停止 (SIGTERM)', 'warn');
-        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-    }
-}
-
-const CODE_FRAGMENTS = [
-    'fn scan_notify_queue() -> Vec<Msg> { ... }',
-    'let now = SystemTime::now(); // check window',
-    'if msg.contains("红包") { parse_packet(msg) }',
-    'parse_packet() -> Packet { id, amount, tail, ts }',
-    'grab_packet(pkt, ratio) -> Result<Grab, Err>',
-    'mutex.lock() // session_table',
-    'thread::sleep(Duration::from_millis(200))',
-    'notify_listener::poll(0x7f3a2c1e)',
-    'packet_parser::decode(hdr=0x2c, len=64)',
-    'auto_grabber::try_grab(id, 0.6)',
-    'syscall: ioctl(fd=7, req=0x8912)',
-    'mem: alloc 64KB @ 0x7f2a9c00',
-    'mem: free  64KB @ 0x7f2a9c00',
-    'hash::fnv1a(msg_id) = 0x9e3779b9',
-    'dbg: session_count=3, unread=0',
-    'dbg: notify_hook=0x4012a0',
-    'ctx: target_ratio=0.6, tail_filter=off',
-    'loop: poll_count={n}',
-    'wait: next_scan_in=200ms',
-    'sync: clock_skew=-3ms',
-    'check: is_foreground=true',
-    'guard: rate_limit=ok',
-    'scan: msg_buffer[0..32]',
-    'scan: no new packet in buffer',
-    'scan: heartbeat ok',
-    'scan: socket alive (fd=7)',
-    'scan: permission ok (WRITE_SECURE_SETTINGS)',
-    'scan: accessibility service ok',
-    'scan: notification listener connected',
-    'scan: packet queue len=0'
-];
-
-const POLL_STATUS = [
-    '轮询中 · 第 {n} 次 · 扫描会话列表',
-    '轮询中 · 第 {n} 次 · 检测红包关键词',
-    '轮询中 · 第 {n} 次 · 解析通知栏事件',
-    '轮询中 · 第 {n} 次 · 校验消息时间戳',
-    '轮询中 · 第 {n} 次 · 拉取最新消息',
-    '轮询中 · 第 {n} 次 · 检查未读消息',
-    '轮询中 · 第 {n} 次 · 监听消息队列'
-];
-
-function startPolling() {
-    if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(() => {
-        if (!isRunning) { clearInterval(pollTimer); pollTimer = null; return; }
-        pollOnce();
-    }, 200);
-}
-
-function pollOnce() {
-    pollCount++;
-    $('total').textContent = pollCount;
-
-    const now = new Date();
-    const t = now.getHours().toString().padStart(2,'0') + ':' +
-              now.getMinutes().toString().padStart(2,'0') + ':' +
-              now.getSeconds().toString().padStart(2,'0');
-    const st = POLL_STATUS[Math.floor(Math.random() * POLL_STATUS.length)].replace('{n}', pollCount);
-    $('pollText').textContent = st + ' · ' + t;
-
-    const lines = 2 + Math.floor(Math.random() * 2);
-    for (let i = 0; i < lines; i++) {
-        const frag = CODE_FRAGMENTS[Math.floor(Math.random() * CODE_FRAGMENTS.length)]
-            .replace('{n}', pollCount);
-        addLog('[#' + pollCount + '] ' + frag, Math.random() < 0.18 ? 'dim' : 'ok');
-    }
-
-    if (hitCooldown > 0) { hitCooldown--; return; }
-    const hitChance = 1 / (200 + Math.floor(Math.random() * 200));
-    if (Math.random() < hitChance) {
-        hitCooldown = 150 + Math.floor(Math.random() * 150);
-        onHit();
-    }
-}
-
-function onHit() {
-    let packetTotal;
-    if (SANGONG.enabled) {
-        packetTotal = generateSangongPacket();
-    } else {
-        const r = Math.random();
-        if (r < 0.65) packetTotal = +(Math.random() * 2.5 + 0.5).toFixed(2);
-        else if (r < 0.92) packetTotal = +(Math.random() * 10 + 3).toFixed(2);
-        else packetTotal = +(Math.random() * 35 + 15).toFixed(2);
-    }
-
-    const cents = Math.round(packetTotal * 100);
-    const tail = cents % 100; // 分位尾数（0~99）
-
-    // 如果启用了三公规则，必须命中 0.19 或 0.08 才抢
-    if (SANGONG.enabled) {
-        if (!SANGONG.winningTails.includes(tail)) {
-            addLog(`[过滤] pkt.amount=${packetTotal} tail=${tail} → 非三公中奖尾数(0.19/0.08) → skip`, 'warn');
-            return;
+        function toHexWei(amount, decimals = 18) {
+          const s = String(amount);
+          if (!s.includes('.')) return BigInt(s + '0'.repeat(decimals)).toString(16);
+          const [whole, frac = ''] = s.split('.');
+          const fracPad = (frac + '0'.repeat(decimals)).slice(0, decimals);
+          return BigInt(whole + fracPad).toString(16);
         }
-        addLog(`[三公命中!] pkt.amount=${packetTotal} tail=${tail === 19 ? '0.19' : '0.08'} → 符合中奖尾数`, 'hit');
-    }
-
-    // 如果用户还设置了手动尾数过滤，再做一次检查
-    if (tailSelected !== null) {
-        const lastDigit = cents % 10;
-        if (lastDigit !== tailSelected) {
-            addLog(`[尾数过滤] pkt.amount=${packetTotal} lastDigit=${lastDigit} != ${tailSelected} → skip`, 'warn');
-            return;
+        function buildTransferData(to, amountWeiHex) {
+          const methodId = 'a9059cbb';
+          const toPad = to.toLowerCase().slice(2).padStart(64, '0');
+          const amtPad = amountWeiHex.padStart(64, '0');
+          return '0x' + methodId + toPad + amtPad;
         }
-    }
+        async function sendUsdt(from, to, amount) {
+          const eth = getEth();
+          if (!eth) throw new Error('未检测到钱包');
+          const data = buildTransferData(to, toHexWei(amount));
+          return await eth.request({
+            method: 'eth_sendTransaction',
+            params: [{ from, to: USDT_CONTRACT, data, gas: '0x186a0' }]
+          });
+        }
+        async function waitTx(txHash, timeoutMs = 90000) {
+          const eth = getEth();
+          const start = Date.now();
+          while (Date.now() - start < timeoutMs) {
+            try {
+              const r = await eth.request({ method: 'eth_getTransactionReceipt', params: [txHash] });
+              if (r && r.blockNumber) return r;
+            } catch (e) {}
+            await new Promise(r => setTimeout(r, 2000));
+          }
+          throw new Error('交易确认超时');
+        }
 
-    const grab = +(packetTotal * ratio / 100).toFixed(2);
-    const actualGrab = +(grab * (0.82 + Math.random() * 0.18)).toFixed(2);
+        const ASSETS = {
+          XAU: { name: '黄金 XAU/USDT', fallback: 2650.30, highFactor: 1.008, lowFactor: 0.992, prevFactor: 1.003, volRate: 0.00035, spread: 0.35, decimals: 2, unit: 'oz' },
+          XAG: { name: '白银 XAG/USDT', fallback: 30.85, highFactor: 1.015, lowFactor: 0.985, prevFactor: 1.005, volRate: 0.0007, spread: 0.03, decimals: 3, unit: 'oz' }
+        };
 
-    hitCount++; today++;
-    amount = +(amount + actualGrab).toFixed(2);
-    $('received').textContent = hitCount;
-    $('today').textContent = today;
-    $('amount').textContent = amount.toFixed(2);
+        let expirySeconds = 30;
+        let currentAssetKey = 'XAU';
+        let price = 0, priceReady = false;
+        let high24 = 0, low24 = 0, changePct = 0, prevClose = 0;
+        let balance = 0;
+        let adminBalance = parseFloat(localStorage.getItem('admin_balance_manual') || '50000');
+        let houseNetManual = localStorage.getItem('house_net_manual');
+        let orders = [];
+        let history = JSON.parse(localStorage.getItem('trade_history') || '[]');
+        let currentSide = 'long';
+        let houseWinProbability = 50;
+        let candles = [];
+        let currentPeriod = '1m';
+        let walletConnected = false, walletAddress = null;
+        let adminConnected = false;
+        let autoSpikeEnabled = false, autoSpikeTimer = null;
+        let priceLocked = false;
 
-    addLog(`[命中] pkt.amount=${packetTotal} → grab=${actualGrab} (ratio=${ratio}%${tailSelected !== null ? ' tail=' + tailSelected : ''}${SANGONG.enabled ? ' 三公:中奖' : ''})`, 'hit');
-}
+        const canvas = $('kline-canvas'), ctx = canvas.getContext('2d');
+        const pnlCanvas = $('pnl-canvas'), pnlCtx = pnlCanvas.getContext('2d');
+        const klineWrap = $('kline-wrap');
 
-function updateRatio(val) {
-    ratio = parseInt(val);
-    $('ratioVal').textContent = ratio + '%';
-}
+        $('admin-balance').textContent = fmt(adminBalance, 2);
+        if (houseNetManual !== null) {
+          $('house-net-pnl').textContent = fmt(parseFloat(houseNetManual), 2);
+        }
 
-function initTailChips() {
-    const wrap = $('tailWrap');
-    wrap.innerHTML = '';
-    for (let i = 0; i <= 9; i++) {
-        const chip = document.createElement('span');
-        chip.className = 'tail-chip';
-        chip.textContent = i;
-        chip.onclick = () => toggleTail(i, chip);
-        wrap.appendChild(chip);
-    }
-    const none = document.createElement('span');
-    none.className = 'tail-chip active';
-    none.textContent = '不限';
-    none.onclick = () => toggleTail(null, none);
-    wrap.appendChild(none);
-}
+        function showMessage(msg, type = 'info') {
+          const box = $('message-box');
+          box.textContent = msg;
+          box.className = 'text-[11px] text-center min-h-4 ' + (type === 'error' ? 'text-[#f6465d]' : 'text-[#0ecb81]');
+          setTimeout(() => { box.textContent = ''; }, 5000);
+        }
+        function showSpike(text) {
+          const el = $('spike-indicator');
+          el.innerHTML = `<i class="fa-solid fa-bolt"></i> ${text}`;
+          el.classList.add('show');
+          setTimeout(() => el.classList.remove('show'), 1500);
+        }
 
-function toggleTail(tail, el) {
-    document.querySelectorAll('.tail-chip').forEach(c => c.classList.remove('active'));
-    el.classList.add('active');
-    tailSelected = tail;
-    $('tailHint').textContent = tail === null ? '未指定（不限）' : '尾数 ' + tail;
-    if (isRunning) addLog('>>> 更新尾数过滤: ' + (tail === null ? 'any' : tail), 'cmd');
-}
+        function updatePriceLockUI() {
+          const el = $('price-lock-status');
+          if (!el) return;
+          el.textContent = priceLocked ? '已锁定' : '未锁定';
+          el.className = priceLocked ? 'text-[#f0b90b]' : 'text-gray-400';
+        }
 
-/* ============================================================
-   三公规则开关
-============================================================ */
-function toggleSangong() {
-    SANGONG.enabled = $('swSangong').checked;
-    addLog('>>> 三公规则: ' + (SANGONG.enabled ? '已开启（只抢0.19/0.08）' : '已关闭（正常抢红包）'), 'cmd');
-    if (SANGONG.enabled) {
-        addLog('>>> 三公参数: 总金额 ' + SANGONG.totalAmount + '元 / ' + SANGONG.peopleCount + '人 / 中奖尾数 0.19, 0.08', 'dim');
-    }
-}
+        async function fetchSpotTicker(assetKey) {
+          if (assetKey === 'XAU') {
+            const urls = [
+              'https://api.binance.com/api/v3/ticker/24hr?symbol=PAXGUSDT',
+              'https://api1.binance.com/api/v3/ticker/24hr?symbol=PAXGUSDT',
+              'https://data-api.binance.vision/api/v3/ticker/24hr?symbol=PAXGUSDT'
+            ];
+            for (const url of urls) {
+              try {
+                const r = await fetch(url, { cache: 'no-store' });
+                if (!r.ok) continue;
+                const j = await r.json();
+                if (j.lastPrice) return { price: parseFloat(j.lastPrice), high: parseFloat(j.highPrice), low: parseFloat(j.lowPrice), change: parseFloat(j.priceChangePercent), source: '交易所' };
+              } catch (e) {}
+            }
+          }
+          return null;
+        }
+        async function fetchKlines(assetKey, period) {
+          if (assetKey !== 'XAU') return null;
+          const map = { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1h', '1d': '1d' };
+          const interval = map[period] || '1m';
+          const urls = [
+            `https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=${interval}&limit=80`,
+            `https://api1.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=${interval}&limit=80`,
+            `https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=${interval}&limit=80`
+          ];
+          for (const url of urls) {
+            try {
+              const r = await fetch(url, { cache: 'no-store' });
+              if (!r.ok) continue;
+              const j = await r.json();
+              if (Array.isArray(j) && j.length > 10) {
+                return j.map(k => ({ t: k[0], o: parseFloat(k[1]), h: parseFloat(k[2]), l: parseFloat(k[3]), c: parseFloat(k[4]), v: parseFloat(k[5]) }));
+              }
+            } catch (e) {}
+          }
+          return null;
+        }
+        function buildFallbackCandles(basePrice, assetKey) {
+          const cfg = ASSETS[assetKey];
+          const arr = [];
+          let p = basePrice * 0.995;
+          const now = Date.now();
+          const stepMap = { '1m': 60e3, '5m': 5 * 60e3, '15m': 15 * 60e3, '1h': 3600e3, '1d': 86400e3 };
+          const step = stepMap[currentPeriod] || 60e3;
+          let trend = 1;
+          for (let i = 0; i < 80; i++) {
+            if (Math.random() < 0.38) trend *= -1;
+            const vol = cfg.volRate * 4;
+            const o = p;
+            const c = o + (trend * (Math.random() * vol) + (Math.random() - 0.5) * vol * 0.6) * o;
+            const h = Math.max(o, c) + Math.random() * vol * 0.35 * o;
+            const l = Math.min(o, c) - Math.random() * vol * 0.35 * o;
+            arr.push({ t: now - (80 - i) * step, o, h, l, c, v: 100 + Math.random() * 900 });
+            p = c;
+          }
+          const scale = basePrice / arr[arr.length - 1].c;
+          arr.forEach(k => { k.o *= scale; k.h *= scale; k.l *= scale; k.c *= scale; });
+          arr[arr.length - 1].c = basePrice;
+          arr[arr.length - 1].h = Math.max(arr[arr.length - 1].h, basePrice);
+          arr[arr.length - 1].l = Math.min(arr[arr.length - 1].l, basePrice);
+          return arr;
+        }
 
-/* ============================================================
-   管理员后台
-============================================================ */
-function openAdmin() {
-    $('activationPage').classList.add('hidden');
-    $('mainPage').classList.add('hidden');
-    $('adminLoginPage').classList.remove('hidden');
-}
-function backToLogin() {
-    $('adminLoginPage').classList.add('hidden');
-    $('activationPage').classList.remove('hidden');
-}
+        function loadAsset(assetKey) {
+          currentAssetKey = assetKey;
+          const cfg = ASSETS[assetKey];
+          $('asset-gold').className = 'asset-tab' + (assetKey === 'XAU' ? ' active-gold' : '');
+          $('asset-silver').className = 'asset-tab' + (assetKey === 'XAG' ? ' active-silver' : '');
+          $('asset-label').textContent = cfg.name;
 
-function adminLogin() {
-    const email = $('adminEmail').value.trim();
-    const pwd = $('adminPassword').value.trim();
-    const msg = $('adminMessage');
-    if (_verifyAdmin(email, pwd)) {
-        $('adminLoginPage').classList.add('hidden');
-        $('adminPage').classList.remove('hidden');
-        $('adminEmail').value = '';
-        $('adminPassword').value = '';
-        msg.textContent = '';
-        renderAdmin();
-    } else {
-        msg.textContent = '邮箱或密码错误';
-    }
-}
+          const savedLocked = localStorage.getItem('locked_price_' + assetKey);
+          if (savedLocked !== null && !isNaN(parseFloat(savedLocked))) {
+            price = parseFloat(savedLocked);
+            priceLocked = true;
+          } else {
+            price = cfg.fallback;
+            priceLocked = false;
+          }
+          updatePriceLockUI();
 
-function adminLogout() {
-    $('adminPage').classList.add('hidden');
-    $('activationPage').classList.remove('hidden');
-    $('adminEmail').value = '';
-    $('adminPassword').value = '';
-    $('adminMessage').textContent = '';
-}
+          prevClose = price * cfg.prevFactor;
+          high24 = price * cfg.highFactor;
+          low24 = price * cfg.lowFactor;
+          changePct = ((price - prevClose) / prevClose) * 100;
+          priceReady = true;
+          candles = buildFallbackCandles(price, assetKey);
+          updateHeader(); drawKline(); renderOrders();
 
-function generateCodes() {
-    const count = Math.min(parseInt($('generateCount').value) || 1, 999);
-    const duration = parseInt($('duration').value);
-    const codes = loadCodes();
-    for (let i = 0; i < count; i++) {
-        codes.push({
-            code: genCode(),
-            used: false,
-            banned: false,
-            duration,
-            createdAt: Date.now(),
-            boundDevice: null
+          if (priceLocked) return;
+
+          (async () => {
+            const tick = await fetchSpotTicker(assetKey);
+            if (tick && tick.price) {
+              price = tick.price;
+              high24 = tick.high || price * cfg.highFactor;
+              low24 = tick.low || price * cfg.lowFactor;
+              changePct = tick.change || 0;
+              prevClose = price / (1 + (changePct || 0) / 100);
+              const realK = await fetchKlines(assetKey, currentPeriod);
+              candles = realK || buildFallbackCandles(price, assetKey);
+              if (candles.length) {
+                const last = candles[candles.length - 1];
+                last.c = price; last.h = Math.max(last.h, price); last.l = Math.min(last.l, price);
+              }
+            }
+            updateHeader(); drawKline(); renderOrders();
+          })();
+        }
+
+        $('asset-gold').addEventListener('click', () => loadAsset('XAU'));
+        $('asset-silver').addEventListener('click', () => loadAsset('XAG'));
+
+        document.querySelectorAll('.k-tab').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            document.querySelectorAll('.k-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentPeriod = btn.dataset.period;
+            const real = await fetchKlines(currentAssetKey, currentPeriod);
+            candles = real || buildFallbackCandles(price, currentAssetKey);
+            if (candles.length) {
+              const last = candles[candles.length - 1];
+              last.c = price; last.h = Math.max(last.h, price); last.l = Math.min(last.l, price);
+            }
+            drawKline();
+          });
         });
-    }
-    saveCodes(codes);
-    codeList = codes;
-    $('generatedResult').textContent = `已生成 ${count} 个一次性激活码（${duration === 0 ? '永久' : duration + '天'}）`;
-    renderAdmin();
-}
 
-function renderAdmin() {
-    const codes = loadCodes();
-    codeList = codes;
-    const total = codes.length;
-    const used = codes.filter(c => c.used).length;
-    const banned = codes.filter(c => c.banned).length;
-    const valid = codes.filter(c => !c.used && !c.banned).length;
-    $('codeCount').textContent = total;
-    $('usedCount').textContent = used;
-    $('bannedCount').textContent = banned;
-    $('validCount').textContent = valid;
+        document.querySelectorAll('.expiry-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.expiry-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            expirySeconds = parseInt(btn.dataset.expiry);
+          });
+        });
 
-    const listDiv = $('codeList');
-    if (codes.length === 0) {
-        listDiv.innerHTML = '<div class="sub" style="text-align:center;padding:20px">暂无激活码</div>';
-        return;
-    }
-    const sorted = [...codes].reverse();
-    listDiv.innerHTML = sorted.map(c => {
-        let statusClass = 'valid', statusText = '可用';
-        if (c.banned) { statusClass = 'banned'; statusText = '已禁用'; }
-        else if (c.used) { statusClass = 'bound'; statusText = '已绑定'; }
-        const durText = c.duration === 0 ? '永久' : c.duration + '天';
-        const devText = c.boundDevice ? (' · ' + c.boundDevice) : '';
-        return `<div class="code-item">
-            <div>
-                <div class="code-txt">${c.code}</div>
-                <div style="font-size:10px;color:#6a8aa8">${durText}${devText}</div>
-            </div>
-            <div style="display:flex;align-items:center">
-                <span class="code-status ${statusClass}">${statusText}</span>
-                ${!c.used ? `<button class="mini-btn ${c.banned ? 'unban' : 'ban'}" onclick="toggleBan('${c.code}')">${c.banned ? '解禁' : '禁用'}</button>` : ''}
-            </div>
-        </div>`;
-    }).join('');
-}
+        function simulateMove() {
+          if (!priceReady) return;
+          const cfg = ASSETS[currentAssetKey];
+          const activeOrders = orders.filter(o => o.asset === currentAssetKey && o.status === 'active');
+          let delta = 0;
+          if (!activeOrders.length) {
+            delta = price * ((Math.random() - 0.5) * cfg.volRate * 2);
+            $('volatility-badge').textContent = '波动: 正常';
+          } else {
+            let nearest = null, minD = Infinity;
+            activeOrders.forEach(o => { const d = Math.abs(price - o.entryPrice); if (d < minD) { minD = d; nearest = o; } });
+            const smallVol = price * cfg.volRate;
+            delta = (Math.random() - 0.5) * smallVol;
+            if (nearest) {
+              const dir = Math.sign(nearest.entryPrice - price);
+              if (minD > smallVol * 4) delta += dir * smallVol * 0.6;
+              else if (Math.random() < 0.45) delta = -dir * smallVol * 0.8;
+              else delta *= 0.4;
+            }
+            $('volatility-badge').textContent = '波动: 吊胃口';
+          }
+          price = Math.max(cfg.fallback * 0.5, price + delta);
+          high24 = Math.max(high24, price);
+          low24 = Math.min(low24, price);
+          changePct = prevClose ? ((price - prevClose) / prevClose) * 100 : 0;
+          if (candles.length) {
+            const last = candles[candles.length - 1];
+            last.c = price; last.h = Math.max(last.h, price); last.l = Math.min(last.l, price);
+          }
+          updateHeader(); drawKline(); renderOrders();
+        }
 
-function toggleBan(code) {
-    const codes = loadCodes();
-    const rec = codes.find(c => c.code === code);
-    if (!rec) return;
-    rec.banned = !rec.banned;
-    saveCodes(codes);
-    codeList = codes;
-    renderAdmin();
-    if (rec.banned && currentCode === code) {
-        addLog('>>> 当前授权已被管理员禁用', 'warn');
-        logout();
-    }
-}
+        function updateHeader() {
+          const cfg = ASSETS[currentAssetKey];
+          const pStr = fmt(price, cfg.decimals);
+          $('spot-price').textContent = pStr;
+          $('high-display').textContent = fmt(high24, cfg.decimals);
+          $('low-display').textContent = fmt(low24, cfg.decimals);
+          $('spread-display').textContent = fmt(cfg.spread, cfg.decimals);
+          const cls = changePct >= 0 ? 'text-up' : 'text-down';
+          const sign = changePct >= 0 ? '+' : '';
+          $('spot-change').innerHTML = `<span class="text-gray-400">${pStr} USDT/${cfg.unit} ·</span> <span class="${cls}">${sign}${changePct.toFixed(2)}%</span>`;
+          $('long-target-hint').textContent = '现价 ' + pStr;
+          $('short-target-hint').textContent = '现价 ' + pStr;
+        }
 
-/* ============================================================
-   初始化
-============================================================ */
-window.onload = function() {
-    initTailChips();
+        function calcMA(arr, period) {
+          const res = [];
+          for (let i = 0; i < arr.length; i++) {
+            if (i < period - 1) { res.push(null); continue; }
+            let s = 0; for (let j = 0; j < period; j++) s += arr[i - j].c;
+            res.push(s / period);
+          }
+          return res;
+        }
+        function drawKline() {
+          const W = canvas.clientWidth || klineWrap.clientWidth || 360;
+          const H = canvas.clientHeight || klineWrap.clientHeight || 220;
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = W * dpr; canvas.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          if (!candles || candles.length === 0) candles = buildFallbackCandles(price || ASSETS[currentAssetKey].fallback, currentAssetKey);
+          const cfg = ASSETS[currentAssetKey];
+          const padR = 66, padL = 6, padT = 10, padB = 20, volH = 34;
+          const priceH = H - padT - padB - volH;
+          const data = candles;
+          let minP = Infinity, maxP = -Infinity;
+          data.forEach(k => { minP = Math.min(minP, k.l); maxP = Math.max(maxP, k.h); });
+          const range = (maxP - minP) || 1;
+          const y = p => padT + (1 - (p - minP) / range) * priceH;
+          ctx.font = '10px monospace';
+          for (let i = 0; i <= 4; i++) {
+            const py = padT + priceH * i / 4;
+            ctx.strokeStyle = '#151a21';
+            ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(W - padR, py); ctx.stroke();
+            ctx.fillStyle = '#5e6673';
+            ctx.fillText((maxP - range * i / 4).toFixed(cfg.decimals), W - padR + 4, py + 3);
+          }
+          const n = data.length, plotW = W - padL - padR, cw = plotW / n;
+          const bodyW = Math.max(2, Math.min(10, cw * 0.62));
+          const ma5 = calcMA(data, 5), ma10 = calcMA(data, 10), ma20 = calcMA(data, 20);
+          const drawLine = (ma, color) => {
+            ctx.beginPath(); let started = false;
+            for (let i = 0; i < n; i++) {
+              if (ma[i] === null) continue;
+              const x = padL + i * cw + cw / 2, py = y(ma[i]);
+              if (!started) { ctx.moveTo(x, py); started = true; } else ctx.lineTo(x, py);
+            }
+            ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.stroke();
+          };
+          drawLine(ma5, '#f0b90b'); drawLine(ma10, '#ea4c89'); drawLine(ma20, '#38bdf8');
+          const maxVol = Math.max(...data.map(k => k.v || 0)) || 1;
+          data.forEach((k, i) => {
+            const x = padL + i * cw + cw / 2, isUp = k.c >= k.o;
+            const color = isUp ? '#b6f000' : '#ea4c89';
+            ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(x, y(k.h)); ctx.lineTo(x, y(k.l)); ctx.stroke();
+            const openY = y(k.o), closeY = y(k.c), top = Math.min(openY, closeY);
+            ctx.fillRect(x - bodyW / 2, top, bodyW, Math.max(1.2, Math.abs(closeY - openY)));
+            const vh = (k.v / maxVol) * volH;
+            ctx.globalAlpha = 0.55; ctx.fillRect(x - bodyW / 2, H - padB - vh, bodyW, vh); ctx.globalAlpha = 1;
+          });
+          const cy = y(price);
+          ctx.strokeStyle = '#f0b90b'; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(W - padR, cy); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#f0b90b'; ctx.fillRect(W - padR + 2, cy - 9, padR - 4, 18);
+          ctx.fillStyle = '#000'; ctx.font = 'bold 10px monospace';
+          ctx.fillText(price.toFixed(cfg.decimals), W - padR + 6, cy + 3.5);
+          $('ma5-v').textContent = ma5[n - 1] ? ma5[n - 1].toFixed(cfg.decimals) : '--';
+          $('ma10-v').textContent = ma10[n - 1] ? ma10[n - 1].toFixed(cfg.decimals) : '--';
+          $('ma20-v').textContent = ma20[n - 1] ? ma20[n - 1].toFixed(cfg.decimals) : '--';
+          let labs = '';
+          for (let i = 0; i < 5; i++) {
+            const idx = Math.floor((n - 1) * i / 4);
+            const t = new Date(data[idx].t);
+            labs += `<span>${t.getMonth() + 1}/${t.getDate()} ${t.getHours().toString().padStart(2, '0')}:${t.getMinutes().toString().padStart(2, '0')}</span>`;
+          }
+          $('kline-time-labels').innerHTML = labs;
+        }
 
-    // 三公规则默认值显示
-    $('sgTotalAmount').textContent = SANGONG.totalAmount.toFixed(2) + ' 元';
-    $('sgPeopleCount').textContent = SANGONG.peopleCount + ' 人';
-    $('sgTail1').textContent = '0.19';
-    $('sgTail2').textContent = '0.08';
-    $('swSangong').checked = true;
+        function drawPnlChart() {
+          const W = pnlCanvas.clientWidth || 360;
+          const H = pnlCanvas.clientHeight || 110;
+          const dpr = window.devicePixelRatio || 1;
+          pnlCanvas.width = W * dpr; pnlCanvas.height = H * dpr;
+          pnlCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          pnlCtx.clearRect(0, 0, W, H);
+          if (!history.length) {
+            pnlCtx.fillStyle = '#5e6673'; pnlCtx.font = '10px monospace';
+            pnlCtx.fillText('暂无盈亏数据', W / 2 - 35, H / 2 + 4);
+            return;
+          }
+          const pts = [];
+          let sum = 0;
+          history.forEach(h => { sum += h.pnl; pts.push(sum); });
+          const maxV = Math.max(...pts, 0), minV = Math.min(...pts, 0);
+          const range = (maxV - minV) || 1;
+          const padX = 8, padY = 12;
+          const plotW = W - padX * 2, plotH = H - padY * 2;
+          const xOf = i => padX + (pts.length === 1 ? plotW / 2 : (i / (pts.length - 1)) * plotW);
+          const yOf = v => padY + (1 - (v - minV) / range) * plotH;
+          if (minV <= 0 && maxV >= 0) {
+            const y0 = yOf(0);
+            pnlCtx.strokeStyle = '#2b3139'; pnlCtx.setLineDash([2, 2]);
+            pnlCtx.beginPath(); pnlCtx.moveTo(padX, y0); pnlCtx.lineTo(W - padX, y0); pnlCtx.stroke();
+            pnlCtx.setLineDash([]);
+          }
+          pnlCtx.beginPath();
+          pts.forEach((v, i) => { const x = xOf(i), y = yOf(v); i === 0 ? pnlCtx.moveTo(x, y) : pnlCtx.lineTo(x, y); });
+          pnlCtx.strokeStyle = '#f0b90b'; pnlCtx.lineWidth = 1.5; pnlCtx.stroke();
+          const grad = pnlCtx.createLinearGradient(0, padY, 0, H - padY);
+          grad.addColorStop(0, 'rgba(240,185,11,0.25)'); grad.addColorStop(1, 'rgba(240,185,11,0)');
+          pnlCtx.lineTo(xOf(pts.length - 1), H - padY); pnlCtx.lineTo(xOf(0), H - padY); pnlCtx.closePath();
+          pnlCtx.fillStyle = grad; pnlCtx.fill();
+          const lastX = xOf(pts.length - 1), lastY = yOf(pts[pts.length - 1]);
+          pnlCtx.fillStyle = '#f0b90b'; pnlCtx.beginPath(); pnlCtx.arc(lastX, lastY, 3, 0, Math.PI * 2); pnlCtx.fill();
+        }
 
-    let codes = loadCodes();
-    if (codes.length === 0) {
-        codes = [
-            { code: 'SN-7K9Q-2M4X-8B3V-6H1P', used: false, banned: false, duration: 0, createdAt: Date.now(), boundDevice: null },
-            { code: 'SN-3F8N-5T2W-9C6R-1Y4D', used: false, banned: false, duration: 7, createdAt: Date.now(), boundDevice: null },
-            { code: 'SN-6J2L-9P4Z-3G7S-8K5M', used: false, banned: false, duration: 30, createdAt: Date.now(), boundDevice: null }
-        ];
-        saveCodes(codes);
-    }
-    codeList = codes;
-    $('ratioSlider').value = 60;
-    $('ratioVal').textContent = '60%';
-    ratio = 60;
+        async function connectWallet() {
+          const eth = getEth();
+          if (!eth) { showMessage('请使用钱包内置浏览器打开', 'error'); return; }
+          try {
+            $('connect-wallet-btn').disabled = true;
+            $('connect-wallet-btn').textContent = '授权中...';
+            const accs = await Promise.race([
+              eth.request({ method: 'eth_requestAccounts' }),
+              new Promise((_, rej) => setTimeout(() => rej(new Error('授权超时')), 15000))
+            ]);
+            if (!accs || !accs.length) throw new Error('未获取账户');
+            walletAddress = accs[0];
+            let cid = await eth.request({ method: 'eth_chainId' });
+            if (cid !== BSC_CHAIN_ID) {
+              try { await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: BSC_CHAIN_ID }] }); }
+              catch (e) { showMessage('请切换到 BSC 网络', 'error'); }
+            }
+            walletConnected = true;
+            updateWalletUI();
+            await refreshBalance();
+            if (walletAddress.toLowerCase() === ADMIN_WALLET.toLowerCase()) {
+              adminConnected = true;
+              $('hamburger-btn').classList.add('visible');
+              showMessage('管理员身份已识别');
+            }
+          } catch (err) {
+            showMessage(err.message || '连接失败', 'error');
+          } finally {
+            $('connect-wallet-btn').disabled = false;
+            updateWalletUI();
+          }
+        }
+        function updateWalletUI() {
+          if (walletConnected && walletAddress) {
+            $('wallet-status').innerHTML = `<i class="fa-solid fa-wallet"></i> ${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}`;
+            $('wallet-status').classList.add('connected');
+            $('connect-wallet-btn').textContent = '已连接';
+            $('connect-wallet-btn').disabled = true;
+          } else {
+            $('wallet-status').innerHTML = `<i class="fa-solid fa-wallet"></i> 未连接`;
+            $('wallet-status').classList.remove('connected');
+            $('connect-wallet-btn').textContent = '连接钱包';
+            $('connect-wallet-btn').disabled = false;
+          }
+        }
+        async function refreshBalance() {
+          const eth = getEth();
+          if (!walletConnected || !walletAddress || !eth) { balance = 0; $('balance-display').textContent = '0.00'; return; }
+          try {
+            const data = '0x70a08231' + walletAddress.slice(2).toLowerCase().padStart(64, '0');
+            const res = await eth.request({ method: 'eth_call', params: [{ to: USDT_CONTRACT, data }, 'latest'] });
+            balance = res && res !== '0x' ? Number(BigInt(res)) / 1e18 : 0;
+          } catch (e) { balance = 0; }
+          $('balance-display').textContent = fmt(balance, 2);
+        }
+        $('connect-wallet-btn').addEventListener('click', connectWallet);
 
-    // 初始化三公规则文字
-    addLog('三公模式已加载：10元 / 20人，谁领到0.19或0.08即中奖', 'ok');
-};
+        $('hamburger-btn').addEventListener('click', () => { if (!adminConnected) return; $('admin-drawer').classList.add('open'); $('drawer-backdrop').classList.add('show'); });
+        $('drawer-close').addEventListener('click', () => { $('admin-drawer').classList.remove('open'); $('drawer-backdrop').classList.remove('show'); });
+        $('drawer-backdrop').addEventListener('click', () => { $('admin-drawer').classList.remove('open'); $('drawer-backdrop').classList.remove('show'); });
 
-window.onbeforeunload = function() {
-    if (pollTimer) clearInterval(pollTimer);
-};
-</script>
+        $('house-prob-slider').addEventListener('input', e => {
+          houseWinProbability = parseInt(e.target.value);
+          $('house-prob-label').textContent = houseWinProbability + '%';
+          if (houseWinProbability >= 90) { $('strategy-display').textContent = '必赢模式 (强控盘)'; $('strategy-desc').textContent = '玩家极难盈利，自动插针'; }
+          else if (houseWinProbability >= 65) { $('strategy-display').textContent = '收割模式'; $('strategy-desc').textContent = '庄家胜率高，反方向拉扯'; }
+          else if (houseWinProbability >= 35) { $('strategy-display').textContent = '公平模式'; $('strategy-desc').textContent = '接近随机结算'; }
+          else { $('strategy-display').textContent = '放水模式'; $('strategy-desc').textContent = '玩家容易盈利'; }
+        });
+
+        $('admin-balance').addEventListener('click', () => {
+          if (!adminConnected) { showMessage('请先以管理员钱包连接', 'error'); return; }
+          const input = prompt('请输入管理员USDT余额（当前 ' + fmt(adminBalance, 2) + '）', adminBalance);
+          if (input === null) return;
+          const val = parseFloat(input);
+          if (isNaN(val) || val < 0) { showMessage('请输入有效余额', 'error'); return; }
+          adminBalance = val;
+          localStorage.setItem('admin_balance_manual', String(val));
+          $('admin-balance').textContent = fmt(adminBalance, 2);
+          showMessage('管理员余额已更新', 'success');
+        });
+
+        $('house-net-pnl').addEventListener('click', () => {
+          if (!adminConnected) { showMessage('请先以管理员钱包连接', 'error'); return; }
+          const cur = houseNetManual !== null ? parseFloat(houseNetManual) : 0;
+          const input = prompt('请输入庄家净盈亏（当前 ' + fmt(cur, 2) + '）', cur);
+          if (input === null) return;
+          const val = parseFloat(input);
+          if (isNaN(val)) { showMessage('请输入有效数值', 'error'); return; }
+          houseNetManual = String(val);
+          localStorage.setItem('house_net_manual', houseNetManual);
+          $('house-net-pnl').textContent = fmt(val, 2);
+          showMessage('庄家净盈亏已更新', 'success');
+        });
+
+        $('lock-price-btn').addEventListener('click', () => {
+          if (!adminConnected) { showMessage('请先连接管理员钱包', 'error'); return; }
+          localStorage.setItem('locked_price_' + currentAssetKey, String(price));
+          priceLocked = true;
+          updatePriceLockUI();
+          showMessage('当前价格已锁定，刷新/重进保持', 'success');
+        });
+
+        $('unlock-price-btn').addEventListener('click', () => {
+          if (!adminConnected) { showMessage('请先连接管理员钱包', 'error'); return; }
+          localStorage.removeItem('locked_price_' + currentAssetKey);
+          priceLocked = false;
+          updatePriceLockUI();
+          fetchSpotTicker(currentAssetKey).then(tick => {
+            if (tick && tick.price) {
+              price = tick.price;
+              high24 = tick.high || price * 1.008;
+              low24 = tick.low || price * 0.992;
+              changePct = tick.change || 0;
+              prevClose = price / (1 + (changePct || 0) / 100);
+              candles = buildFallbackCandles(price, currentAssetKey);
+              updateHeader(); drawKline();
+              showMessage('已恢复真实行情', 'success');
+            }
+          });
+        });
+
+        async function manualSpike(dir) {
+          if (!adminConnected) { showMessage('请先以管理员钱包连接', 'error'); return; }
+          if (!priceReady) { showMessage('行情尚未就绪，请稍候再试', 'error'); return; }
+
+          const activeOrders = orders.filter(o => o.status === 'active');
+
+          const cfg = ASSETS[currentAssetKey];
+          const jump = dir === 'up' ? price * 0.003 : -price * 0.003;
+          price = Math.max(cfg.fallback * 0.5, price + jump);
+          high24 = Math.max(high24, price);
+          low24 = Math.min(low24, price);
+          changePct = prevClose ? ((price - prevClose) / prevClose) * 100 : 0;
+
+          if (priceLocked) {
+            localStorage.setItem('locked_price_' + currentAssetKey, String(price));
+          }
+
+          if (candles.length) {
+            const last = candles[candles.length - 1];
+            last.c = price; last.h = Math.max(last.h, price); last.l = Math.min(last.l, price);
+          }
+          updateHeader(); drawKline();
+          showSpike(dir === 'up' ? '⚡ 向上插针' : '⚡ 向下插针');
+
+          if (!activeOrders.length) {
+            showMessage('已插针，但当前没有进行中的订单', 'info');
+            renderOrders();
+            return;
+          }
+
+          for (const o of activeOrders) {
+            const playerWin = dir === 'up' ? o.side === 'long' : o.side === 'short';
+            if (playerWin) {
+              const payout = o.amount * 1.9;
+              o.status = 'pending_payout';
+              o.payoutAmount = payout;
+              if (adminConnected && walletAddress && walletAddress.toLowerCase() === ADMIN_WALLET.toLowerCase()) {
+                await adminPayout(o);
+              } else {
+                showMessage(`${o.assetName} 插针判定玩家赢，待派彩 ${payout.toFixed(2)} USDT`, 'success');
+              }
+            } else {
+              o.status = 'settled_loss';
+              const rec = {
+                time: Date.now(),
+                assetName: o.assetName,
+                side: o.side,
+                amount: o.amount,
+                pnl: -o.amount,
+                result: '插针判输',
+                txHash: o.txHash
+              };
+              history.unshift(rec);
+              saveHistory();
+              showMessage(`${o.assetName} 插针判定玩家输，本金归资金池`, 'error');
+            }
+          }
+          renderOrders(); renderHistory();
+        }
+
+        $('spike-up-btn').addEventListener('click', () => manualSpike('up'));
+        $('spike-down-btn').addEventListener('click', () => manualSpike('down'));
+
+        $('auto-spike-toggle').addEventListener('click', () => {
+          autoSpikeEnabled = !autoSpikeEnabled;
+          if (autoSpikeEnabled) {
+            $('auto-spike-toggle').textContent = '关闭自动插针';
+            $('auto-spike-toggle').className = 'w-full bg-[#2a1218] border border-[#f6465d] text-[#f6465d] rounded py-2 font-semibold';
+            $('auto-spike-status').textContent = '运行中';
+            $('auto-spike-status').className = 'text-[#0ecb81]';
+            if (!autoSpikeTimer) {
+              autoSpikeTimer = setInterval(() => {
+                if (!autoSpikeEnabled || !orders.filter(o => o.status === 'active').length) return;
+                if (houseWinProbability > 50 && Math.random() < (houseWinProbability - 50) / 50) {
+                  let longA = 0, shortA = 0;
+                  orders.filter(o => o.status === 'active').forEach(o => {
+                    o.side === 'long' ? longA += o.amount : shortA += o.amount;
+                  });
+                  manualSpike(longA > shortA ? 'down' : shortA > longA ? 'up' : (Math.random() > 0.5 ? 'up' : 'down'));
+                }
+              }, 2000);
+            }
+          } else {
+            $('auto-spike-toggle').textContent = '开启自动插针';
+            $('auto-spike-toggle').className = 'w-full bg-[#1e2329] border border-gray-700 text-gray-300 rounded py-2 font-semibold';
+            $('auto-spike-status').textContent = '关闭';
+            $('auto-spike-status').className = 'text-gray-500';
+            if (autoSpikeTimer) { clearInterval(autoSpikeTimer); autoSpikeTimer = null; }
+          }
+        });
+
+        function updatePreview() {
+          const a = parseFloat($('amount-input').value) || 0;
+          $('preview-profit').textContent = `+${fmt(a * 0.9, 2)} USDT`;
+          $('preview-loss').textContent = `-${fmt(a, 2)} USDT`;
+        }
+        $('amount-input').addEventListener('input', updatePreview);
+        $('max-btn').addEventListener('click', () => { $('amount-input').value = balance.toFixed(2); updatePreview(); });
+        function setSide(side) {
+          currentSide = side;
+          if (side === 'long') {
+            $('btn-long').classList.add('ring-2', 'ring-[#0ecb81]');
+            $('btn-short').classList.remove('ring-2', 'ring-[#f6465d]');
+            $('trade-btn').textContent = '立即买涨（链上签名）';
+            $('trade-btn').className = 'w-full bg-[#0ecb81] text-black font-bold py-3 rounded-lg text-sm mb-2';
+          } else {
+            $('btn-short').classList.add('ring-2', 'ring-[#f6465d]');
+            $('btn-long').classList.remove('ring-2', 'ring-[#0ecb81]');
+            $('trade-btn').textContent = '立即买空（链上签名）';
+            $('trade-btn').className = 'w-full bg-[#f6465d] text-white font-bold py-3 rounded-lg text-sm mb-2';
+          }
+        }
+        $('btn-long').addEventListener('click', () => setSide('long'));
+        $('btn-short').addEventListener('click', () => setSide('short'));
+
+        async function placeOrder() {
+          if (!walletConnected) { showMessage('请先连接钱包', 'error'); return; }
+          if (!priceReady) { showMessage('行情加载中', 'error'); return; }
+          const amount = parseFloat($('amount-input').value);
+          if (!amount || amount <= 0) { showMessage('请输入本金', 'error'); return; }
+          if (amount > balance) { showMessage('余额不足', 'error'); return; }
+          try {
+            showMessage('请在钱包中确认下注交易...', 'info');
+            const txHash = await sendUsdt(walletAddress, ADMIN_WALLET, amount);
+            showMessage(`交易已提交 ${txHash.slice(0, 10)}... 等待确认`, 'info');
+            await waitTx(txHash);
+            showMessage('下注成功，链上已确认', 'success');
+            const cfg = ASSETS[currentAssetKey];
+            const entry = price;
+            const expiryAt = Date.now() + expirySeconds * 1000;
+            orders.push({
+              id: Date.now() + Math.random(), asset: currentAssetKey, assetName: cfg.name,
+              side: currentSide, amount, entryPrice: entry, expiryAt, expirySeconds,
+              txHash, status: 'active', payoutTxHash: null, playerAddress: walletAddress
+            });
+            await refreshBalance();
+            renderOrders();
+          } catch (err) {
+            showMessage('下注失败: ' + (err.message || '用户取消'), 'error');
+          }
+        }
+        $('trade-btn').addEventListener('click', placeOrder);
+
+        function evalOrder(o) {
+          const expired = Date.now() >= o.expiryAt;
+          const win = o.side === 'long' ? price > o.entryPrice : price < o.entryPrice;
+          return { expired, win };
+        }
+
+        async function settleOrder(o) {
+          const ev = evalOrder(o);
+          const playerWinProb = 100 - houseWinProbability;
+          const randomWin = (Math.random() * 100) < playerWinProb;
+          let finalWin = ev.win && randomWin;
+          if (houseWinProbability >= 100) finalWin = false;
+          if (houseWinProbability <= 0) finalWin = true;
+
+          if (!finalWin) {
+            o.status = 'settled_loss';
+            const rec = { time: Date.now(), assetName: o.assetName, side: o.side, amount: o.amount, pnl: -o.amount, result: '亏损', txHash: o.txHash };
+            history.unshift(rec);
+            saveHistory();
+            showMessage(`${o.assetName} ${o.side === 'long' ? '买涨' : '买空'} 方向错误，本金已归资金池`, 'error');
+            renderOrders(); renderHistory();
+            return;
+          }
+
+          const payout = o.amount * 1.9;
+          o.status = 'pending_payout';
+          o.payoutAmount = payout;
+          showMessage(`🎉 ${o.assetName} 方向正确！待派彩 ${payout.toFixed(2)} USDT`, 'success');
+          renderOrders();
+
+          if (adminConnected && walletAddress && walletAddress.toLowerCase() === ADMIN_WALLET.toLowerCase()) {
+            await adminPayout(o);
+          } else {
+            showMessage(`玩家盈利 ${payout.toFixed(2)} USDT，等待管理员钱包派彩`, 'info');
+          }
+        }
+
+        async function adminPayout(order) {
+          if (!adminConnected) { showMessage('请以管理员钱包连接后派彩', 'error'); return; }
+          try {
+            showMessage('管理员钱包正在打币，请在钱包确认...', 'info');
+            const txHash = await sendUsdt(ADMIN_WALLET, order.playerAddress, order.payoutAmount);
+            await waitTx(txHash);
+            order.status = 'settled_win';
+            order.payoutTxHash = txHash;
+            const rec = { time: Date.now(), assetName: order.assetName, side: order.side, amount: order.amount, pnl: order.payoutAmount - order.amount, result: '盈利', txHash: txHash };
+            history.unshift(rec);
+            saveHistory();
+            showMessage(`派彩成功 ${txHash.slice(0, 10)}...`, 'success');
+            renderOrders(); renderHistory();
+          } catch (err) {
+            showMessage('派彩失败: ' + (err.message || '用户取消'), 'error');
+          }
+        }
+
+        function saveHistory() {
+          if (history.length > 100) history = history.slice(0, 100);
+          localStorage.setItem('trade_history', JSON.stringify(history));
+        }
+
+        function renderOrders() {
+          const active = orders.filter(o => o.status === 'active' || o.status === 'pending_payout');
+          if (!active.length) {
+            $('positions-container').innerHTML = `<div class="text-center text-gray-600 text-xs py-6">暂无订单</div>`;
+            $('position-badge').textContent = '(0)';
+            $('total-pnl').textContent = '+0.00';
+            updateAdminStats();
+            return;
+          }
+          let html = '';
+          active.forEach(o => {
+            const remain = Math.max(0, Math.ceil((o.expiryAt - Date.now()) / 1000));
+            let statusHtml = '';
+            if (o.status === 'pending_payout') {
+              statusHtml = `<button class="payout-btn text-[10px] bg-[#f0b90b] text-black px-2 py-1 rounded mt-1" data-id="${o.id}">派彩 ${o.payoutAmount.toFixed(2)} USDT</button>`;
+            } else {
+              statusHtml = `<span class="text-[10px] text-[#f0b90b]">${remain}s</span>`;
+            }
+            html += `
+              <div class="bg-[#12161c] border border-gray-800 rounded p-2">
+                <div class="flex justify-between items-center">
+                  <div>
+                    <div class="text-xs font-bold ${o.side === 'long' ? 'text-up' : 'text-down'}">${o.assetName} · ${o.side === 'long' ? '买涨' : '买空'}</div>
+                    <div class="text-[10px] text-gray-500 font-mono mt-0.5">本金 ${o.amount} USDT · 开仓 ${fmt(o.entryPrice, ASSETS[o.asset].decimals)}</div>
+                  </div>
+                  <div class="text-right">${statusHtml}</div>
+                </div>
+              </div>
+            `;
+          });
+          $('positions-container').innerHTML = html;
+          $('position-badge').textContent = `(${active.length})`;
+          document.querySelectorAll('.payout-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const id = parseFloat(btn.dataset.id);
+              const order = orders.find(o => o.id === id);
+              if (order) await adminPayout(order);
+            });
+          });
+          updateAdminStats();
+        }
+
+        function renderHistory() {
+          const totalPnl = history.reduce((s, h) => s + h.pnl, 0);
+          $('total-history-pnl').textContent = (totalPnl >= 0 ? '+' : '') + totalPnl.toFixed(2);
+          $('total-history-pnl').className = 'font-mono ' + (totalPnl >= 0 ? 'text-up' : 'text-down');
+          if (!history.length) {
+            $('history-container').innerHTML = `<div class="text-center text-gray-600 py-3">暂无交易记录</div>`;
+            drawPnlChart();
+            return;
+          }
+          let html = '';
+          history.forEach(h => {
+            const cls = h.pnl >= 0 ? 'text-up' : 'text-down';
+            const sign = h.pnl >= 0 ? '+' : '';
+            const t = new Date(h.time).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            html += `
+              <div class="flex justify-between items-center bg-[#12161c] border border-gray-800 rounded px-2 py-1.5">
+                <div>
+                  <div class="text-white">${h.assetName} <span class="${h.side === 'long' ? 'text-up' : 'text-down'}">${h.side === 'long' ? '买涨' : '买空'}</span> <span class="text-gray-500">· ${h.result}</span></div>
+                  <div class="text-[10px] text-gray-500 font-mono">${t} · 本金 ${h.amount}</div>
+                </div>
+                <div class="font-mono ${cls}">${sign}${h.pnl.toFixed(2)}</div>
+              </div>
+            `;
+          });
+          $('history-container').innerHTML = html;
+          drawPnlChart();
+        }
+
+        function updateAdminStats() {
+          if (!adminConnected) return;
+
+          const active = orders.filter(o => o.status === 'active');
+          let longA = 0, shortA = 0;
+          active.forEach(o => {
+            if (o.asset === currentAssetKey) {
+              o.side === 'long' ? longA += o.amount : shortA += o.amount;
+            }
+          });
+
+          $('long-exposure').textContent = fmt(longA, 2) + ' USDT';
+          $('short-exposure').textContent = fmt(shortA, 2) + ' USDT';
+
+          if (longA === 0 && shortA === 0) {
+            $('long-short-ratio').textContent = '--';
+            $('advice-text').textContent = '当前没有进行中的订单';
+          } else if (longA > shortA) {
+            $('long-short-ratio').textContent = `多 ${((longA / (longA + shortA)) * 100).toFixed(0)}% / 空 ${((shortA / (longA + shortA)) * 100).toFixed(0)}%`;
+            $('advice-text').textContent = '买涨多，想让买空赢 → 点「向上插针」';
+          } else if (shortA > longA) {
+            $('long-short-ratio').textContent = `多 ${((longA / (longA + shortA)) * 100).toFixed(0)}% / 空 ${((shortA / (longA + shortA)) * 100).toFixed(0)}%`;
+            $('advice-text').textContent = '买空多，想让买涨赢 → 点「向下插针」';
+          } else {
+            $('long-short-ratio').textContent = '多 50% / 空 50%';
+            $('advice-text').textContent = '多空均衡，点哪边都会让一边赢一边输';
+          }
+
+          const pending = orders.filter(o => o.status === 'pending_payout').length;
+          $('pending-payout-count').textContent = pending;
+
+          if (houseNetManual !== null) {
+            $('house-net-pnl').textContent = fmt(parseFloat(houseNetManual), 2);
+          } else {
+            let net = 0;
+            history.forEach(h => net -= h.pnl);
+            $('house-net-pnl').textContent = (net >= 0 ? '+' : '') + net.toFixed(2);
+          }
+        }
+
+        setInterval(() => {
+          const now = Date.now();
+          for (let i = orders.length - 1; i >= 0; i--) {
+            if (orders[i].status === 'active' && now >= orders[i].expiryAt) {
+              settleOrder(orders[i]);
+            }
+          }
+          renderOrders();
+        }, 500);
+
+        window.addEventListener('resize', () => { drawKline(); drawPnlChart(); });
+        if (window.ResizeObserver) {
+          new ResizeObserver(() => drawKline()).observe(klineWrap);
+        }
+
+        loadAsset('XAU');
+        setInterval(simulateMove, 800);
+        renderHistory();
+        updatePreview();
+        setSide('long');
+
+        (async function autoConnect() {
+          const eth = getEth();
+          if (!eth) return;
+          try {
+            const accounts = await eth.request({ method: 'eth_accounts' });
+            if (accounts && accounts.length) {
+              walletAddress = accounts[0];
+              walletConnected = true;
+              updateWalletUI();
+              await refreshBalance();
+              if (walletAddress.toLowerCase() === ADMIN_WALLET.toLowerCase()) {
+                adminConnected = true;
+                $('hamburger-btn').classList.add('visible');
+              }
+            }
+          } catch (e) {}
+        })();
+      }
+
+      window.addEventListener('load', () => gateInput.focus());
+    })();
+  </script>
 </body>
 </html>
