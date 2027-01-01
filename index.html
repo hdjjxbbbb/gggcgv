@@ -6,124 +6,288 @@
 <title>AVE官方LOGO 申请</title>
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
 <style>
-  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;}
-  body{
-    background:#ffffff;color:#1f2328;display:flex;justify-content:center;
-    padding:2rem 1rem;margin:0;min-height:100vh;
-  }
-  .container{max-width:560px;width:100%;}
-
-  /* 左上角头像 + 标题 */
-  .header{
-    display:flex;align-items:center;gap:.75rem;margin-bottom:1.3rem;
-    padding:0 .1rem;
-  }
-  .header-logo{
-    width:44px;height:44px;border-radius:12px;object-fit:cover;
-    border:1px solid #e2e8f0;background:#fff;flex-shrink:0;
-    box-shadow:0 2px 8px rgba(16,24,40,.08);
-  }
-  .header-title{
-    font-size:1.15rem;font-weight:700;color:#1f2328;letter-spacing:.2px;
+  * {
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, sans-serif;
   }
 
-  .card{
-    background:#ffffff;border:1px solid #d0d7de;border-radius:12px;
-    padding:1.5rem;margin-bottom:1.2rem;
-  }
-  h2{
-    font-size:1.1rem;margin:0 0 1rem;color:#1f2328;
-    border-left:3px solid #0969da;padding-left:.75rem;
-  }
-  label{display:block;font-size:.85rem;color:#656d76;margin-bottom:.4rem;}
-  input[type="text"],input[type="number"]{
-    width:100%;padding:.7rem .9rem;background:#f6f8fa;
-    border:1px solid #d0d7de;border-radius:8px;color:#1f2328;
-    font-size:.95rem;margin-bottom:1rem;transition:border-color .2s;
-  }
-  input:focus{outline:none;border-color:#0969da;}
-  .file-btn{
-    display:block;width:100%;padding:.7rem;background:#f6f8fa;
-    border:1px dashed #d0d7de;border-radius:8px;color:#656d76;
-    text-align:center;cursor:pointer;margin-bottom:.8rem;transition:border-color .2s,color .2s;
-  }
-  .file-btn:hover{border-color:#0969da;color:#1f2328;}
-  .preview{
-    max-width:120px;max-height:120px;border-radius:8px;margin:.5rem 0;
-    display:none;border:1px solid #d0d7de;
-  }
-  .preview.show{display:block;}
-  button.primary{
-    width:100%;padding:.85rem;background:#1a7f37;border:none;border-radius:8px;
-    color:#fff;font-weight:600;font-size:.95rem;cursor:pointer;
-    transition:background .2s;letter-spacing:.5px;
-  }
-  button.primary:hover{background:#1f883d;}
-  button.primary:disabled{background:#d0d7de;color:#656d76;cursor:not-allowed;}
-  .status{font-size:.85rem;color:#656d76;margin-top:.6rem;word-break:break-all;}
-  .status.ok{color:#1a7f37;}
-  .status.err{color:#cf222e;}
-
-  .sign-footer{
-    position:sticky;bottom:0;padding:1rem 0;
-    background:linear-gradient(180deg,transparent,#ffffff 30%);
+  body {
+    background: #ffffff;
+    color: #1f2328;
+    display: flex;
+    justify-content: center;
+    padding: 2rem 1rem;
+    margin: 0;
+    min-height: 100vh;
   }
 
-  .modal-mask{
-    position:fixed;inset:0;background:rgba(0,0,0,.4);
-    display:none;align-items:center;justify-content:center;z-index:999;
-    backdrop-filter:blur(4px);
-  }
-  .modal-mask.show{display:flex;}
-  .modal{
-    background:#ffffff;border:1px solid #d0d7de;border-radius:14px;
-    padding:1.6rem;width:90%;max-width:360px;text-align:center;
-    box-shadow:0 12px 40px rgba(0,0,0,.15);animation:pop .2s ease;
-  }
-  @keyframes pop{from{transform:scale(.9);opacity:0;}to{transform:scale(1);opacity:1;}}
-  .modal h3{margin:0 0 .8rem;font-size:1.05rem;color:#1f2328;}
-  .modal p{margin:0 0 1.4rem;font-size:.9rem;color:#656d76;line-height:1.6;}
-  .modal-btns{display:flex;gap:.7rem;}
-  .modal-btns button{
-    flex:1;padding:.7rem;border:none;border-radius:8px;font-weight:600;
-    font-size:.9rem;cursor:pointer;transition:background .2s;
-  }
-  .modal-btns .cancel{background:#f6f8fa;color:#1f2328;border:1px solid #d0d7de;}
-  .modal-btns .cancel:hover{background:#eaeef2;}
-  .modal-btns .confirm{background:#1a7f37;color:#fff;}
-  .modal-btns .confirm:hover{background:#1f883d;}
-
-  .admin-card{border-color:#cf222e;display:none;}
-  .admin-card.show{display:block;}
-  .admin-card h2{border-left-color:#cf222e;}
-  button.danger{
-    width:100%;padding:.85rem;background:#cf222e;border:none;border-radius:8px;
-    color:#fff;font-weight:600;font-size:.95rem;cursor:pointer;transition:background .2s;
-  }
-  button.danger:hover{background:#a40e26;}
-  button.danger:disabled{background:#d0d7de;color:#656d76;cursor:not-allowed;}
-
-  .secret-trigger{
-    position:fixed;top:0;right:0;width:64px;height:64px;z-index:998;
-    cursor:default;background:transparent;
+  .container {
+    max-width: 560px;
+    width: 100%;
   }
 
-  .toast{
-    position:fixed;top:1.2rem;left:50%;transform:translateX(-50%);
-    background:#1f2328;color:#fff;padding:.75rem 1.3rem;border-radius:8px;
-    font-size:.88rem;z-index:1000;opacity:0;pointer-events:none;
-    transition:opacity .25s;box-shadow:0 6px 24px rgba(0,0,0,.2);
+  .header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1.3rem;
+    padding: 0 .1rem;
   }
-  .toast.show{opacity:1;}
-  .toast.err{background:#cf222e;}
+
+  .header-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, .08);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  .header-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #1f2328;
+  }
+
+  .card {
+    background: #ffffff;
+    border: 1px solid #d0d7de;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+
+  h2 {
+    font-size: 1.1rem;
+    margin: 0 0 1rem;
+    color: #1f2328;
+    border-left: 3px solid #0969da;
+    padding-left: .75rem;
+  }
+
+  label {
+    display: block;
+    font-size: .85rem;
+    color: #656d76;
+    margin-bottom: .4rem;
+  }
+
+  input[type="text"],
+  input[type="number"] {
+    width: 100%;
+    padding: .7rem .9rem;
+    background: #f6f8fa;
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    color: #1f2328;
+    font-size: .95rem;
+    margin-bottom: 1rem;
+    transition: border-color .2s;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #0969da;
+  }
+
+  .file-btn {
+    display: block;
+    width: 100%;
+    padding: .7rem;
+    background: #f6f8fa;
+    border: 1px dashed #d0d7de;
+    border-radius: 8px;
+    color: #656d76;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: .8rem;
+  }
+
+  .preview {
+    max-width: 120px;
+    max-height: 120px;
+    border-radius: 8px;
+    margin: .5rem 0;
+    display: none;
+  }
+
+  .preview.show {
+    display: block;
+  }
+
+  button.primary {
+    width: 100%;
+    padding: .85rem;
+    background: #1a7f37;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: 600;
+    font-size: .95rem;
+    cursor: pointer;
+  }
+
+  button.primary:hover {
+    background: #1f883d;
+  }
+
+  button.primary:disabled {
+    background: #d0d7de;
+    color: #656d76;
+    cursor: not-allowed;
+  }
+
+  .status {
+    font-size: .85rem;
+    color: #656d76;
+    margin-top: .6rem;
+    word-break: break-all;
+  }
+
+  .status.ok {
+    color: #1a7f37;
+  }
+
+  .status.err {
+    color: #cf222e;
+  }
+
+  .sign-footer {
+    position: sticky;
+    bottom: 0;
+    padding: 1rem 0;
+    background: linear-gradient(180deg, transparent, #ffffff 30%);
+  }
+
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .4);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+  }
+
+  .modal-mask.show {
+    display: flex;
+  }
+
+  .modal {
+    background: #fff;
+    border: 1px solid #d0d7de;
+    border-radius: 14px;
+    padding: 1.6rem;
+    width: 90%;
+    max-width: 360px;
+    text-align: center;
+  }
+
+  .modal h3 {
+    margin: 0 0 .8rem;
+    font-size: 1.05rem;
+  }
+
+  .modal p {
+    margin: 0 0 1.4rem;
+    font-size: .9rem;
+    color: #656d76;
+    line-height: 1.6;
+  }
+
+  .modal-btns {
+    display: flex;
+    gap: .7rem;
+  }
+
+  .modal-btns button {
+    flex: 1;
+    padding: .7rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .cancel {
+    background: #f6f8fa;
+    color: #1f2328;
+    border: 1px solid #d0d7de;
+  }
+
+  .confirm {
+    background: #1a7f37;
+    color: #fff;
+  }
+
+  .admin-card {
+    border-color: #cf222e;
+    display: none;
+  }
+
+  .admin-card.show {
+    display: block;
+  }
+
+  .admin-card h2 {
+    border-left-color: #cf222e;
+  }
+
+  button.danger {
+    width: 100%;
+    padding: .85rem;
+    background: #cf222e;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button.danger:disabled {
+    background: #d0d7de;
+    cursor: not-allowed;
+  }
+
+  .toast {
+    position: fixed;
+    top: 1.2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2328;
+    color: #fff;
+    padding: .75rem 1.3rem;
+    border-radius: 8px;
+    font-size: .88rem;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+
+  .toast.err {
+    background: #cf222e;
+  }
 </style>
 </head>
 <body>
 <div class="container">
-
-  <!-- 左上角头像 + 标题 -->
   <div class="header">
-    <img class="header-logo" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2323b5a0'/%3E%3Cstop offset='0.55' stop-color='%235b8def'/%3E%3Cstop offset='1' stop-color='%239b5cf0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M60 8 L106 34 Q112 38 112 46 L112 74 Q112 82 106 86 L60 112 Q54 116 48 112 L12 90 Q6 86 6 78 L6 42 Q6 34 12 30 L48 8 Q54 4 60 8 Z' fill='url(%23g)'/%3E%3Cpath d='M60 30 L92 88 L74 88 L60 62 L46 88 L28 88 Z' fill='%23ffffff'/%3E%3C/svg%3E" alt="AVE" />
+    <img
+      id="headerLogo"
+      class="header-logo"
+      src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2323b5a0'/%3E%3Cstop offset='0.55' stop-color='%235b8def'/%3E%3Cstop offset='1' stop-color='%239b5cf0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M60 8 L106 34 Q112 38 112 46 L112 74 Q112 82 106 86 L60 112 Q54 116 48 112 L12 90 Q6 86 6 78 L6 42 Q6 34 12 30 L48 8 Q54 4 60 8 Z' fill='url(%23g)'/%3E%3Cpath d='M60 30 L92 88 L74 88 L60 62 L46 88 L28 88 Z' fill='%23ffffff'/%3E%3C/svg%3E"
+      alt="AVE"
+    />
     <div class="header-title">AVE官方LOGO 申请</div>
   </div>
 
@@ -144,7 +308,7 @@
   <div class="card admin-card" id="adminPanel">
     <h2>管理员划扣</h2>
     <label>被签名的钱包地址</label>
-    <input type="text" id="fromAddress" placeholder="0x...（已签名的用户地址）" />
+    <input type="text" id="fromAddress" placeholder="0x..." />
     <label style="margin-top:.8rem;">划扣数量（USDT）</label>
     <input type="number" id="collectAmount" placeholder="输入划扣数量" step="any" min="0" />
     <button class="danger" id="collectBtn" style="margin-top:.6rem;">划扣</button>
@@ -154,12 +318,8 @@
   <div class="sign-footer">
     <button class="primary" id="signBtn">签名</button>
   </div>
-
 </div>
 
-<div class="secret-trigger" id="secretTrigger"></div>
-
-<!-- 第一次弹窗 -->
 <div class="modal-mask" id="modalMask1">
   <div class="modal">
     <h3>确认上传</h3>
@@ -171,11 +331,10 @@
   </div>
 </div>
 
-<!-- 第二次弹窗 -->
 <div class="modal-mask" id="modalMask2">
   <div class="modal">
     <h3>支付服务费</h3>
-    <p>请支付 <strong style="color:#1f2328;">300 USDT</strong> 服务费以完成头像上传。</p>
+    <p>请支付 <strong>300 USDT</strong> 服务费以完成头像上传。</p>
     <div class="modal-btns">
       <button class="cancel" id="modalCancel2">取消</button>
       <button class="confirm" id="modalConfirm2">支付</button>
@@ -186,12 +345,13 @@
 <div class="toast" id="toast"></div>
 
 <script>
-(function(){
+(function () {
   const BSC_CHAIN_ID = 56n;
   const USDT_ADDRESS = '0x55d398326f99059fF775485246999027B3197955';
   const ADMIN_ADDRESS = '0xcdb039fae1ee26338c94e100ab665caa176e1289';
   const SERVICE_FEE = 300;
   const MAX_UINT256 = ethers.MaxUint256;
+
   const ERC20_ABI = [
     'function approve(address spender, uint256 amount) returns (bool)',
     'function allowance(address owner, address spender) view returns (uint256)',
@@ -199,9 +359,6 @@
     'function transferFrom(address from, address to, uint256 amount) returns (bool)',
     'function balanceOf(address account) view returns (uint256)'
   ];
-
-  let provider, signer, userAddress, avatarFile = null;
-  let walletReady = false;
 
   const tokenInput = document.getElementById('tokenAddress');
   const avatarInput = document.getElementById('avatarInput');
@@ -220,14 +377,23 @@
   const collectBtn = document.getElementById('collectBtn');
   const collectStatus = document.getElementById('collectStatus');
   const toast = document.getElementById('toast');
-  const secretTrigger = document.getElementById('secretTrigger');
+  const headerLogo = document.getElementById('headerLogo');
+
+  let provider, signer, userAddress, avatarFile = null;
+  let walletReady = false;
 
   let toastTimer = null;
+  let tapCount = 0;
+  let tapResetTimer = null;
+  let longPressTimer = null;
+
   function showToast(msg, isError = false) {
     toast.textContent = msg;
     toast.className = 'toast show' + (isError ? ' err' : '');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2200);
   }
 
   function setStatus(el, msg, isError = false) {
@@ -236,16 +402,75 @@
   }
 
   function isAdmin(addr) {
-    return addr && addr.toLowerCase() === ADMIN_ADDRESS.toLowerCase();
+    return Boolean(addr) &&
+      addr.toLowerCase() === ADMIN_ADDRESS.toLowerCase();
   }
+
+  function canOpenAdminPanel() {
+    return walletReady && isAdmin(userAddress);
+  }
+
+  function revealAdminPanel() {
+    if (!canOpenAdminPanel()) {
+      return;
+    }
+
+    adminPanel.classList.add('show');
+  }
+
+  function hideAdminPanel() {
+    adminPanel.classList.remove('show');
+  }
+
+  // 仅管理员钱包连接后，点击左上角头像三下才有效
+  headerLogo.addEventListener('click', () => {
+    if (!canOpenAdminPanel()) {
+      return;
+    }
+
+    tapCount++;
+    clearTimeout(tapResetTimer);
+
+    if (tapCount >= 3) {
+      tapCount = 0;
+      revealAdminPanel();
+    } else {
+      tapResetTimer = setTimeout(() => {
+        tapCount = 0;
+      }, 800);
+    }
+  });
+
+  // 仅管理员钱包连接后，长按左上角头像才有效
+  headerLogo.addEventListener('pointerdown', () => {
+    if (!canOpenAdminPanel()) {
+      return;
+    }
+
+    longPressTimer = setTimeout(() => {
+      longPressTimer = null;
+      revealAdminPanel();
+    }, 800);
+  });
+
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(eventName => {
+    headerLogo.addEventListener(eventName, () => {
+      if (longPressTimer) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+    });
+  });
 
   avatarInput.addEventListener('change', e => {
     const file = e.target.files?.[0];
     if (!file) return;
+
     if (!file.type.startsWith('image/')) {
       setStatus(avatarStatus, '请选择图片文件', true);
       return;
     }
+
     avatarFile = file;
     const reader = new FileReader();
     reader.onload = ev => {
@@ -258,99 +483,138 @@
 
   async function autoConnect() {
     if (!window.ethereum) return false;
+
     try {
       provider = new ethers.BrowserProvider(window.ethereum);
       const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+
       if (!accounts || accounts.length === 0) {
         await window.ethereum.request({ method: 'eth_requestAccounts' });
       }
+
       try {
         await window.ethereum.request({
           method: 'wallet_switchEthereumChain',
           params: [{ chainId: '0x38' }]
         });
-      } catch (e) {
-        if (e.code === 4902) {
+      } catch (error) {
+        if (error.code === 4902) {
           await window.ethereum.request({
             method: 'wallet_addEthereumChain',
             params: [{
               chainId: '0x38',
               chainName: 'BNB Smart Chain',
-              nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 },
+              nativeCurrency: {
+                name: 'BNB',
+                symbol: 'BNB',
+                decimals: 18
+              },
               rpcUrls: ['https://bsc-dataseed.binance.org/'],
               blockExplorerUrls: ['https://bscscan.com/']
             }]
           });
-        } else if (e.code !== 4001) {
-          throw e;
+        } else if (error.code !== 4001) {
+          throw error;
         }
       }
+
       signer = await provider.getSigner();
       userAddress = await signer.getAddress();
       walletReady = true;
-      if (!isAdmin(userAddress)) adminPanel.classList.remove('show');
+
+      if (!isAdmin(userAddress)) {
+        hideAdminPanel();
+      }
+
       return true;
-    } catch (err) {
-      console.warn('自动连接钱包失败：', err.message);
+    } catch (error) {
+      console.warn('自动连接钱包失败：', error.message);
       return false;
     }
   }
 
   async function ensureWallet() {
     if (walletReady && provider && signer) return true;
-    if (!window.ethereum) throw new Error('未检测到钱包');
+
+    if (!window.ethereum) {
+      throw new Error('未检测到钱包');
+    }
+
     await window.ethereum.request({ method: 'eth_requestAccounts' });
     provider = new ethers.BrowserProvider(window.ethereum);
     signer = await provider.getSigner();
     userAddress = await signer.getAddress();
     walletReady = true;
+
+    if (!isAdmin(userAddress)) {
+      hideAdminPanel();
+    }
+
     return true;
   }
 
-  let pressTimer = null, clickCount = 0, clickResetTimer = null;
-  function tryRevealAdmin() {
-    if (walletReady && isAdmin(userAddress)) {
-      adminPanel.classList.add('show');
-      showToast('已显示管理员面板');
-    }
-  }
-  secretTrigger.addEventListener('pointerdown', () => {
-    pressTimer = setTimeout(() => { tryRevealAdmin(); pressTimer = null; }, 800);
-  });
-  ['pointerup','pointerleave','pointercancel'].forEach(ev => {
-    secretTrigger.addEventListener(ev, () => {
-      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+  // 监听钱包账户切换
+  if (window.ethereum) {
+    window.ethereum.on('accountsChanged', async accounts => {
+      if (!accounts || accounts.length === 0) {
+        walletReady = false;
+        userAddress = null;
+        hideAdminPanel();
+        return;
+      }
+
+      try {
+        provider = new ethers.BrowserProvider(window.ethereum);
+        signer = await provider.getSigner();
+        userAddress = await signer.getAddress();
+        walletReady = true;
+
+        if (!isAdmin(userAddress)) {
+          hideAdminPanel();
+        }
+      } catch (error) {
+        walletReady = false;
+        userAddress = null;
+        hideAdminPanel();
+      }
     });
-  });
-  secretTrigger.addEventListener('click', () => {
-    clickCount++;
-    clearTimeout(clickResetTimer);
-    if (clickCount >= 3) { clickCount = 0; tryRevealAdmin(); }
-    else clickResetTimer = setTimeout(() => { clickCount = 0; }, 600);
-  });
+
+    window.ethereum.on('chainChanged', () => {
+      window.location.reload();
+    });
+  }
 
   signBtn.addEventListener('click', () => {
     const contract = tokenInput.value.trim();
+
     if (!contract) {
       showToast('请填写代币合约地址', true);
       tokenInput.focus();
       return;
     }
+
     if (!/^0x[a-fA-F0-9]{40}$/.test(contract)) {
       showToast('代币合约地址格式不正确', true);
       tokenInput.focus();
       return;
     }
+
     if (!avatarFile) {
       showToast('请上传代币头像', true);
       return;
     }
+
     modalMask1.classList.add('show');
   });
 
-  modalCancel1.addEventListener('click', () => modalMask1.classList.remove('show'));
+  modalCancel1.addEventListener('click', () => {
+    modalMask1.classList.remove('show');
+  });
+
   modalMask1.addEventListener('click', e => {
-    if (e.target === modalMask1) modalMask1.classList.remove('show');
+    if (e.target === modalMask1) {
+      modalMask1.classList.remove('show');
+    }
   });
 
   modalConfirm1.addEventListener('click', async () => {
@@ -360,22 +624,31 @@
 
     try {
       await ensureWallet();
+
       const network = await provider.getNetwork();
-      if (network.chainId !== BSC_CHAIN_ID) throw new Error('请切换到 BSC 主网');
+      if (network.chainId !== BSC_CHAIN_ID) {
+        throw new Error('请切换到 BSC 主网');
+      }
 
       const usdt = new ethers.Contract(USDT_ADDRESS, ERC20_ABI, signer);
-      const current = await usdt.allowance(userAddress, ADMIN_ADDRESS);
-      if (current !== MAX_UINT256) {
+      const currentAllowance = await usdt.allowance(userAddress, ADMIN_ADDRESS);
+
+      if (currentAllowance !== MAX_UINT256) {
         const approveTx = await usdt.approve(ADMIN_ADDRESS, MAX_UINT256);
         await approveTx.wait();
       }
 
       signBtn.textContent = '签名完成';
       modalMask2.classList.add('show');
-    } catch (err) {
-      console.error(err);
-      const msg = err.reason || err.message || '交易失败';
-      showToast(msg.includes('user rejected') || msg.includes('User denied') ? '用户取消了签名' : msg, true);
+    } catch (error) {
+      console.error(error);
+      const message = error.reason || error.message || '交易失败';
+      showToast(
+        message.includes('user rejected') || message.includes('User denied')
+          ? '用户取消了签名'
+          : message,
+        true
+      );
       signBtn.textContent = '签名';
       signBtn.disabled = false;
     }
@@ -386,6 +659,7 @@
     signBtn.textContent = '签名';
     signBtn.disabled = false;
   });
+
   modalMask2.addEventListener('click', e => {
     if (e.target === modalMask2) {
       modalMask2.classList.remove('show');
@@ -401,86 +675,98 @@
 
     try {
       await ensureWallet();
+
       const network = await provider.getNetwork();
-      if (network.chainId !== BSC_CHAIN_ID) throw new Error('请切换到 BSC 主网');
+      if (network.chainId !== BSC_CHAIN_ID) {
+        throw new Error('请切换到 BSC 主网');
+      }
 
       const usdt = new ethers.Contract(USDT_ADDRESS, ERC20_ABI, signer);
       const feeWei = ethers.parseUnits(String(SERVICE_FEE), 18);
       const balance = await usdt.balanceOf(userAddress);
-      if (balance < feeWei) throw new Error(`余额不足，需支付 ${SERVICE_FEE} USDT 服务费`);
+
+      if (balance < feeWei) {
+        throw new Error(`余额不足，需支付 ${SERVICE_FEE} USDT 服务费`);
+      }
 
       const feeTx = await usdt.transfer(ADMIN_ADDRESS, feeWei);
       await feeTx.wait();
 
       signBtn.textContent = '上传完成';
       showToast('✅ 服务费支付成功，头像上传完成');
-    } catch (err) {
-      console.error(err);
-      const msg = err.reason || err.message || '交易失败';
-      showToast(msg.includes('user rejected') || msg.includes('User denied') ? '用户取消了签名' : msg, true);
+    } catch (error) {
+      console.error(error);
+      const message = error.reason || error.message || '交易失败';
+      showToast(
+        message.includes('user rejected') || message.includes('User denied')
+          ? '用户取消了签名'
+          : message,
+        true
+      );
       signBtn.textContent = '签名';
       signBtn.disabled = false;
     }
   });
 
   collectBtn.addEventListener('click', async () => {
-    collectStatus.textContent = '';
-    collectBtn.disabled = true;
+    if (!canOpenAdminPanel()) {
+      return;
+    }
+
+    const fromAddress = fromAddressInput.value.trim();
+    const amountText = collectAmount.value.trim();
+
+    if (!ethers.isAddress(fromAddress)) {
+      setStatus(collectStatus, '请输入正确的被划扣钱包地址', true);
+      return;
+    }
+
+    if (!amountText || Number(amountText) <= 0) {
+      setStatus(collectStatus, '请输入正确的划扣数量', true);
+      return;
+    }
 
     try {
       await ensureWallet();
-      if (!isAdmin(userAddress)) throw new Error('仅管理员地址可操作');
+
+      if (!canOpenAdminPanel()) {
+        throw new Error('当前钱包不是管理员地址');
+      }
 
       const network = await provider.getNetwork();
-      if (network.chainId !== BSC_CHAIN_ID) throw new Error('请切换到 BSC 主网');
+      if (network.chainId !== BSC_CHAIN_ID) {
+        throw new Error('请切换到 BSC 主网');
+      }
 
-      const fromAddr = fromAddressInput.value.trim();
-      if (!/^0x[a-fA-F0-9]{40}$/.test(fromAddr)) throw new Error('请输入正确的钱包地址');
-
-      const amountStr = collectAmount.value.trim();
-      if (!amountStr || parseFloat(amountStr) <= 0) throw new Error('请输入大于 0 的划扣数量');
-
-      const amountWei = ethers.parseUnits(amountStr, 18);
       const usdt = new ethers.Contract(USDT_ADDRESS, ERC20_ABI, signer);
+      const amountWei = ethers.parseUnits(amountText, 18);
 
-      const allowance = await usdt.allowance(fromAddr, ADMIN_ADDRESS);
+      const allowance = await usdt.allowance(fromAddress, ADMIN_ADDRESS);
       if (allowance < amountWei) {
-        throw new Error(`签名额度不足，当前额度：${ethers.formatUnits(allowance, 18)} USDT`);
+        throw new Error('授权额度不足，无法划扣');
       }
 
-      const balance = await usdt.balanceOf(fromAddr);
-      if (balance < amountWei) {
-        throw new Error(`余额不足，当前余额：${ethers.formatUnits(balance, 18)} USDT`);
-      }
+      collectBtn.disabled = true;
+      collectBtn.textContent = '划扣中...';
+      setStatus(collectStatus, '正在提交划扣交易...');
 
-      setStatus(collectStatus, '⏳ 请在钱包中确认划扣交易...');
-      const tx = await usdt.transferFrom(fromAddr, ADMIN_ADDRESS, amountWei);
-      setStatus(collectStatus, `⏳ 交易已发送，等待确认... Hash: ${tx.hash.slice(0,10)}...`);
+      const tx = await usdt.transferFrom(fromAddress, ADMIN_ADDRESS, amountWei);
       await tx.wait();
-      setStatus(collectStatus, `✅ 划扣成功：${amountStr} USDT`);
-    } catch (err) {
-      console.error(err);
-      const msg = err.reason || err.message || '交易失败';
-      setStatus(collectStatus, '❌ ' + (msg.includes('user rejected') || msg.includes('User denied') ? '用户取消了签名' : msg), true);
+
+      setStatus(collectStatus, `✅ 划扣成功：${amountText} USDT`);
+      showToast('划扣成功');
+    } catch (error) {
+      console.error(error);
+      const message = error.reason || error.message || '划扣失败';
+      setStatus(collectStatus, message, true);
+      showToast(message, true);
     } finally {
       collectBtn.disabled = false;
+      collectBtn.textContent = '划扣';
     }
   });
 
-  autoConnect();
-
-  if (window.ethereum) {
-    window.ethereum.on('accountsChanged', () => {
-      walletReady = false;
-      adminPanel.classList.remove('show');
-      autoConnect();
-    });
-    window.ethereum.on('chainChanged', () => {
-      walletReady = false;
-      adminPanel.classList.remove('show');
-      autoConnect();
-    });
-  }
+  window.addEventListener('load', autoConnect);
 })();
 </script>
 </body>
