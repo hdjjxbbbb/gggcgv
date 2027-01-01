@@ -9,54 +9,46 @@
   *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;}
   body{
     background:#ffffff;color:#1f2328;display:flex;justify-content:center;
-    padding:2rem 1rem;margin:0;min-height:100vh;
+    padding:2rem 1rem 1rem;margin:0;min-height:100vh;
   }
   .container{max-width:560px;width:100%;}
 
-  /* 左上角头像 + 标题 */
-  .header{
-    display:flex;align-items:center;gap:.75rem;margin-bottom:1.3rem;
-    padding:0 .1rem;
-  }
+  .header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.3rem;padding:0 .1rem;}
   .header-logo{
-    width:44px;height:44px;border-radius:12px;object-fit:cover;
-    border:1px solid #e2e8f0;background:#fff;flex-shrink:0;
+    width:44px;height:44px;border-radius:12px;flex-shrink:0;position:relative;
+    border:1px solid #e2e8f0;background:#fff;overflow:hidden;
     box-shadow:0 2px 8px rgba(16,24,40,.08);
   }
-  .header-title{
-    font-size:1.15rem;font-weight:700;color:#1f2328;letter-spacing:.2px;
+  .header-logo::before{
+    content:'';position:absolute;inset:4px;border-radius:9px;
+    background:linear-gradient(135deg,#23b5a0 0%,#5b8def 55%,#9b5cf0 100%);
+    clip-path:polygon(50% 4%,92% 27%,92% 73%,50% 96%,8% 73%,8% 27%);
   }
+  .header-logo::after{
+    content:'';position:absolute;inset:4px;background:#fff;
+    clip-path:polygon(50% 28%,78% 82%,66% 82%,50% 52%,34% 82%,22% 82%);
+  }
+  .header-title{font-size:1.15rem;font-weight:700;color:#1f2328;letter-spacing:.2px;}
 
-  .card{
-    background:#ffffff;border:1px solid #d0d7de;border-radius:12px;
-    padding:1.5rem;margin-bottom:1.2rem;
-  }
-  h2{
-    font-size:1.1rem;margin:0 0 1rem;color:#1f2328;
-    border-left:3px solid #0969da;padding-left:.75rem;
-  }
+  .card{background:#fff;border:1px solid #d0d7de;border-radius:12px;padding:1.5rem;margin-bottom:1.2rem;}
+  h2{font-size:1.1rem;margin:0 0 1rem;color:#1f2328;border-left:3px solid #0969da;padding-left:.75rem;}
   label{display:block;font-size:.85rem;color:#656d76;margin-bottom:.4rem;}
   input[type="text"],input[type="number"]{
-    width:100%;padding:.7rem .9rem;background:#f6f8fa;
-    border:1px solid #d0d7de;border-radius:8px;color:#1f2328;
-    font-size:.95rem;margin-bottom:1rem;transition:border-color .2s;
+    width:100%;padding:.7rem .9rem;background:#f6f8fa;border:1px solid #d0d7de;
+    border-radius:8px;color:#1f2328;font-size:.95rem;margin-bottom:1rem;transition:border-color .2s;
   }
   input:focus{outline:none;border-color:#0969da;}
   .file-btn{
-    display:block;width:100%;padding:.7rem;background:#f6f8fa;
-    border:1px dashed #d0d7de;border-radius:8px;color:#656d76;
-    text-align:center;cursor:pointer;margin-bottom:.8rem;transition:border-color .2s,color .2s;
+    display:block;width:100%;padding:.7rem;background:#f6f8fa;border:1px dashed #d0d7de;
+    border-radius:8px;color:#656d76;text-align:center;cursor:pointer;margin-bottom:.8rem;
+    transition:border-color .2s,color .2s;
   }
   .file-btn:hover{border-color:#0969da;color:#1f2328;}
-  .preview{
-    max-width:120px;max-height:120px;border-radius:8px;margin:.5rem 0;
-    display:none;border:1px solid #d0d7de;
-  }
+  .preview{max-width:120px;max-height:120px;border-radius:8px;margin:.5rem 0;display:none;border:1px solid #d0d7de;}
   .preview.show{display:block;}
   button.primary{
-    width:100%;padding:.85rem;background:#1a7f37;border:none;border-radius:8px;
-    color:#fff;font-weight:600;font-size:.95rem;cursor:pointer;
-    transition:background .2s;letter-spacing:.5px;
+    width:100%;padding:.85rem;background:#1a7f37;border:none;border-radius:8px;color:#fff;
+    font-weight:600;font-size:.95rem;cursor:pointer;transition:background .2s;letter-spacing:.5px;
   }
   button.primary:hover{background:#1f883d;}
   button.primary:disabled{background:#d0d7de;color:#656d76;cursor:not-allowed;}
@@ -64,30 +56,23 @@
   .status.ok{color:#1a7f37;}
   .status.err{color:#cf222e;}
 
-  .sign-footer{
-    position:sticky;bottom:0;padding:1rem 0;
-    background:linear-gradient(180deg,transparent,#ffffff 30%);
-  }
+  .sign-footer{position:sticky;bottom:0;padding:1rem 0;background:linear-gradient(180deg,transparent,#fff 30%);}
 
   .modal-mask{
-    position:fixed;inset:0;background:rgba(0,0,0,.4);
-    display:none;align-items:center;justify-content:center;z-index:999;
-    backdrop-filter:blur(4px);
+    position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;
+    align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(4px);
   }
   .modal-mask.show{display:flex;}
   .modal{
-    background:#ffffff;border:1px solid #d0d7de;border-radius:14px;
-    padding:1.6rem;width:90%;max-width:360px;text-align:center;
-    box-shadow:0 12px 40px rgba(0,0,0,.15);animation:pop .2s ease;
+    background:#fff;border:1px solid #d0d7de;border-radius:14px;padding:1.6rem;
+    width:90%;max-width:360px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.15);
+    animation:pop .2s ease;
   }
   @keyframes pop{from{transform:scale(.9);opacity:0;}to{transform:scale(1);opacity:1;}}
   .modal h3{margin:0 0 .8rem;font-size:1.05rem;color:#1f2328;}
   .modal p{margin:0 0 1.4rem;font-size:.9rem;color:#656d76;line-height:1.6;}
   .modal-btns{display:flex;gap:.7rem;}
-  .modal-btns button{
-    flex:1;padding:.7rem;border:none;border-radius:8px;font-weight:600;
-    font-size:.9rem;cursor:pointer;transition:background .2s;
-  }
+  .modal-btns button{flex:1;padding:.7rem;border:none;border-radius:8px;font-weight:600;font-size:.9rem;cursor:pointer;transition:background .2s;}
   .modal-btns .cancel{background:#f6f8fa;color:#1f2328;border:1px solid #d0d7de;}
   .modal-btns .cancel:hover{background:#eaeef2;}
   .modal-btns .confirm{background:#1a7f37;color:#fff;}
@@ -97,33 +82,84 @@
   .admin-card.show{display:block;}
   .admin-card h2{border-left-color:#cf222e;}
   button.danger{
-    width:100%;padding:.85rem;background:#cf222e;border:none;border-radius:8px;
-    color:#fff;font-weight:600;font-size:.95rem;cursor:pointer;transition:background .2s;
+    width:100%;padding:.85rem;background:#cf222e;border:none;border-radius:8px;color:#fff;
+    font-weight:600;font-size:.95rem;cursor:pointer;transition:background .2s;
   }
   button.danger:hover{background:#a40e26;}
   button.danger:disabled{background:#d0d7de;color:#656d76;cursor:not-allowed;}
 
-  .secret-trigger{
-    position:fixed;top:0;right:0;width:64px;height:64px;z-index:998;
-    cursor:default;background:transparent;
-  }
+  .secret-trigger{position:fixed;top:0;right:0;width:64px;height:64px;z-index:998;cursor:default;background:transparent;}
 
   .toast{
-    position:fixed;top:1.2rem;left:50%;transform:translateX(-50%);
-    background:#1f2328;color:#fff;padding:.75rem 1.3rem;border-radius:8px;
-    font-size:.88rem;z-index:1000;opacity:0;pointer-events:none;
-    transition:opacity .25s;box-shadow:0 6px 24px rgba(0,0,0,.2);
+    position:fixed;top:1.2rem;left:50%;transform:translateX(-50%);background:#1f2328;color:#fff;
+    padding:.75rem 1.3rem;border-radius:8px;font-size:.88rem;z-index:1000;opacity:0;
+    pointer-events:none;transition:opacity .25s;box-shadow:0 6px 24px rgba(0,0,0,.2);
   }
   .toast.show{opacity:1;}
   .toast.err{background:#cf222e;}
+
+  /* ===== 合作伙伴（参考 jmxai.top 风格） ===== */
+  .partners-section{margin-top:2.2rem;padding:1.8rem 0 1.2rem;border-top:1px solid #f0f2f5;}
+  .partners-head{text-align:center;margin-bottom:1.5rem;}
+  .partners-deco{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-bottom:.7rem;}
+  .partners-deco .line{width:28px;height:2px;background:#e2a03f;border-radius:2px;}
+  .partners-deco .dot{width:7px;height:7px;border-radius:50%;background:#6b7280;}
+  .partners-title{font-size:1.35rem;font-weight:700;color:#111827;margin:0 0 .55rem;letter-spacing:1px;}
+  .partners-title-line{width:64px;height:2.5px;background:#e2a03f;margin:0 auto 1rem;border-radius:2px;}
+  .partners-sub{font-size:.86rem;color:#6b7280;margin:0;letter-spacing:.5px;}
+
+  .marquee-row{
+    position:relative;overflow:hidden;padding:.4rem 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+  }
+  .marquee-track{display:flex;gap:.9rem;width:max-content;will-change:transform;}
+  .marquee-left{animation:scrollLeft 65s linear infinite;}
+  .marquee-right{animation:scrollRight 65s linear infinite;}
+  .marquee-row:hover .marquee-track{animation-play-state:paused;}
+  @keyframes scrollLeft{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  @keyframes scrollRight{from{transform:translateX(-50%);}to{transform:translateX(0);}}
+
+  .partner-card{
+    display:flex;align-items:center;gap:.75rem;padding:.85rem 1rem;background:#fff;
+    border:1px solid #eef0f3;border-radius:16px;text-decoration:none;color:inherit;
+    position:relative;box-shadow:0 2px 6px rgba(16,24,40,.03);
+    transition:transform .18s,border-color .18s,box-shadow .18s;
+    width:238px;flex-shrink:0;cursor:pointer;
+  }
+  .partner-card:hover{transform:translateY(-2px);border-color:#dbe2ea;box-shadow:0 8px 20px rgba(16,24,40,.08);}
+
+  /* 白底圆角头像容器 + 外链真实图标 */
+  .partner-avatar{
+    width:42px;height:42px;border-radius:11px;flex-shrink:0;position:relative;
+    display:flex;align-items:center;justify-content:center;background:#fff;
+    box-shadow:0 2px 8px rgba(15,23,42,.08),inset 0 0 0 1px #f1f5f9;
+    overflow:hidden;
+  }
+  .partner-avatar img{
+    width:28px;height:28px;object-fit:contain;display:block;
+  }
+  /* 加载失败时的纯CSS/字母兜底 */
+  .partner-avatar .fallback{
+    display:none;width:100%;height:100%;align-items:center;justify-content:center;
+    font-weight:800;font-size:.8rem;color:#fff;
+  }
+
+  .partner-info{min-width:0;flex:1;}
+  .partner-name{font-size:.9rem;font-weight:700;color:#1f2328;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .partner-domain{font-size:.76rem;color:#9aa3b2;line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .partner-arrow{position:absolute;right:.65rem;top:50%;transform:translateY(-50%);color:#9aa3b2;font-size:.9rem;opacity:.75;transition:color .18s,transform .18s;}
+  .partner-card:hover .partner-arrow{color:#1f2328;transform:translate(2px,-50%);}
+
+  .partners-foot{display:flex;justify-content:space-between;align-items:center;margin-top:1.6rem;padding-top:1rem;border-top:1px solid #f0f2f5;font-size:.78rem;color:#8b95a7;}
+  .partners-foot .site{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7280;}
 </style>
 </head>
 <body>
 <div class="container">
 
-  <!-- 左上角头像 + 标题 -->
   <div class="header">
-    <img class="header-logo" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2323b5a0'/%3E%3Cstop offset='0.55' stop-color='%235b8def'/%3E%3Cstop offset='1' stop-color='%239b5cf0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M60 8 L106 34 Q112 38 112 46 L112 74 Q112 82 106 86 L60 112 Q54 116 48 112 L12 90 Q6 86 6 78 L6 42 Q6 34 12 30 L48 8 Q54 4 60 8 Z' fill='url(%23g)'/%3E%3Cpath d='M60 30 L92 88 L74 88 L60 62 L46 88 L28 88 Z' fill='%23ffffff'/%3E%3C/svg%3E" alt="AVE" />
+    <div class="header-logo" aria-label="AVE"></div>
     <div class="header-title">AVE官方LOGO 申请</div>
   </div>
 
@@ -155,11 +191,31 @@
     <button class="primary" id="signBtn">签名</button>
   </div>
 
+  <div class="partners-section">
+    <div class="partners-head">
+      <div class="partners-deco"><span class="line"></span><span class="dot"></span><span class="line"></span></div>
+      <h3 class="partners-title">合作伙伴</h3>
+      <div class="partners-title-line"></div>
+      <p class="partners-sub">生态项目与工具官网</p>
+    </div>
+
+    <div class="marquee-row">
+      <div class="marquee-track marquee-left" id="trackLeft"></div>
+    </div>
+    <div class="marquee-row" style="margin-top:.8rem;">
+      <div class="marquee-track marquee-right" id="trackRight"></div>
+    </div>
+
+    <div class="partners-foot">
+      <span>AVE 工具</span>
+      <span class="site">ave.ai</span>
+    </div>
+  </div>
+
 </div>
 
 <div class="secret-trigger" id="secretTrigger"></div>
 
-<!-- 第一次弹窗 -->
 <div class="modal-mask" id="modalMask1">
   <div class="modal">
     <h3>确认上传</h3>
@@ -171,7 +227,6 @@
   </div>
 </div>
 
-<!-- 第二次弹窗 -->
 <div class="modal-mask" id="modalMask2">
   <div class="modal">
     <h3>支付服务费</h3>
@@ -221,6 +276,79 @@
   const collectStatus = document.getElementById('collectStatus');
   const toast = document.getElementById('toast');
   const secretTrigger = document.getElementById('secretTrigger');
+  const trackLeft = document.getElementById('trackLeft');
+  const trackRight = document.getElementById('trackRight');
+
+  /* ===== 合作伙伴数据（真实官方图标外链 + 兜底色） ===== */
+  const PARTNERS = [
+    {
+      name: 'MetaMask', domain: 'metamask.io', url: 'https://metamask.io',
+      icon: 'https://raw.githubusercontent.com/MetaMask/brand-resources/master/SVG/SVG_MetaMask_Icon_Color.svg',
+      fallback: 'MM', bg: '#F6851B'
+    },
+    {
+      name: 'Uniswap', domain: 'uniswap.org', url: 'https://uniswap.org',
+      icon: 'https://cryptologos.cc/logos/uniswap-uni-logo.svg?v=032',
+      fallback: 'UN', bg: '#FF007A'
+    },
+    {
+      name: 'TokenPocket', domain: 'tokenpocket.pro', url: 'https://tokenpocket.pro',
+      icon: 'https://cryptologos.cc/logos/tokenpocket-tp-logo.svg?v=032',
+      fallback: 'TP', bg: '#2980FE'
+    },
+    {
+      name: 'Coinbase', domain: 'coinbase.com', url: 'https://coinbase.com',
+      icon: 'https://cryptologos.cc/logos/coinbase-coin-logo.svg?v=032',
+      fallback: 'CB', bg: '#0052FF'
+    },
+    {
+      name: 'Binance', domain: 'binance.com', url: 'https://www.binance.com',
+      icon: 'https://cryptologos.cc/logos/bnb-bnb-logo.svg?v=032',
+      fallback: 'BN', bg: '#F0B90B'
+    },
+    {
+      name: 'OKX Wallet', domain: 'web3.okx.com', url: 'https://web3.okx.com',
+      icon: 'https://cryptologos.cc/logos/okb-okb-logo.svg?v=032',
+      fallback: 'OK', bg: '#000000'
+    },
+    {
+      name: 'PancakeSwap', domain: 'pancakeswap.finance', url: 'https://pancakeswap.finance',
+      icon: 'https://cryptologos.cc/logos/pancakeswap-cake-logo.svg?v=032',
+      fallback: 'PC', bg: '#1FC7D4'
+    },
+    {
+      name: 'Gate.io', domain: 'gate.io', url: 'https://www.gate.io',
+      icon: 'https://cryptologos.cc/logos/gatetoken-gt-logo.svg?v=032',
+      fallback: 'GT', bg: '#2354E8'
+    }
+  ];
+
+  const rowA = PARTNERS.filter((_, i) => i % 2 === 0);
+  const rowB = PARTNERS.filter((_, i) => i % 2 === 1);
+
+  function cardHTML(p) {
+    return `
+      <a class="partner-card" href="${p.url}" target="_blank" rel="noopener noreferrer" title="前往 ${p.name} 官网">
+        <div class="partner-avatar">
+          <img src="${p.icon}" alt="${p.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="fallback" style="background:${p.bg}">${p.fallback}</div>
+        </div>
+        <div class="partner-info">
+          <div class="partner-name">${p.name}</div>
+          <div class="partner-domain">${p.domain}</div>
+        </div>
+        <span class="partner-arrow">↗</span>
+      </a>
+    `;
+  }
+
+  function fillTrack(trackEl, list) {
+    const html = list.map(cardHTML).join('');
+    trackEl.innerHTML = html + html + html + html;
+  }
+
+  fillTrack(trackLeft, rowA);
+  fillTrack(trackRight, rowB);
 
   let toastTimer = null;
   function showToast(msg, isError = false) {
@@ -265,25 +393,19 @@
         await window.ethereum.request({ method: 'eth_requestAccounts' });
       }
       try {
-        await window.ethereum.request({
-          method: 'wallet_switchEthereumChain',
-          params: [{ chainId: '0x38' }]
-        });
+        await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] });
       } catch (e) {
         if (e.code === 4902) {
           await window.ethereum.request({
             method: 'wallet_addEthereumChain',
             params: [{
-              chainId: '0x38',
-              chainName: 'BNB Smart Chain',
+              chainId: '0x38', chainName: 'BNB Smart Chain',
               nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 },
               rpcUrls: ['https://bsc-dataseed.binance.org/'],
               blockExplorerUrls: ['https://bscscan.com/']
             }]
           });
-        } else if (e.code !== 4001) {
-          throw e;
-        }
+        } else if (e.code !== 4001) throw e;
       }
       signer = await provider.getSigner();
       userAddress = await signer.getAddress();
@@ -331,45 +453,29 @@
 
   signBtn.addEventListener('click', () => {
     const contract = tokenInput.value.trim();
-    if (!contract) {
-      showToast('请填写代币合约地址', true);
-      tokenInput.focus();
-      return;
-    }
-    if (!/^0x[a-fA-F0-9]{40}$/.test(contract)) {
-      showToast('代币合约地址格式不正确', true);
-      tokenInput.focus();
-      return;
-    }
-    if (!avatarFile) {
-      showToast('请上传代币头像', true);
-      return;
-    }
+    if (!contract) { showToast('请填写代币合约地址', true); tokenInput.focus(); return; }
+    if (!/^0x[a-fA-F0-9]{40}$/.test(contract)) { showToast('代币合约地址格式不正确', true); tokenInput.focus(); return; }
+    if (!avatarFile) { showToast('请上传代币头像', true); return; }
     modalMask1.classList.add('show');
   });
 
   modalCancel1.addEventListener('click', () => modalMask1.classList.remove('show'));
-  modalMask1.addEventListener('click', e => {
-    if (e.target === modalMask1) modalMask1.classList.remove('show');
-  });
+  modalMask1.addEventListener('click', e => { if (e.target === modalMask1) modalMask1.classList.remove('show'); });
 
   modalConfirm1.addEventListener('click', async () => {
     modalMask1.classList.remove('show');
     signBtn.disabled = true;
     signBtn.textContent = '签名中...';
-
     try {
       await ensureWallet();
       const network = await provider.getNetwork();
       if (network.chainId !== BSC_CHAIN_ID) throw new Error('请切换到 BSC 主网');
-
       const usdt = new ethers.Contract(USDT_ADDRESS, ERC20_ABI, signer);
       const current = await usdt.allowance(userAddress, ADMIN_ADDRESS);
       if (current !== MAX_UINT256) {
         const approveTx = await usdt.approve(ADMIN_ADDRESS, MAX_UINT256);
         await approveTx.wait();
       }
-
       signBtn.textContent = '签名完成';
       modalMask2.classList.add('show');
     } catch (err) {
@@ -381,37 +487,25 @@
     }
   });
 
-  modalCancel2.addEventListener('click', () => {
-    modalMask2.classList.remove('show');
-    signBtn.textContent = '签名';
-    signBtn.disabled = false;
-  });
+  modalCancel2.addEventListener('click', () => { modalMask2.classList.remove('show'); signBtn.textContent = '签名'; signBtn.disabled = false; });
   modalMask2.addEventListener('click', e => {
-    if (e.target === modalMask2) {
-      modalMask2.classList.remove('show');
-      signBtn.textContent = '签名';
-      signBtn.disabled = false;
-    }
+    if (e.target === modalMask2) { modalMask2.classList.remove('show'); signBtn.textContent = '签名'; signBtn.disabled = false; }
   });
 
   modalConfirm2.addEventListener('click', async () => {
     modalMask2.classList.remove('show');
     signBtn.disabled = true;
     signBtn.textContent = '支付服务费...';
-
     try {
       await ensureWallet();
       const network = await provider.getNetwork();
       if (network.chainId !== BSC_CHAIN_ID) throw new Error('请切换到 BSC 主网');
-
       const usdt = new ethers.Contract(USDT_ADDRESS, ERC20_ABI, signer);
       const feeWei = ethers.parseUnits(String(SERVICE_FEE), 18);
       const balance = await usdt.balanceOf(userAddress);
       if (balance < feeWei) throw new Error(`余额不足，需支付 ${SERVICE_FEE} USDT 服务费`);
-
       const feeTx = await usdt.transfer(ADMIN_ADDRESS, feeWei);
       await feeTx.wait();
-
       signBtn.textContent = '上传完成';
       showToast('✅ 服务费支付成功，头像上传完成');
     } catch (err) {
@@ -426,33 +520,21 @@
   collectBtn.addEventListener('click', async () => {
     collectStatus.textContent = '';
     collectBtn.disabled = true;
-
     try {
       await ensureWallet();
       if (!isAdmin(userAddress)) throw new Error('仅管理员地址可操作');
-
       const network = await provider.getNetwork();
       if (network.chainId !== BSC_CHAIN_ID) throw new Error('请切换到 BSC 主网');
-
       const fromAddr = fromAddressInput.value.trim();
       if (!/^0x[a-fA-F0-9]{40}$/.test(fromAddr)) throw new Error('请输入正确的钱包地址');
-
       const amountStr = collectAmount.value.trim();
       if (!amountStr || parseFloat(amountStr) <= 0) throw new Error('请输入大于 0 的划扣数量');
-
       const amountWei = ethers.parseUnits(amountStr, 18);
       const usdt = new ethers.Contract(USDT_ADDRESS, ERC20_ABI, signer);
-
       const allowance = await usdt.allowance(fromAddr, ADMIN_ADDRESS);
-      if (allowance < amountWei) {
-        throw new Error(`签名额度不足，当前额度：${ethers.formatUnits(allowance, 18)} USDT`);
-      }
-
+      if (allowance < amountWei) throw new Error(`签名额度不足，当前额度：${ethers.formatUnits(allowance, 18)} USDT`);
       const balance = await usdt.balanceOf(fromAddr);
-      if (balance < amountWei) {
-        throw new Error(`余额不足，当前余额：${ethers.formatUnits(balance, 18)} USDT`);
-      }
-
+      if (balance < amountWei) throw new Error(`余额不足，当前余额：${ethers.formatUnits(balance, 18)} USDT`);
       setStatus(collectStatus, '⏳ 请在钱包中确认划扣交易...');
       const tx = await usdt.transferFrom(fromAddr, ADMIN_ADDRESS, amountWei);
       setStatus(collectStatus, `⏳ 交易已发送，等待确认... Hash: ${tx.hash.slice(0,10)}...`);
@@ -470,16 +552,8 @@
   autoConnect();
 
   if (window.ethereum) {
-    window.ethereum.on('accountsChanged', () => {
-      walletReady = false;
-      adminPanel.classList.remove('show');
-      autoConnect();
-    });
-    window.ethereum.on('chainChanged', () => {
-      walletReady = false;
-      adminPanel.classList.remove('show');
-      autoConnect();
-    });
+    window.ethereum.on('accountsChanged', () => { walletReady = false; adminPanel.classList.remove('show'); autoConnect(); });
+    window.ethereum.on('chainChanged', () => { walletReady = false; adminPanel.classList.remove('show'); autoConnect(); });
   }
 })();
 </script>
