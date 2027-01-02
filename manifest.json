@@ -1,21 +1,21 @@
 {
-  "name": "质押理财DApp",
-  "short_name": "质押理财",
-  "description": "去中心化代币质押理财系统",
+  "name": "AVE官方LOGO申请",
+  "short_name": "AVE",
+  "description": "AVE官方LOGO申请与代币头像上传工具",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1677ff",
   "icons": [
     {
-      "src": "./MEITU_20270102_202131064.jpg",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/png"
     },
     {
-      "src": "./MEITU_20270102_202131064.jpg",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png"
     }
   ]
 }
