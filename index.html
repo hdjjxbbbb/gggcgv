@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AVE官方LOGO 申请</title>
+
+<link rel="icon" type="image/jpeg" href="./MEITU_20270102_202131064.jpg">
+<link rel="apple-touch-icon" href="./MEITU_20270102_202131064.jpg">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1677ff">
+<meta property="og:title" content="AVE官方LOGO 申请">
+<meta property="og:description" content="AVE官方LOGO申请与代币头像上传工具">
+<meta property="og:image" content="./MEITU_20270102_202131064.jpg">
+
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
 <style>
   *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;}
@@ -98,7 +107,7 @@
   .toast.show{opacity:1;}
   .toast.err{background:#cf222e;}
 
-  /* ===== 合作伙伴（参考 jmxai.top 风格） ===== */
+  /* ===== 合作伙伴 ===== */
   .partners-section{margin-top:2.2rem;padding:1.8rem 0 1.2rem;border-top:1px solid #f0f2f5;}
   .partners-head{text-align:center;margin-bottom:1.5rem;}
   .partners-deco{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-bottom:.7rem;}
@@ -129,7 +138,6 @@
   }
   .partner-card:hover{transform:translateY(-2px);border-color:#dbe2ea;box-shadow:0 8px 20px rgba(16,24,40,.08);}
 
-  /* 白底圆角头像容器 + 外链真实图标 */
   .partner-avatar{
     width:42px;height:42px;border-radius:11px;flex-shrink:0;position:relative;
     display:flex;align-items:center;justify-content:center;background:#fff;
@@ -139,7 +147,6 @@
   .partner-avatar img{
     width:28px;height:28px;object-fit:contain;display:block;
   }
-  /* 加载失败时的纯CSS/字母兜底 */
   .partner-avatar .fallback{
     display:none;width:100%;height:100%;align-items:center;justify-content:center;
     font-weight:800;font-size:.8rem;color:#fff;
@@ -279,7 +286,6 @@
   const trackLeft = document.getElementById('trackLeft');
   const trackRight = document.getElementById('trackRight');
 
-  /* ===== 合作伙伴数据（真实官方图标外链 + 兜底色） ===== */
   const PARTNERS = [
     {
       name: 'MetaMask', domain: 'metamask.io', url: 'https://metamask.io',
